@@ -7,6 +7,7 @@ const {createHash}=require("node:crypto")
 const read=name=>fs.readFileSync(path.join(__dirname,"..",name),"utf8")
 globalThis.jspdf=require("../assets/jspdf.umd.min.js")
 require("../assets/fonts")
+require("../assets/cover")
 require("../scripts/standard")
 require("../scripts/render")
 require("../scripts/release")
@@ -39,7 +40,7 @@ test("short instructions, sample, prompt and renderer share one contract",()=>{
     last=i
   }
 })
-for(const format of ["a4","deck"]) {
+for(const format of ["proposal","a4","deck"]) {
   test(format+" produces identical PDF bytes for file, reordered and fenced JSON",async()=>{
     const original=await Release.issue(raw,format)
     assert.equal(original.proof.pages.length,format==="a4"?3:6)
@@ -51,6 +52,9 @@ for(const format of ["a4","deck"]) {
     }
   })
 }
+test("cover rejects a stranded two-character ending",async()=>{
+  await assert.rejects(Render.generate(changed(d=>d.title="ああああああああああああああああ"),"proposal"),/件名/)
+})
 test("all required fields are enforced",()=>{
   for(const key of Object.keys(Standard.sample)) {
     assert.throws(()=>Standard.parse(changed(d=>{ delete d[key] })),/必須|配列|形式/)
@@ -98,6 +102,8 @@ test("long tables paginate with all numbered sections",async()=>{
 })
 test("informational report with no figures invents no metrics",async()=>{
   const r=await Release.issue(changed(d=>{
+    d.title="対象範囲の確認結果"
+    d.messages=["対象範囲を確認しました。","経緯を報告します。","対応を進めます。","次回確認します。"]
     d.metrics=[]
     d.chart=[]
     d.evidence=["担当者の報告を確認しました。"]

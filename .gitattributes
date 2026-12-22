@@ -2,3 +2,4 @@
 assets/fonts.js -diff -text
 assets/jspdf.umd.min.js -diff -text
 assets/*.txt -text
+assets/cover.js -diff -text

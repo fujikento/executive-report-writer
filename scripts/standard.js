@@ -1,10 +1,11 @@
 "use strict"
 globalThis.Standard = (() => {
-  const version = "3.0.0"
+  const version = "3.1.0"
   const headings = ["件名","結論","ご判断・ご相談いただきたいこと","構造・全体像","理由・根拠","リスクと対策","次のアクション","確認したほうがよい点","保留詳細","編集メモ"]
   const sample = {
-    version, date:"2026-12-21", team:"業務改革チーム", audience:"経営会議", title:"受注承認の統合に向けた試行の提案",
-    conclusion:"一定額以下の注文に限り、承認を一本化する案を推奨します。承認待ちを減らし、処理日数を{current}から{trial}へ短縮する見込みです。",
+    version, date:"2026-12-21", team:"業務改革チーム", audience:"経営会議", title:"受注から出荷までを、{trial}に。",
+    messages:["出荷までの時間を、{current}から{trial}へ。","承認待ちが、処理時間の{delay}を占めています。","毎週の点検で、確認漏れを防ぎます。","試行前に、対象金額と停止基準を決めます。"],
+    conclusion:"一定額以下の注文は、担当者の承認だけで出荷します。上長の承認を待たずに済み、目標の{target}を下回る見込みです。",
     metrics:[
       {id:"current",label:"現行の処理日数",value:5.2,unit:"日",source:"受注台帳（前月）"},
       {id:"trial",label:"試行時の見込み",value:3.6,unit:"日",source:"工程別の試算"},
@@ -18,14 +19,14 @@ globalThis.Standard = (() => {
         {name:"承認の統合",benefit:"既存の仕組みで目標を達成できる見込み",cost:"差し戻しを毎週点検する必要がある",reversible:"可逆"},
         {name:"システム刷新",benefit:"照合作業も自動化できる",cost:"開発費と移行期間は要確認",reversible:"一部不可逆"}
       ],
-      recommend:"承認の統合",reason:"現場の手順変更だけで着手でき、問題があれば従来の経路に戻せます。",exception:"差し戻しが増えて短縮効果が失われる場合は中止します。"
+      recommend:"承認の統合",reason:"新たなシステムを購入せずに始められます。問題があれば従来の承認手順に戻せます。",exception:"差し戻しが増えて短縮効果が失われる場合は中止します。"
     },
     flow:["受注登録","金額と例外の照合","統合承認（一定額以下は担当承認）","出荷指示"],
-    evidence:["現行の処理時間の{delay}は承認待ちです。","試行時の見込みは{trial}で、目標の{target}を下回ります。","高額注文と例外案件は現行の二重確認を続けます。"],
+    evidence:["受注から出荷までにかかった時間を、前月の受注台帳から工程ごとに集計しました。","国内の定型注文に限り、上長の承認を省くと処理日数は{trial}になる見込みです。","高額注文と例外案件は現行の二重確認を続けます。"],
     chart:["current","trial","target"],
     risks:[{risk:"確認漏れ",response:"差し戻し率を毎週追い、上昇時に旧手順へ戻します。",reversible:"可逆"},{risk:"高額注文の誤分類",response:"対象額を設定し、対象外の件数を照合します。",reversible:"可逆"}],
-    actions:[{task:"試行範囲の承認",owner:"経営会議",due:"12月25日"},{task:"承認経路の切り替えと周知",owner:"業務改革チーム",due:"12月末"},{task:"結果と継続可否の報告",owner:"営業責任者",due:"3月末"}],
-    checks:"対象金額の上限と停止基準は要確認です。",details:"対象外の注文は従来どおり部長決裁を経由します。",editor:"試算と実績を区別し、判断に必要な手順だけを掲載しました。",
+    actions:[{task:"対象となる注文を決める",owner:"経営会議",due:"12月25日"},{task:"新しい手順を各拠点に伝える",owner:"業務改革チーム",due:"12月末"},{task:"試行結果を報告する",owner:"営業責任者",due:"3月末"}],
+    checks:"担当者だけで承認できる金額の上限を、経営会議で決めます。差し戻し率がどこまで上がったら試行を止めるかも、開始前に合意しておきます。",details:"高額注文と例外案件には、従来どおり部長の承認が必要です。試行の効果は、対象となる定型注文に限って前月の実績と比較します。",editor:"処理日数の見込みは工程別の試算です。試行後の実績と区別して示しました。",
     source:"架空の受注台帳・工程分析（説明用サンプル）"
   }
 
@@ -71,6 +72,7 @@ globalThis.Standard = (() => {
       return text
     }
     const data=strict(input,sample,"report")
+    check(data.messages.length===4,"messages は4件の見出しを指定してください。")
     check(data.version===version,"この配布版は "+version+" 専用です。")
     check(/^\d{4}-\d\d-\d\d$/.test(data.date) && Number.isFinite(Date.parse(data.date)) && new Date(data.date).toISOString().startsWith(data.date),"date は実在する年月日 YYYY-MM-DD です。")
     const {metrics,decision,flow,chart,actions,risks,evidence}=data

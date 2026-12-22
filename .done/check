@@ -3,7 +3,7 @@ set -eu
 cd "$(dirname "$0")/.."
 shasum -a 256 -c SHA256SUMS
 tmp=$(mktemp -d)
-for format in a4 deck; do
+for format in proposal a4 deck; do
   node scripts/cli.js examples/report.json "$format" "$tmp/$format.pdf" > "$tmp/$format.proof"
   node -e 'const fs=require("node:fs"),crypto=require("node:crypto");require("./scripts/release");const [root,f]=process.argv.slice(1);const bytes=fs.readFileSync(root+"/"+f+".pdf");if(crypto.createHash("sha256").update(bytes).digest("hex")!==Release.expected[f])throw Error(f)' "$tmp" "$format"
   if command -v pdftotext >/dev/null; then

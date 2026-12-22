@@ -64,7 +64,7 @@ function example() {
   return create()
 }
 el("sample").onclick=example
-if(["#a4","#deck"].includes(location.hash)) {
+if(["#proposal","#a4","#deck"].includes(location.hash)) {
   el("format").value=location.hash.slice(1)
   example()
 }
