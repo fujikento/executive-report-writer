@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'unsafe-inline'; frame-src blob:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Executive Report Writer | 標準レポート</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f6f8;color:#051c2c;font:15px/1.65 system-ui,sans-serif}main{width:min(1380px,94%);margin:32px auto}
+header,nav,.row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header{border-top:4px solid;padding-top:16px}header b,h2{font-size:12px;letter-spacing:.11em;color:#003a70}
+h1{font-size:clamp(22px,3vw,36px);margin:15px 0 4px}h2{margin:0}p{margin:4px 0 14px;color:#465968}
+.grid{display:grid;grid-template-columns:minmax(350px,4fr) 6fr;gap:18px;margin-top:25px}
+section{background:white;padding:22px;border-top:2px solid #051c2c;min-width:0}textarea{width:100%;height:40vh;min-height:240px;resize:vertical;display:block;margin:12px 0;border:1px solid #a3b6c4;padding:12px;color:#051c2c;font:13px/1.55 monospace;tab-size:2}
+button,select,a{font:inherit;cursor:pointer;border:1px solid #003a70;padding:7px 15px;background:white;color:#003a70;font-weight:600;text-decoration:none}button:hover,a:hover{background:#e4eef6}
+.primary,.primary:hover{background:#003a70;color:white}button:disabled{opacity:.5;cursor:wait}
+iframe{width:100%;height:63vh;min-height:385px;border:0;margin-top:12px;background:#e8edf1}#status{margin-top:15px;font-size:13px;overflow-wrap:anywhere}#status[data-state=error]{color:#8c1d18;font-weight:bold}
+#empty{padding:18vh 0;text-align:center;background:#f4f7f9;margin-top:20px}summary{cursor:pointer;font-weight:600;color:#003a70}
+small{color:#526777}nav{justify-content:start}footer{margin:20px 0;color:#526777;font-size:13px}
+@media(max-width:850px){.grid{display:block}section{margin-bottom:14px;padding:15px}}
+</style>
+</head>
+<body><main>
+<header><b>EXECUTIVE REPORT WRITER　 /　 V3.0.0</b><small>オフライン対応　｜　入力はこの端末内で処理します</small></header>
+<h1>経営レポートを作成</h1>
+<p>AIに共通の指示文と報告内容を渡し、返ってきたJSONを貼り付けてください。</p>
+<nav><button id="copy">AI用の指示文をコピー</button><button id="sample">見本を試す</button></nav>
+<details id="help"><summary>指示文を表示</summary><textarea readonly id="prompt" aria-label="AI用の指示文"></textarea></details>
+<div class="grid"><section>
+<div class="row"><h2>01　報告内容</h2><button id="load">JSONを開く</button><input type="file" accept=".json,.txt" hidden id="file"></div>
+<textarea id="input" aria-label="報告内容のJSON" spellcheck="false" placeholder="ここにJSONを貼り付けます"></textarea>
+<div class="row"><select id="format" aria-label="出力形式"><option value="a4">A4 縦　報告書</option><option value="deck">16:9 横　スライド</option></select><button class="primary" id="generate">確認してPDFを作成</button></div>
+<p id="status" role="status" aria-live="polite">入力待ち</p>
+<small>全10項目を掲載します。社外に渡す前に、保留詳細と編集メモもご確認ください。</small>
+</section><section>
+<div class="row"><h2>02　プレビュー</h2><a id="download" class="primary" hidden>PDFを保存</a></div>
+<div id="empty">PDFを作成するとここに表示されます。</div>
+<iframe title="生成されたPDF" hidden id="preview"></iframe>
+</section></div>
+<footer>版とフォント、指標の参照、項目、文字の収まりを検査します。元の資料との事実照合は提出者が行ってください。</footer>
+</main>
+<script src="assets/jspdf.umd.min.js"></script>
+<script src="assets/fonts.js"></script>
+<script src="scripts/standard.js"></script>
+<script src="scripts/render.js"></script>
+<script src="scripts/release.js"></script>
+<script src="scripts/prompt.js"></script>
+<script src="scripts/app.js"></script>
+</body></html>

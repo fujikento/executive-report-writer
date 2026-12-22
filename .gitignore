@@ -1,0 +1,6 @@
+*.pdf
+*.skill
+*.zip
+.DS_Store
+report-*.json
+*.proof

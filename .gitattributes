@@ -1,0 +1,4 @@
+* text=auto eol=lf
+assets/fonts.js -diff -text
+assets/jspdf.umd.min.js -diff -text
+assets/*.txt -text
