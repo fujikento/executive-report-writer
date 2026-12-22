@@ -1,80 +1,71 @@
-# Executive Report Writer
+# Executive Report Writer 3.3.0
 
-上司・経営層・意思決定者に対して、**最初の数行で結論と相談事項（決めてほしいこと）が伝わり、図解と構造化データで一目で判断できるレポート・資料**を作成するための個人標準スキルです。
+経営報告・決裁メモを横型16:10（標準提案書）、A4、横型16:9のPDFに変換します。AIは内容を整理し、配布版に含まれる共通プログラムが10項目の順番、書体、余白、図表、改ページを決めます。**同じ版・同じ承認済みJSON・同じ形式**が再現の単位です。別のAIに原文から要約し直させると、表現や分量は変わります。
 
-v2 では、構成・文章・図解の選び方（情報設計）に加えて、**HTML / PDF / スライドとして出力するときの見た目（ビジュアルデザイン）** を追加しました。デザインの方向性は **戦略コンサル王道（McKinsey / BCG 風：白地 × 濃紺 × 極細罫線・角丸なし）** です。配色、文字組み、余白、レイアウト 8 パターン、図形（SVG）、KPI ストリップ、Booktabs スタイルの表、グレーアウト強調グラフ、出力後のビジュアル QA までを扱い、経営会議にそのまま出せる仕上がりを目指します。
+## 最初の1枚を作る
 
-## 含まれるファイル
+標準は経営会議向けの横型提案書（16:10）です。「見本を試す」で受注承認の見直しを題材にした6ページを開けます。要旨では現状と試算、推奨案と期限を並べ、続くページで選択肢、業務フローと根拠、リスクと実施日程、残る決定事項を示します。
 
-| ファイル | 内容 |
-| :--- | :--- |
-| `SKILL.md` | 本体スキル（Claude Code / Cursor / Codex / Grok Bot でそのまま利用可能）。セクション 3 にビジュアルデザイン規約の要約を内蔵しているため、単体でも使えます |
-| `design-system.md` | 経営層向けビジュアルデザイン体系の詳細版（戦略コンサル王道のデザイン原則と禁止事項、カラーパレット、タイポグラフィ、ヘッダー・表紙、KPI ストリップ、Booktabs 表、図表（Exhibit）、レイアウト 8 パターン、ビジュアル QA チェックリスト） |
-| `templates/executive-report-a4.html` | A4 レポート（HTML / PDF）の完成デザインテンプレート。マストヘッド、結論の帯、KPI ストリップ 4 列、判断ブロック＋Booktabs スタイルの選択肢比較表、寸法線付き SVG の Before / After シェブロン図、グレーアウト強調の横棒グラフ、ウォーターフォール、リスク表、次アクション表を収録（3 ページ） |
-| `templates/executive-deck-16x9.html` | 16:9（1280×720）スライドの完成デザインテンプレート。表紙、エグゼクティブサマリー（KPI ストリップ 3 列）、選択肢比較、SVG 業務フロー Before / After、グレーアウト強調グラフ＋要点、ロードマップ＆次アクションの 6 枚。← → キーで移動でき、印刷で 1 スライド 1 ページの PDF になります |
-| `templates/stakeholder-context.md` | 上司・経営層ごとの「相手プロファイル」1ページテンプレート |
-| `templates/custom-instructions-compact.md` | ChatGPT Custom Instructions 向けの短縮版（1,500字以内） |
+1. リポジトリ一式のZIPを展開し、[index.html](index.html) をローカルのChromeで開きます。右上にオフライン対応と表示されます。GitHubのソース表示では動作しません。
+2. 「見本を試す」でサンプルを確認します。別の形式に切り替えるには16:10、A4、16:9のいずれかを選び、「確認してPDFを作成」を押します。
+3. 「AI用の指示文をコピー」で取得した指示文を、利用が認められたAIに報告材料と一緒に渡します。返ってきたJSONを貼り付けるかファイルを開きます。機密情報は組織のルールに従って扱ってください。
+4. 「確認してPDFを作成」を押し、検査結果、結論、数値の根拠、編集メモまで確認します。プレビューが表示されない環境でも「PDFを保存」で開けます。
+5. 再配布時は版番号と承認済みJSONを共有してください。PDF照合番号が異なるときは内容・配布版・形式を照合します。元のメモだけでの完全一致は保証しません。
 
-テンプレート内の数値・日付・担当はすべて `[サンプルデータ]` / `[例]` です。実際の資料に使うときは実データに差し替えてください。
+ブラウザアプリは入力をサーバーに送信しません。コピーした指示文から先のAIサービスへの入力は利用者の操作です。サンプルの企業・数値は架空です。
 
-## 4つのモード
+## AIに組み込む場合
 
-| モード | 用途 | 特徴 |
-| :--- | :--- | :--- |
-| **Mode A** | 30秒アップデート | チャット・メール向け。変化 / 重要度 / 依頼（誰が・何を・いつまで）＋保留詳細 |
-| **Mode B**（既定） | 標準レポート / 決裁・相談メモ | 結論 → 相談事項（Yes/No・A/B/C＋公平な比較表＋期限）→ 図解 → 根拠 → リスク（可逆性）→ 次アクション。HTML / PDF では KPI ストリップ・SVG 図形・グレーアウト強調グラフで、戦略コンサル王道のデザインに仕上げる |
-| **Mode C** | スライド資料・プレゼン構成 | ピラミッド原則ストーリーライン先行、2枚目単独サマリー、全見出し Action Title、各スライド図解設計＋ビジュアル設計（レイアウトパターン・KPI ストリップ・図形・グラフ） |
-| **Mode D** | 提出前レッドチーム / 想定問答 | 「穴・矛盾・漏れ・過剰」の4観点で忖度なし批判＋経営層の突っ込み想定問答＋口頭ロールプレイ |
+見出しは `messages` に4文入れます。最初の文で変化を示し、次に根拠、実行内容、残る判断を順に示してください。見出しの数字もKPI参照で指定します。図の意味は `relation` に設定します。選択基準は[図解と文字組み](design-system.md)にまとめています。
 
-## 図解・ビジュアル化ルール
+| 環境 | 経路 |
+|---|---|
+|ファイルと実行機能のあるAI|ディレクトリ一式を同じ階層のまま利用し、[SKILL.md](SKILL.md) の手順で生成|
+|チャットのみのAI|[共通指示文](templates/custom-instructions-compact.md) を渡してJSONを受け取り、アプリへ貼り付け|
+|定型処理|[入力例](examples/report.json) のキーを維持し、下記CLIで出力|
 
-Mode B / C では文章だけで読ませず、論点に応じて図解・表・グラフを自動挿入します。
+旧版の短縮指示文を登録済みの場合は、3.3.0の指示文に更新してください。旧HTMLの2つの入口も共通アプリを開きます。旧版の編集可能な見本は[更新前のコミット](https://github.com/fujikento/executive-report-writer/tree/1c15da22c927af52e516b7509024e50547343e3b)に残っています。正式提出物はPDFです。手動の再組版やPowerPointへの再変換は同一性の対象外です。
 
-- 業務フロー・承認ルート・障害原因・Before/After → `flowchart`（HTML / スライドではシェブロンなどの SVG 図形）
-- 意思決定分岐 → `flowchart`（意思決定ツリー）＋ 比較表
-- 関係者・システム連携 → `sequenceDiagram`
-- スケジュール・マイルストーン → `gantt`（HTML / スライドではフェーズ図形＋マイルストーン）
-- 優先度・トレードオフの2軸整理 → `quadrantChart`（HTML / スライドでは 2×2 マトリクス図形）
-- 主要指標 → KPI ストリップ（罫線で区切った横一列。Markdown では KPI サマリー表）
-- 定量根拠 → グレーアウト強調グラフ（比較対象はグレー、伝えたい 1 本だけアクセント色）
+## コマンドライン
 
-## デザインの要点（戦略コンサル王道）
+Node.js 22以降を使用します。追加のパッケージのインストールは不要です。入力に `-` を指定すると標準入力から読み取ります。生成先の既存ファイルは上書きしません。
 
-- **角丸・バッジなし**：すべての要素は直角。ピル型バッジ（`推奨` `可逆` `判断待ち` など）、囲みカード、進捗バー、影、グラデーションは使いません。
-- **罫線と余白で構成**：セクションを箱で囲まず、極細のヘアライン（0.5px / 1px / 1.5px）と余白で区切ります。
-- **配色**：白地 `#FFFFFF`、基調の濃紺 `#051C2C`、アクセントはコバルトブルー `#003A70` の 1 色、本文 `#1E242B`、補助 `#5B6770`、比較対象のグレー `#C2CBD4`。警告インク `#8C1D18` は目標未達・不可逆など重大箇所の文字か細い線だけに使います。
-- **KPI ストリップ**：上下の罫線で挟んだ横一列を縦ヘアラインで分け、大きな数値と差分を示します。
-- **表**：Booktabs スタイル（上・下の濃紺罫線、縦罫線なし、白背景のヘッダー）。推奨案の行は淡い背景＋左のコバルト線。
-- **図表**：図表番号・タイトル・単位・出所を付け、プロセス図には寸法線、グラフには引き出し線の注釈を添えます。
-- **文字**：日本語ゴシック体、数値は tabular-nums。
-- **ビジュアル QA**：出力後にスクリーンショットや PDF を画像化して、角丸・バッジの残り、はみ出し、重なり、不自然な折り返し、数字の不一致を確認します。
-
-## プレビューと PDF 出力
-
-テンプレートをブラウザで開くと、そのまま見た目を確認できます。PDF は headless Chrome で出力できます。
-
-```bash
-# A4 レポート PDF
-google-chrome --headless --no-pdf-header-footer   --print-to-pdf=executive-report-a4.pdf templates/executive-report-a4.html
-
-# 16:9 スライド PDF（1 スライド 1 ページ）
-google-chrome --headless --no-pdf-header-footer   --print-to-pdf=executive-deck-16x9.pdf templates/executive-deck-16x9.html
-
-# ビジュアル QA 用に PDF を PNG 画像化（poppler-utils）
-pdftoppm -png -r 120 executive-report-a4.pdf preview-a4
-pdftoppm -png -r 96  executive-deck-16x9.pdf preview-deck
+```sh
+node scripts/cli.js examples/report.json proposal proposal.pdf
+node scripts/cli.js examples/report.json a4 report.pdf
+node scripts/cli.js examples/report.json deck deck.pdf
+node scripts/portable.js Executive-Report-Writer.html
 ```
 
-ブラウザの印刷ダイアログから保存する場合は、「背景のグラフィック」を有効にしてください。スライドは `templates/executive-deck-16x9.html#3` のように URL の末尾で開始スライドを指定できます。
+4行目は同じ画面、指示文、フォント、ライセンスとプログラムを1つのHTMLにまとめます。生成されたHTMLは単体で配布できます。CLIは照合用に入力ID、出力のSHA-256、各ページの項目番号を標準出力へ返します。版が異なる入力は受け付けません。更新は旧版のファイルに上書きせず、配布版一式を交換します。
 
-## 使い方
+## 品質基準
 
-### Claude Code / Cursor / Codex
-このリポジトリの `SKILL.md` をスキルフォルダ（例：`~/.claude/skills/executive-report-writer/SKILL.md` や `.cursor/skills/executive-report-writer/SKILL.md`）に配置してください。`design-system.md` と `templates/` も同じフォルダに置くと、詳細なデザイン規約と完成テンプレートを参照して HTML / PDF / スライドを仕上げられます。
+| 対象 | 合格条件 |
+|---|---|
+|デザイン|未知の指定を拒否し、基準PDFとバイト単位で照合|
+|テンプレート|横型2種、A4、旧URL、単体HTMLとCLIが同一コードを使用|
+|フォント|同梱書体の一致と使用文字の有無を確認|
+|構成|必須10項目と順番を検査。確認点・保留詳細・編集メモを分離|
+|図解|工程、比較表、指標、横棒を固定部品で描画。数値はIDから展開|
+|文字量|固定枠の長さを検査し、表の継続ページで見出しを再掲|
+|検査|無効データや領域の重複は出力を停止。失敗後に前のPDFを保存させない|
+|版管理|入力版、固定配布物、基準PDF、変更時の自動検査を照合|
 
-### Claude Projects / ChatGPT Projects
-- プロジェクト指示に `SKILL.md` の内容を貼り付けます。
-- プロジェクトのナレッジファイルに `design-system.md`、`templates/` の各ファイル、`templates/stakeholder-context.md`（相手ごとに記入したもの）と、過去に高評価だったレポート 3〜5 本を追加すると出力の精度と一貫性が大きく上がります。
+[組版の詳細](design-system.md) と [テスト](tests/report.test.js) を参照してください。数値の出所、日程の正しさ、AIが作成した文章の意味や公開範囲は人が確認します。標準書体は日本語・英数字を主対象とします。
 
-### ChatGPT Custom Instructions（単体）
-`templates/custom-instructions-compact.md` をそのまま貼り付けてください。
+## 検証と再配布
+
+```sh
+shasum -a 256 -c SHA256SUMS
+node --test tests/report.test.js
+.done/check
+```
+
+[配布物一覧](SHA256SUMS) は実行ファイル・入力例・説明と依存素材の照合に使います。PDFを発行する最初の1回は形式ごとに見本を再生成し、基準と一致しているかを検査します。開発時はレイアウト変更を別バージョンに分け、3形式の全ページを確認してから基準値を更新します。
+
+- [jsPDF 4.2.1](https://www.npmjs.com/package/jspdf/v/4.2.1) の配布用UMDを同梱しています。[MITライセンス](assets/jsPDF-LICENSE.txt)と配布物内の各ライセンスに従います。
+- [Zen Kaku Gothic New](https://github.com/google/fonts/tree/main/ofl/zenkakugothicnew) は Medium と Bold。Git blob は `032369d12a6955aeba2bb2ae07ca8d7359660c4c` と `e8143e657afdb0a74da509cb07e007592105d271` です。[ライセンス](assets/OFL.txt)
+- [Zen Old Mincho](https://github.com/google/fonts/tree/main/ofl/zenoldmincho) は Bold。Git blob は `7eaaeee9edb9f2bbbfd64568f6fdb2691885e71e` です。[ライセンス](assets/ZenOldMincho-OFL.txt)
+- [Lato](https://github.com/google/fonts/tree/main/ofl/lato) は Bold。Git blob は `1d23c7066e095b5bff2c373d4064dc4f33659783` です。[ライセンス](assets/Lato-OFL.txt)
+- 表紙の幾何図形は [描画コード](assets/cover.js) からPDF内に直接描きます。本文の図表も拡大でき、文字は検索できます。
