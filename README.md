@@ -1,10 +1,10 @@
-# Executive Report Writer 3.1.0
+# Executive Report Writer 3.2.0
 
 経営報告・決裁メモを横型16:10（標準提案書）、A4、横型16:9のPDFに変換します。AIは内容を整理し、配布版に含まれる共通プログラムが10項目の順番、書体、余白、図表、改ページを決めます。**同じ版・同じ承認済みJSON・同じ形式**が再現の単位です。別のAIに原文から要約し直させると、表現や分量は変わります。
 
 ## 最初の1枚を作る
 
-標準の提案書は16:10です。表紙の写真と明朝体の見出し、濃紺の数値帯、工程図、比較表、実施時期を示すタイムラインを固定しています。初めて使う場合は「見本を試す」で6ページのサンプルを確認できます。
+標準の提案書は16:10です。表紙は文字と写真を分け、本文は白地に明朝体の見出し、ゴシック体の本文、欧文数字を組み合わせます。最終ページは深緑の背景で、判断事項と次の行動を確認できます。初めて使う場合は「見本を試す」で6ページのサンプルを確認できます。
 
 1. リポジトリ一式のZIPを展開し、[index.html](index.html) をローカルのChromeで開きます。右上にオフライン対応と表示されます。GitHubのソース表示では動作しません。
 2. 「見本を試す」でサンプルを確認します。別の形式に切り替えるには16:10、A4、16:9のいずれかを選び、「確認してPDFを作成」を押します。
@@ -16,7 +16,7 @@
 
 ## AIに組み込む場合
 
-見出しは `messages` に4文入れます。最初の文で変化を示し、次に根拠、実行内容、残る判断を順に示してください。見出しの数字もKPI参照で指定します。
+見出しは `messages` に4文入れます。最初の文で変化を示し、次に根拠、実行内容、残る判断を順に示してください。見出しの数字もKPI参照で指定します。図の意味は `relation` に設定します。選択基準は[図解と文字組み](design-system.md)にまとめています。
 
 | 環境 | 経路 |
 |---|---|
@@ -24,7 +24,7 @@
 |チャットのみのAI|[共通指示文](templates/custom-instructions-compact.md) を渡してJSONを受け取り、アプリへ貼り付け|
 |定型処理|[入力例](examples/report.json) のキーを維持し、下記CLIで出力|
 
-旧版の短縮指示文を登録済みの場合は、3.1.0の指示文に更新してください。旧HTMLの2つの入口も共通アプリを開きます。旧版の編集可能な見本は[更新前のコミット](https://github.com/fujikento/executive-report-writer/tree/1c15da22c927af52e516b7509024e50547343e3b)に残っています。正式提出物はPDFです。手動の再組版やPowerPointへの再変換は同一性の対象外です。
+旧版の短縮指示文を登録済みの場合は、3.2.0の指示文に更新してください。旧HTMLの2つの入口も共通アプリを開きます。旧版の編集可能な見本は[更新前のコミット](https://github.com/fujikento/executive-report-writer/tree/1c15da22c927af52e516b7509024e50547343e3b)に残っています。正式提出物はPDFです。手動の再組版やPowerPointへの再変換は同一性の対象外です。
 
 ## コマンドライン
 
@@ -65,7 +65,7 @@ node --test tests/report.test.js
 [配布物一覧](SHA256SUMS) は実行ファイル・入力例・説明と依存素材の照合に使います。PDFを発行する最初の1回は形式ごとに見本を再生成し、基準と一致しているかを検査します。開発時はレイアウト変更を別バージョンに分け、3形式の全ページを確認してから基準値を更新します。
 
 - [jsPDF 4.2.1](https://www.npmjs.com/package/jspdf/v/4.2.1) の配布用UMDを同梱しています。[MITライセンス](assets/jsPDF-LICENSE.txt)と配布物内の各ライセンスに従います。
-- [BIZ UDゴシック](https://github.com/google/fonts/tree/main/ofl/bizudgothic) のTTF標準・太字を未改変でBase64化し、[SIL Open Font License](assets/OFL.txt) と同梱しています。Git blobは順に `dd215603417e88b118d9e69fc1296e50bc764d34` と `6f7a113738fc4dceec0a3487e92f4d582d86d27a` です。
-
-- [しっぽり明朝 Bold](https://github.com/google/fonts/tree/main/ofl/shipporimincho) を見出しと主要数値に使用します。Git blobは `f56e74f4c468b6594ecf6446e83c960f6add1a9e` です。[SIL Open Font License](assets/Shippori-OFL.txt) と同梱しています。
-- 表紙はこの配布版向けに生成した背景イラストを全利用者に固定しています。特定の施設や実際の事業拠点を示すものではありません。
+- [Zen Kaku Gothic New](https://github.com/google/fonts/tree/main/ofl/zenkakugothicnew) は Medium と Bold。Git blob は `032369d12a6955aeba2bb2ae07ca8d7359660c4c` と `e8143e657afdb0a74da509cb07e007592105d271` です。[ライセンス](assets/OFL.txt)
+- [Zen Old Mincho](https://github.com/google/fonts/tree/main/ofl/zenoldmincho) は Bold。Git blob は `7eaaeee9edb9f2bbbfd64568f6fdb2691885e71e` です。[ライセンス](assets/ZenOldMincho-OFL.txt)
+- [Lato](https://github.com/google/fonts/tree/main/ofl/lato) は Bold。Git blob は `1d23c7066e095b5bff2c373d4064dc4f33659783` です。[ライセンス](assets/Lato-OFL.txt)
+- 表紙の建築写真は配布版向けに生成したイメージです。特定の施設や実際の事業拠点を表していません。

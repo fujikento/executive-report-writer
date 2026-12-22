@@ -1,11 +1,11 @@
 "use strict"
 globalThis.Standard = (() => {
-  const version = "3.1.0"
+  const version = "3.2.0"
   const headings = ["件名","結論","ご判断・ご相談いただきたいこと","構造・全体像","理由・根拠","リスクと対策","次のアクション","確認したほうがよい点","保留詳細","編集メモ"]
   const sample = {
     version, date:"2026-12-21", team:"業務改革チーム", audience:"経営会議", title:"受注から出荷までを、{trial}に。",
     messages:["出荷までの時間を、{current}から{trial}へ。","承認待ちが、処理時間の{delay}を占めています。","毎週の点検で、確認漏れを防ぎます。","試行前に、対象金額と停止基準を決めます。"],
-    conclusion:"一定額以下の注文は、担当者の承認だけで出荷します。上長の承認を待たずに済み、目標の{target}を下回る見込みです。",
+    conclusion:"一定額以下の注文は、担当者の承認だけで出荷する案です。上長の承認を待つ時間が減り、目標の{target}を下回る見込みです。",
     metrics:[
       {id:"current",label:"現行の処理日数",value:5.2,unit:"日",source:"受注台帳（前月）"},
       {id:"trial",label:"試行時の見込み",value:3.6,unit:"日",source:"工程別の試算"},
@@ -16,17 +16,17 @@ globalThis.Standard = (() => {
       question:"国内の定型注文に絞り、来月から試行してよいですか？", deadline:"12月25日",
       options:[
         {name:"現行維持",benefit:"追加費用がかからない",cost:"承認待ちが残り、目標を上回る",reversible:"可逆"},
-        {name:"承認の統合",benefit:"既存の仕組みで目標を達成できる見込み",cost:"差し戻しを毎週点検する必要がある",reversible:"可逆"},
+        {name:"承認の統合",benefit:"現行システムで目標達成を見込む",cost:"毎週の差し戻し点検が必要",reversible:"可逆"},
         {name:"システム刷新",benefit:"照合作業も自動化できる",cost:"開発費と移行期間は要確認",reversible:"一部不可逆"}
       ],
       recommend:"承認の統合",reason:"新たなシステムを購入せずに始められます。問題があれば従来の承認手順に戻せます。",exception:"差し戻しが増えて短縮効果が失われる場合は中止します。"
     },
-    flow:["受注登録","金額と例外の照合","統合承認（一定額以下は担当承認）","出荷指示"],
-    evidence:["受注から出荷までにかかった時間を、前月の受注台帳から工程ごとに集計しました。","国内の定型注文に限り、上長の承認を省くと処理日数は{trial}になる見込みです。","高額注文と例外案件は現行の二重確認を続けます。"],
+    relation:"sequence",flow:["受注登録","金額と例外の照合","統合承認（一定額以下は担当承認）","出荷指示"],
+    evidence:["前月の受注台帳をもとに、各工程の所要時間を集計しました。","定型注文で上長の承認を省くと、処理日数は{trial}になる見込みです。","高額注文と例外案件は現行の二重確認を続けます。"],
     chart:["current","trial","target"],
-    risks:[{risk:"確認漏れ",response:"差し戻し率を毎週追い、上昇時に旧手順へ戻します。",reversible:"可逆"},{risk:"高額注文の誤分類",response:"対象額を設定し、対象外の件数を照合します。",reversible:"可逆"}],
+    risks:[{risk:"確認漏れ",response:"差し戻し率が停止基準に達したら、旧手順に戻します。",reversible:"可逆"},{risk:"高額注文の誤分類",response:"対象額を設定し、対象外の件数を照合します。",reversible:"可逆"}],
     actions:[{task:"対象となる注文を決める",owner:"経営会議",due:"12月25日"},{task:"新しい手順を各拠点に伝える",owner:"業務改革チーム",due:"12月末"},{task:"試行結果を報告する",owner:"営業責任者",due:"3月末"}],
-    checks:"担当者だけで承認できる金額の上限を、経営会議で決めます。差し戻し率がどこまで上がったら試行を止めるかも、開始前に合意しておきます。",details:"高額注文と例外案件には、従来どおり部長の承認が必要です。試行の効果は、対象となる定型注文に限って前月の実績と比較します。",editor:"処理日数の見込みは工程別の試算です。試行後の実績と区別して示しました。",
+    checks:"経営会議で承認額の上限を決めます。併せて、試行を中止する差し戻し率の基準も定めます。",details:"高額注文と例外案件は部長が承認します。定型注文の処理日数は、試行前の実績と比べます。",editor:"処理日数の見込みは工程別の試算です。試行後の実績と区別して示しました。",
     source:"架空の受注台帳・工程分析（説明用サンプル）"
   }
 
@@ -77,6 +77,10 @@ globalThis.Standard = (() => {
     check(/^\d{4}-\d\d-\d\d$/.test(data.date) && Number.isFinite(Date.parse(data.date)) && new Date(data.date).toISOString().startsWith(data.date),"date は実在する年月日 YYYY-MM-DD です。")
     const {metrics,decision,flow,chart,actions,risks,evidence}=data
     check(metrics.length<=4 && flow.length>=2 && flow.length<=6 && evidence.length>=1 && evidence.length<=3 && actions.length && risks.length,"KPI 0～4件、工程2～6件、根拠1～3件、リスク・アクション各1件以上が必要です。")
+    const limits={sequence:[2,6],decision:[3,3],group:[3,5],change:[2,2]}
+    check(Object.hasOwn(limits,data.relation),"relation は sequence / decision / group / change から指定します。")
+    const [min,max]=limits[data.relation]
+    check(flow.length>=min && flow.length<=max,"flow の項目数が "+data.relation+" と一致しません。")
     const byId=new Map()
     const labels=new Set()
     for(const m of metrics) {
@@ -93,7 +97,7 @@ globalThis.Standard = (() => {
       if(Array.isArray(value)) return value.map(item=>resolve(item,key))
       if(typeof value==="object") return Object.fromEntries(Object.entries(value).map(([k,v])=>[k,resolve(v,k)]))
       if(typeof value!=="string") return value
-      if(["id","unit","label","chart","name","recommend","source","date","deadline","due","version","team","audience"].includes(key)) {
+      if(["relation","id","unit","label","chart","name","recommend","source","date","deadline","due","version","team","audience"].includes(key)) {
         check(!/[{}]/.test(value),key+" ではKPI参照は使えません。")
         return value
       }

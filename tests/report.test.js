@@ -44,6 +44,7 @@ for(const format of ["proposal","a4","deck"]) {
   test(format+" produces identical PDF bytes for file, reordered and fenced JSON",async()=>{
     const original=await Release.issue(raw,format)
     assert.equal(original.proof.pages.length,format==="a4"?3:6)
+    assert.ok(original.proof.pages.every(p=>p.smallest>=Render.typeScale[format].caption))
     assert.deepEqual(original.proof.pages.flatMap(p=>p.sections),[1,2,3,4,5,6,7,8,9,10])
     assert.equal(createHash("sha256").update(original.bytes).digest("hex"),Release.expected[format])
     for(const input of [JSON.stringify(reverse(JSON.parse(raw))),"\x60\x60\x60json\n"+raw+"\x60\x60\x60"]) {
@@ -52,8 +53,15 @@ for(const format of ["proposal","a4","deck"]) {
     }
   })
 }
-test("cover rejects a stranded two-character ending",async()=>{
-  await assert.rejects(Render.generate(changed(d=>d.title="ああああああああああああああああ"),"proposal"),/件名/)
+test("a title that used to leave a two-character tail fits in two balanced lines",async()=>{
+  const r=await Render.generate(changed(d=>d.title="出荷までの時間を短くする計画です"),"proposal")
+  assert.equal(r.proof.pages.length,6)
+})
+test("the proposal type hierarchy keeps a 14pt floor and an 18pt reading size",()=>{
+  const {proposal,deck,a4}=Render.typeScale
+  assert.ok(proposal.caption>=14 && proposal.table>=17 && proposal.body>=18)
+  assert.ok(proposal.headline>=35 && proposal.cover>proposal.headline)
+  assert.ok(deck.body>=17 && a4.body>=12)
 })
 test("all required fields are enforced",()=>{
   for(const key of Object.keys(Standard.sample)) {
@@ -112,4 +120,23 @@ test("informational report with no figures invents no metrics",async()=>{
   }),"deck")
   assert.equal(r.proof.pages.length,6)
   assert.notEqual(r.proof.sha256,Release.expected.deck)
+})
+
+for(const [relation,flow] of [
+  ["decision",["金額は上限以内ですか？","担当者が承認","上長が確認"]],
+  ["group",["審査体制","営業部門","経理部門","管理部門"]],
+  ["change",["二段階の承認","担当者のみで承認"]]
+]) {
+  test("draw "+relation+" with legible labels in all formats",async()=>{
+    for(const format of ["proposal","deck","a4"]) {
+      const result=await Release.issue(changed(d=>Object.assign(d,{flow,relation})),format)
+      assert.equal(result.proof.relation,relation)
+      assert.ok(result.proof.pages.every(p=>p.smallest>=Render.typeScale[format].caption))
+      assert.deepEqual(result.proof.pages.flatMap(p=>p.sections),[1,2,3,4,5,6,7,8,9,10])
+      assert.notEqual(result.proof.sha256,Release.expected[format])
+    }
+  })
+}
+test("reject a decision without two outcomes",()=>{
+  assert.throws(()=>Standard.parse(changed(d=>{d.relation="decision";d.flow=["対象ですか？","承認"]})),/flow/)
 })

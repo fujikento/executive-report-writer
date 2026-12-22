@@ -10,7 +10,7 @@ const html=read("index.html").replace(/<script src="([^"]+)"><\/script>/g,(_,fil
   hashes.push("'sha256-"+createHash("sha256").update(body.replace(/\r\n?/g,"\n")).digest("base64")+"'")
   return "<script>"+body+"</script>"
 })
-const licenses=["assets/OFL.txt","assets/Shippori-OFL.txt","assets/jsPDF-LICENSE.txt"].map(file=>read(file).replaceAll("&","&amp;").replaceAll("<","&lt;")).join("\n")
+const licenses=["assets/OFL.txt","assets/ZenOldMincho-OFL.txt","assets/Lato-OFL.txt","assets/jsPDF-LICENSE.txt"].map(file=>read(file).replaceAll("&","&amp;").replaceAll("<","&lt;")).join("\n")
 const output=html.replace("script-src 'self'","script-src "+hashes.join(" "))
   .replace("</main>",()=>'<details><summary>Licenses</summary><pre style="white-space:pre-wrap">'+licenses+"</pre></details></main>")
 fs.writeFileSync(process.argv[2],output,{flag:"wx"})

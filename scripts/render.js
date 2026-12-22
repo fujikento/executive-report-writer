@@ -1,11 +1,17 @@
 "use strict"
 globalThis.Render = (() => {
   const {check,headings,version,parse}=Standard
-  const navy="#0C2A3C",blue="#00665F",ink="#132F40",grey="#405B64",line="#B5C4C1",pale="#E5F0EB"
-  const paper="#FAF9F4",gold="#9C5A17",honey="#F6D28C",white="#FFFFFF",serif="serif"
+  const navy="#102E2C",blue="#006B62",ink="#1F3334",grey="#496260",line="#C0CECB",pale="#E8F2EE"
+  const paper="#F9F8F4",gold="#89521F",honey="#B4E1D4",white="#FFFFFF",display="display"
   const pad=n=>String(n).padStart(2,"0")
   const digest=async bytes=>Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256",bytes)),n=>n.toString(16).padStart(2,"0")).join("")
   const hash=s=>digest(new TextEncoder().encode(s))
+
+  const typeScale=Object.freeze({
+    proposal:{cover:46,headline:35,section:23,body:18,table:17,caption:14,metric:46},
+    deck:{cover:44,headline:33,section:21,body:17,table:16,caption:13,metric:42},
+    a4:{cover:22,headline:20,section:15,body:12,table:11.25,caption:10,metric:23}
+  })
 
   function audit(boxes,w,h) {
     boxes.forEach((a,i)=>{
@@ -19,7 +25,7 @@ globalThis.Render = (() => {
     const d=parse(raw)
     check(["a4","deck","proposal"].includes(format),"a4 または deck を選択してください。")
     check(jspdf.jsPDF.version==="4.2.1","PDFエンジンが異なります。")
-    check(await hash("globalThis.ERWFonts="+JSON.stringify(ERWFonts)+"\n")==="1465848feb46371cf790e9d8f3396483a90d2ac0e3833888a61bcdf308d78d60","フォントが一致しません。")
+    check(await hash("globalThis.ERWFonts="+JSON.stringify(ERWFonts)+"\n")==="8f9751ae6a30df0e2d58523bc147793532f8f8bc85aae80ed952f48c92294337","フォントが一致しません。")
     const id=await hash(JSON.stringify([version,format,d]))
     const slide=format!=="a4"
     const w=slide?1080:595.28,h=slide?(format==="proposal"?675:607.5):841.89
@@ -29,16 +35,18 @@ globalThis.Render = (() => {
     pdf.setCreationDate("D:"+d.date.replaceAll("-","")+"000000+00'00'")
     pdf.setFileId(id.slice(0,32))
     pdf.setProperties({title:d.title,creator:"Executive Report Writer "+version})
-    for(const [i,weight] of ["normal","bold","serif"].entries()) {
-      const file="BIZ-"+weight+".ttf"
+    const families=["ZenKakuGothicNew-Medium","ZenKakuGothicNew-Bold","ZenOldMincho-Bold","Lato-Bold"]
+    for(const [i,family] of families.entries()) {
+      const file=family+".ttf"
       pdf.addFileToVFS(file,ERWFonts[i])
-      pdf.addFont(file,i===2?"Shippori":"BIZ",i===2?"normal":weight)
+      pdf.addFont(file,family,"normal")
     }
-    const size=slide?14:10.5,small=slide?11:8.5
+    const {body:size,caption:small,table:tableSize,section:sectionSize,headline:headlineSize,cover:coverSize,metric:metricSize}=typeScale[format]
     const pages=[], seen=[]
     let page,y,chapter,section
     function font(pt,bold) {
-      pdf.setFont(bold===serif?"Shippori":"BIZ",bold===true?"bold":"normal").setFontSize(pt)
+      const face=bold==="latin"?3:bold==="cover"?2:bold?1:0
+      pdf.setFont(families[face],"normal").setFontSize(pt)
     }
     function wrap(value,max,pt,bold=false) {
       const result=[]
@@ -57,16 +65,33 @@ globalThis.Render = (() => {
         if(ch!==" " || row) row+=ch
       }
       if(row) result.push(row)
+      if(result.length===2 && !/[A-Za-z]{5}/.test(value)) {
+        let best=Infinity
+        for(let n=1;n<value.length;n++) {
+          const before=value.slice(0,n).trimEnd(), after=value.slice(n).trimStart()
+          if(!before || !after || /^[、。！？」）】％,.:;!?%]/.test(after) || /[「（【]$/.test(before)) continue
+          if(/\d$/.test(before) && (/^\d/.test(after) || d.metrics.some(m=>after.startsWith(m.unit)))) continue
+          const a=pdf.getTextWidth(before),b=pdf.getTextWidth(after)
+          if(Math.max(a,b)>max-.25) continue
+          const penalty=/[。！？]$/.test(before)?0:/[、」）]$/.test(before)?3:/[はがにとでへをも]$/.test(before)?5:10
+          const score=Math.abs(a-b)/pt+penalty+(b>a?1:0)
+          if(score<best) {
+            best=score
+            result[0]=before
+            result[1]=after
+          }
+        }
+      }
       return result
     }
     function text(value,x,top,max,pt=size,bold=false,color=ink,align="left",tag=chapter) {
-      font(pt,bold)
+      font(pt,/^[0-9A-Za-z .%/,-]+$/.test(value) && tag!=="headline" ? "latin" : bold)
       const actual=pdf.getTextWidth(value)
       check(actual<=max+.05,tag+" が長すぎます。短くしてください。")
       const glyphs=pdf.getFont().metadata
       for(const ch of value) check(ch.length===1 && glyphs.characterToGlyph(ch.charCodeAt(0))>0,"書体にない文字です "+ch+" を置き換えてください。")
       const pos=x+(align==="right"?max-actual:align==="center"?(max-actual)/2:0)
-      page.boxes.push({tag,x:pos,y:top,w:actual,h:pt*1.1})
+      page.boxes.push({tag,x:pos,y:top,w:actual,pt,h:pt*1.1})
       pdf.setTextColor(color).text(value,pos,top+pt*.88)
     }
     function rule(top,color=line,thick=.65) {
@@ -75,28 +100,45 @@ globalThis.Render = (() => {
     function fill(x,top,length,height,color) {
       pdf.setFillColor(color).rect(x,top,length,height,"F")
     }
+
+    function mark(x,top,scale,color) {
+      for(let i=0;i<3;i++) {
+        const a=x+i*scale*.39
+        const dx=scale*.35
+        const dy=scale*(.68+i*.16)
+        const base=top+scale
+        pdf.setDrawColor(color).setLineWidth(scale*.20).line(a,base,a+dx,base-dy)
+      }
+    }
     function start(name) {
       check(pages.length<40,"40ページを超えました。内容を分割してください。")
       if(pages.length) pdf.addPage([w,h],orientation)
       chapter=name
-      page={chapter,boxes:[],sections:[]}
+      const first=pages.length===0
+      const dark=slide && name==="確認事項と補足"
+      page={chapter,boxes:[],sections:[],dark}
       pages.push(page)
-      fill(0,0,w,h,paper)
-      const cover=pages.length===1
-      if(cover) {
-        pdf.addImage(ERWCover,"JPEG",0,0,w,w/3)
-        fill(0,0,w,slide?52:35,navy)
+      fill(0,0,w,h,dark?navy:first?paper:white)
+      const tone=dark?white:navy
+      const top=slide?32:23
+      const height=slide?16:12
+      if(first && slide) {
+        const photoWidth=h*1122/1402
+        const x=Math.max(w*.535,w-photoWidth)
+        pdf.addImage(ERWCover,"JPEG",x,0,photoWidth,h)
+        page.titleWidth=x-2*left
       }
-      const top=slide?19:12
-      const color=cover?white:navy
-      const mast=slide?15:9.5
-      text("E X E C U T I V E    R E P O R T",left,top,width*.32,mast,serif,color)
-      const offset=slide?291:190
-      fill(left+offset-15,top+1,.7,mast,line)
-      text(name,left+offset,top+2,width*.34,small,false,color)
-      text(d.date.replaceAll("-","."),left+width*.67,top+2,width*.22,small,false,color,"right")
-      rule(slide?52:35,cover?"#65828A":"#91A8A7",.75)
-      y=slide?74:51
+      mark(left+1,top,height,dark?honey:blue)
+      const offset=left+height*1.7
+      if(first) {
+        text("EXECUTIVE BRIEF",offset,top+1,width*.43,height,"latin",tone)
+        y=slide?h*.255:62
+      } else {
+        const labels={"結論と主要指標":"OVERVIEW","選択肢の比較":"DECISION","実施計画":"EXECUTION","確認事項と補足":"NEXT STEPS"}
+        text(labels[name]||"ANALYSIS",offset,top+1,width*.36,small,"latin",tone)
+        text(name,left+width*.42,top+1,width*.58,small,true,dark?honey:grey,"right")
+        y=slide?81:61
+      }
     }
     function space(required,repeat=false) {
       if(y+required<=bottom) return false
@@ -108,18 +150,18 @@ globalThis.Render = (() => {
       check(y+required<=bottom,"項目が長すぎます。"+headings[section-1]+" を分けてください。")
       return true
     }
-    function heading(n,room=45) {
-      const pt=slide?18:13
-      space(pt+22+room)
+
+    function record(n) {
       section=n
       seen.push(n)
       page.sections.push(n)
-      text(pad(n),left,y,width*.08,pt,serif,gold)
-      const offset=slide?40:29
-      text(headings[n-1],left+offset,y,width-offset,pt,serif,navy)
-      y+=pt+9
-      rule(y,navy,.9)
-      y+=12
+    }
+    function heading(n,room=45) {
+      const pt=sectionSize
+      space(pt+20+room)
+      record(n)
+      text(headings[n-1],left,y,width,pt,true,page.dark?white:navy)
+      y+=pt+(slide?15:10)
     }
     function lines(value,pt=size,bold=false,color=ink) {
       const rows=wrap(value,width,pt,bold)
@@ -131,7 +173,7 @@ globalThis.Render = (() => {
       y+=8
     }
     function table(labels,ratios,entries) {
-      const pt=slide?14:9.6,dy=pt*1.50,gutter=slide?10:6
+      const pt=tableSize,dy=pt*1.42,gutter=slide?10:6
       const headerHeight=pt+15
       function header() {
         let x=left
@@ -165,152 +207,140 @@ globalThis.Render = (() => {
       y+=19
     }
 
-    function accent(value,x,top,max,pt,base=navy,focus=gold) {
-      font(pt,serif)
-      check(pdf.getTextWidth(value)<=max+.02,"見出しを短くしてください。")
-      let cursor=x
-      for(const part of value.split(/([0-9][\d,.]*[%日円件倍人社年月時間分億万]*)/).filter(Boolean)) {
-        text(part,cursor,top,max-(cursor-x),pt,serif,/^\d/.test(part)?focus:base)
-        cursor+=pdf.getTextWidth(part)
-      }
-    }
+
     function headline(value) {
-      const pt=slide?28:17
-      const rows=wrap(value,width,pt,serif)
+      const pt=headlineSize
+      const rows=wrap(value,width,pt,"cover")
       check(rows.length<=2,"見出しを2行以内にしてください。")
       for(const row of rows) {
-        accent(row,left,y,width,pt)
-        y+=pt*1.38
+        text(row,left,y,width,pt,"cover",page.dark?white:navy)
+        y+=pt*1.4
       }
-      y+=13
+      y+=slide?20:10
     }
     function title() {
-      page.sections.push(1)
-      seen.push(1)
-      section=1
-      const pt=slide?39:20
-      check(wrap(d.title,width,slide?39:21,serif).length===1,"件名は全角24文字以内の1行にしてください。")
-      text("01   件名    /    "+d.team+"　 "+d.audience,left,y,width*.63,small,true,honey,"left","担当と提出先")
+      record(1)
+      const pt=coverSize
+      const span=slide?page.titleWidth:width*.62
+      check(wrap(d.title,width,slide?39:21,"cover").length===1,"件名は全角24文字以内の1行にしてください。")
       const breaks=d.title.split(/(?<=、)/)
-      const canSplit=breaks.length===2 && breaks.every(t=>t.length>2 && wrap(t,width*.56,pt,serif).length===1)
-      const rows=canSplit?breaks:wrap(d.title,width*.56,pt,serif)
-      check(rows.length===1 || rows[1].length>2,"件名の末尾が短くなります。読点の位置か表現を調整してください。")
-      check(rows.length<=2,"件名を短くしてください。")
-      y+=slide?36:20
+      const canSplit=breaks.length===2 && breaks.every(t=>t.length>2 && wrap(t,span,pt,"cover").length===1)
+      const rows=canSplit?breaks:wrap(d.title,span,pt,"cover")
+      check(rows.length<=3 && (rows.length===1 || rows.at(-1).length>2),"件名を短くし、読点で意味を区切ってください。")
+      if(!slide) {
+        const photoWidth=width*.305
+        pdf.addImage(ERWCover,"JPEG",left+width-photoWidth,22,photoWidth,photoWidth*1402/1122)
+      }
+      if(slide) {
+        text(d.audience+"　／　"+d.date.replaceAll("-","."),left,y,span,small+1,true,blue,"left","提出先")
+        y+=45
+      }
       for(const row of rows) {
-        const scale=/^\d/.test(row) && wrap(row,width*.56,pt*1.25,serif).length===1?1.25:1
-        accent(row,left,y,width*.56,pt*scale,white,honey)
-        y+=pt*scale*1.4
+        const scale=/^\d/.test(row) && wrap(row,span,pt*1.35,"cover").length===1?1.35:1
+        text(row,left,y,span,pt*scale,"cover",scale>1?blue:navy)
+        y+=pt*scale*1.34
       }
       if(slide) {
-        y+=16
-        const summary=wrap(d.decision.question,width*.56,16,true)
-        check(summary.length<=3,"表紙の判断事項は3行以内です。")
-        for(const row of summary) {
-          text(row,left,y,width*.56,16,true,white)
-          y+=25
+        y+=28
+        fill(left,y,44,2,blue)
+        y+=24
+        const action=wrap(d.decision.question,span,size+1)
+        check(action.length<=3 && y+action.length*(size+1)*1.65<h-97,"表紙の件名か判断事項を短くしてください。")
+        for(const row of action) {
+          text(row,left,y,span,size+1,false,ink)
+          y+=(size+1)*1.65
         }
-      }
-      y=w/3+(slide?(format==="proposal"?27:12):15)
-      if(slide) {
-        const steps=d.actions.slice(0,3)
-        const cell=width/steps.length
-        steps.forEach((a,i)=>{
-          const x=left+i*cell
-          const room=cell-68
-          text(pad(i+1),x,y,44,24,serif,gold)
-          const rows=wrap(a.task,room,16,serif)
-          check(rows.length<=2,"最初の3件の作業名を短くしてください。")
-          rows.forEach((s,j)=>text(s,x+44,y+1+j*21,room,16,serif,navy))
-          const info=a.owner+"　／　"+a.due
-          text(info,x+44,y+51,room,12,false,grey,"left","表紙の担当・期限")
-          if(i) fill(x-15,y,.6,69,line)
-        })
-        y+=format==="proposal"?92:75
-        rule(y)
-        y+=12
-        if(d.metrics.length) strip(false)
-        else lines(d.messages[0],17,serif,blue)
+        text(d.team,left,h-67,span*.62,small+1,true,grey,"left","担当")
+        text("01",left+span*.7,h-67,span*.30,small+1,true,grey,"right")
+      } else {
+        y+=8
+        text(d.team+"　／　"+d.audience,left,y,span,size,true,grey)
+        y+=size+6
+        text(d.date.replaceAll("-","."),left,y,span,small,true,grey)
+        check(y+small<222,"表紙の件名を短くしてください。")
+        y=239
       }
     }
-    function strip(dark) {
+    function strip() {
       const col=width/d.metrics.length
-      const height=slide?(dark?124:76):77
+      const height=slide?147:97
       space(height,true)
-      if(dark) fill(left,y,width,height,navy)
+      rule(y,navy,1.2)
       d.metrics.forEach((m,i)=>{
         const x=left+i*col
-        const dx=slide?17:9
-        const num=slide?(dark?36:30):19
-        if(i) fill(x,y+10,.7,height-20,dark?"#4C6874":line)
-        text(m.label,x+dx,y+(dark?13:4),col-2*dx,small,true,dark?white:navy,"left","KPI名")
+        const gap=slide?14:7
+        const dx=i?gap:0
+        const room=col-dx-gap
+        const num=metricSize
+        if(i) fill(x,y+gap,.65,height-gap*2,line)
+        text(m.label,x+dx,y+gap,room,small+1,true,ink,"left","KPI名")
         const value=String(m.value)
-        font(num,serif)
-        const length=pdf.getTextWidth(value)
-        const at=y+(slide?(dark?38:24):25)
-        const color=dark?(i===1?honey:white):(i===1?gold:navy)
-        text(value,x+dx,at,col-2*dx,num,serif,color,"left","KPI値")
-        text(m.unit,x+dx+length+3,at+num*.88-size*.88,col-2*dx-length-3,size,serif,color,"left","KPI単位")
-        if(dark) {
-          const rows=wrap(m.source,col-2*dx,small)
-          check(rows.length<=2,"KPIの出所を2行以内にしてください。")
-          rows.forEach((row,j)=>text(row,x+dx,y+(slide?85:50)+j*small*1.3,col-2*dx,small,false,"#DAE8E7"))
-        }
+        font(num,"latin")
+        const len=pdf.getTextWidth(value)
+        const at=y+(slide?42:27)
+        const tone=i===1?blue:navy
+        text(value,x+dx,at,room,num,"latin",tone,"left","KPI値")
+        text(m.unit,x+dx+len+4,at+num*.88-size*.88,room-len-4,size,true,tone,"left","KPI単位")
+        const sources=wrap(m.source,room,small)
+        check(sources.length<=2,"KPIの出所を2行以内にしてください。")
+        sources.forEach((row,j)=>text(row,x+dx,y+(slide?102:62)+j*small*1.32,room,small,false,grey))
       })
       y+=height
-      if(dark) y+=slide?26:20
+      rule(y)
+      y+=slide?34:20
     }
     function summary() {
-      headline(d.messages[0])
-      heading(2,125)
-      const pt=slide?15:11
-      const rows=wrap(d.conclusion,width,pt)
-      check(rows.length<=(slide?4:5),"結論を短くしてください。")
-      lines(d.conclusion,pt)
-      y+=6
-      if(d.metrics.length) strip(true)
+      if(slide) {
+        record(2)
+        headline(d.messages[0])
+      } else heading(2,120)
+      lines(d.conclusion,slide?size+2:size)
+      y+=slide?19:5
+      if(d.metrics.length) strip()
       else lines("主要指標　数値の提示なし",small,false,grey)
       if(slide) {
-        const panels=[["判断事項",d.decision.question],["判断期限",d.decision.deadline]]
-        space(103,true)
-        panels.forEach(([label,value],i)=>{
-          const x=left+width*i*.68
-          const room=width*(i?.32:.68)-32
-          text(label,x,y,room,15,serif,blue)
-          const rows=wrap(value,room,16,true)
-          check(rows.length<=3,"判断事項を短くしてください。")
-          rows.forEach((row,j)=>text(row,x,y+27+j*23,room,16,true,navy))
-          if(i) fill(x-20,y,.7,77,line)
-        })
-        y+=100
-        const caveat="判断を見直す条件　　"+d.decision.exception
-        if(y+47<=bottom && wrap(caveat,width-40,14).length===1) {
-          fill(left,y,width,47,pale)
-          text(caveat,left+20,y+15,width-40,14,true,blue)
-          y+=47
-        }
+        const q=d.decision
+        const col=width*.68
+        const rows=wrap(q.question,col-54,size+2,true)
+        const deadline=wrap(q.deadline,width-col-54,sectionSize,true)
+        const block=65+Math.max(rows.length,deadline.length)*32
+        space(block,true)
+        fill(left,y,width,block,pale)
+        fill(left,y,3,block,blue)
+        text("ご判断いただきたいこと",left+25,y+16,col-54,small,true,blue)
+        text("判断期限",left+col+24,y+16,width-col-54,small,true,blue)
+        fill(left+col,y+15,1,block-30,line)
+        rows.forEach((row,i)=>text(row,left+25,y+43+i*32,col-54,size+2,true,navy))
+        deadline.forEach((row,i)=>text(row,left+col+24,y+42+i*32,width-col-54,sectionSize,true,navy))
+        y+=block+22
+        if(y+size*1.6<=bottom && wrap(q.reason,width,size).length===1) lines(q.reason)
       }
     }
     function decision() {
       const q=d.decision
-      if(slide) headline(q.question)
-      heading(3,100)
-      if(!slide) lines(q.question,size+1,true,navy)
+      if(slide) {
+        record(3)
+        headline(q.question)
+      } else {
+        heading(3,100)
+        lines(q.question,size+1,true,navy)
+      }
       if(q.options.length) {
-        lines("判断期限　"+q.deadline+"　　 推奨案　"+q.recommend,size,true,blue)
+        lines("推奨案　"+q.recommend+"　　　判断期限　"+q.deadline,size,true,blue)
         table(["選択肢","利点","負担・制約","可逆性"],[.19,.30,.35,.16],q.options.map(o=>[[o.name,o.benefit,o.cost,o.reversible],o.name===q.recommend]))
       }
       if(slide) {
         const blocks=[["推奨する理由",q.reason],["判断を見直す条件",q.exception]]
-        const room=width/2-49
-        const cells=blocks.map(([,s])=>wrap(s,room,14))
-        const height=70+Math.max(...cells.map(c=>c.length))*22
+        const room=width/2-35
+        const cells=blocks.map(([,s])=>wrap(s,room,size))
+        const height=63+Math.max(...cells.map(c=>c.length))*size*1.55
         space(height,true)
         blocks.forEach(([label],i)=>{
-          const x=left+width/2*i
-          fill(x,y,width/2-9,height,i?pale:navy)
-          text(label,x+20,y+14,room,18,serif,i?blue:honey)
-          cells[i].forEach((row,j)=>text(row,x+20,y+50+j*22,room,14,false,i?ink:white))
+          const x=left+(width/2+20)*i
+          const tone=i?grey:blue
+          fill(x,y+6,room,1.5,tone)
+          text(label,x,y+21,room,sectionSize,true,tone)
+          cells[i].forEach((row,j)=>text(row,x,y+58+j*size*1.55,room,size,false,ink))
         })
         y+=height+9
       } else {
@@ -318,42 +348,104 @@ globalThis.Render = (() => {
         lines("見直す条件　"+q.exception)
       }
     }
-    function flow() {
-      const gap=slide?22:15,cell=(width-gap*(d.flow.length-1))/d.flow.length
-      const pt=slide?15:9.5
-      const rows=d.flow.map(label=>{
-        const cols=wrap(label,cell-14,pt,serif)
-        const parts=label.split(/(?=（)/)
-        if(cols.length>1 && parts.length===2) {
-          const split=parts.flatMap(part=>wrap(part,cell-14,pt,serif))
-          if(split.length===3 && split[2].length<=3 && parts[1].includes("は")) {
-            const pivot=parts[1].indexOf("は")+1
-            return [parts[0],parts[1].slice(0,pivot),parts[1].slice(pivot)]
-          }
-          return split
+    function triangle(x1,y1,x2,y2,x3,y3,color) {
+      pdf.setFillColor(color).triangle(x1,y1,x2,y2,x3,y3,"F")
+    }
+    function connector(x1,y1,x2,y2,color=grey) {
+      pdf.setDrawColor(color).setLineWidth(slide?1.45:1).line(x1,y1,x2,y2)
+    }
+    function labelRows(label,span,pt) {
+      const cols=wrap(label,span,pt,display)
+      const parts=label.split(/(?=（)/)
+      if(cols.length>1 && parts.length===2) {
+        const split=parts.flatMap(part=>wrap(part,span,pt,display))
+        if(split.length===3 && split[2].length<=3 && parts[1].includes("は")) {
+          const pivot=parts[1].indexOf("は")+1
+          const candidate=[parts[0],parts[1].slice(0,pivot),parts[1].slice(pivot)]
+          if(candidate.every(v=>wrap(v,span,pt,display).length===1)) return candidate
         }
-        return cols
+        return split
+      }
+      return cols
+    }
+    function branches(pt) {
+      const question=d.relation==="decision"
+      const n=d.flow.length-1
+      const gap=slide?18:10
+      const cell=(width-(n-1)*gap)/n
+      const center=w/2,headWidth=width*.65
+      const stem=slide?32:23
+      const parent=wrap(d.flow[0],headWidth-2*pt,pt,display)
+      const leaves=d.flow.slice(1).map(t=>labelRows(t,cell-pt,pt))
+      const count=Math.max(...leaves.map(a=>a.length))
+      check(count<=3 && parent.length<=2,"関係図の中央は2行、他の項目は3行以内にしてください。")
+      const rootH=pt*(parent.length*1.45+1.18)
+      const leafH=pt*(count*1.4+.95)+(question?small*1.65:0)
+      heading(4,rootH+stem+leafH)
+      const base=y+rootH,mid=base+stem*.48,top=base+stem
+      fill(center-headWidth/2,y,headWidth,rootH,navy)
+      parent.forEach((v,j)=>text(v,center-headWidth/2+pt,y+pt*(.65+1.45*j),headWidth-2*pt,pt,display,white,"center"))
+      connector(center,base,center,mid)
+      connector(left+cell/2,mid,left+width-cell/2,mid)
+      if(question) {
+        const span=stem*.3
+        triangle(center-span,mid,center,mid-span,center+span,mid,gold)
+        triangle(center-span,mid,center,mid+span,center+span,mid,gold)
+      }
+      leaves.forEach((rows,i)=>{
+        const x=left+i*(cell+gap)
+        const tone=question && i===1?gold:blue
+        connector(x+cell/2,mid,x+cell/2,top,tone)
+        fill(x,top,cell,leafH,tone===blue?pale:"#F5EBDB")
+        fill(x,top,cell,2,tone)
+        if(question) {
+          triangle(x+cell/2-4,top-6,x+cell/2+4,top-6,x+cell/2,top,tone)
+          text(i?"いいえ":"はい",x,top+pt*.42,cell,small,true,tone,"center")
+        }
+        const ty=top+pt*(.51+(count-rows.length)*.7)+(question?small*1.65:0)
+        rows.forEach((v,j)=>text(v,x+pt/2,ty+j*pt*1.4,cell-pt,pt,display,navy,"center"))
       })
+      y=top+leafH+21
+    }
+
+    function flow() {
+      const pt=slide?size:11
+      if(["decision","group"].includes(d.relation)) return branches(pt)
+      const change=d.relation==="change",n=d.flow.length
+      const cell=width/n,r=slide?20:13
+      const inset=slide?10:5
+      const inner=cell-inset*2
+      const rows=d.flow.map(v=>labelRows(v,inner,pt))
       const count=Math.max(...rows.map(col=>col.length))
       check(count<=4,"工程名は4行以内にしてください。")
-      const height=(slide?59:37)+count*pt*1.48
+      const height=r*2+count*pt*1.44+(slide?23:14)
       heading(4,height)
-      fill(left,y,width,height,navy)
+      const mid=y+r
       rows.forEach((column,i)=>{
-        const x=left+i*(cell+gap)
-        text("STEP  "+pad(i+1),x+7,y+(slide?14:8),cell-14,small,true,honey,"center")
-        column.forEach((row,j)=>text(row,x+7,y+(slide?38:25)+j*pt*1.48,cell-14,pt,serif,white,"center"))
-        if(i<rows.length-1) text("→",x+cell,y+height/2-6,gap,slide?17:11,true,honey,"center")
+        const cx=left+cell*(i+.5)
+        const last=i===n-1
+        const label=change?(i?"後":"前"):pad(i+1)
+        const tone=last?blue:navy
+        pdf.setLineWidth(1.3).setDrawColor(tone).setFillColor(last?blue:white).circle(cx,mid,r,"FD")
+        text(label,cx-r,mid-small*.53,r*2,small,true,last?white:tone,"center")
+        if(!last) {
+          const end=cx+cell-r-inset
+          connector(cx+r+inset,mid,end-4,mid,line)
+          triangle(end-6,mid-3.1,end,mid,end-6,mid+3.1,blue)
+        }
+        column.forEach((row,j)=>text(row,cx-inner/2,mid+r+(slide?12:8)+j*pt*1.44,inner,pt,true,tone,"center"))
       })
-      y+=height+24
+      y+=height+(slide?18:12)
+      rule(y)
+      y+=slide?19:13
     }
     function evidence() {
       const values=d.chart.map(id=>d.metrics.find(m=>m.id===id))
       const paired=slide && values.length && d.evidence.every(s=>wrap(s,width*.45-44,size).length<=2)
       const span=paired?width*.51:width
-      const dy=slide?38:29
-      const spanHeight=40+dy*values.length
-      const notesHeight=d.evidence.reduce((count,s)=>count+wrap(s,width*.45-44,size).length*22+17,0)
+      const dy=slide?44:33
+      const spanHeight=small+16+dy*values.length
+      const notesHeight=d.evidence.reduce((count,s)=>count+wrap(s,width*.45-44,size).length*size*1.45+15,0)
       heading(5,Math.max(spanHeight,paired?notesHeight:0))
       const top=y
       if(values.length) {
@@ -364,10 +456,15 @@ globalThis.Render = (() => {
           const x=left+span*.33,length=span*.46*m.value/max
           text(m.label,left,y,span*.31,size,i===0,navy)
           if(length) {
-            fill(x,y,length,size,i===0?"#B77A35":blue)
+            fill(x,y,length,size,i===0?blue:"#9CBAB2")
             page.boxes.push({x,y,w:length,h:size,tag:"bar"})
           }
-          text(String(m.value)+m.unit,left+span*.80,y,span*.2,size,true,navy,"right")
+          const unitPt=slide?small:10
+          font(unitPt,true)
+          const unitW=pdf.getTextWidth(m.unit)
+          const numberW=span*.2-unitW-2
+          text(String(m.value),left+span*.80,y,numberW,size,"latin",navy,"right")
+          text(m.unit,left+span-unitW,y+.88*(size-unitPt),unitW,unitPt,true,navy,"right")
           y+=dy
         })
       }
@@ -375,12 +472,12 @@ globalThis.Render = (() => {
         let pos=top
         const x=left+width*.55
         d.evidence.forEach((entry,i)=>{
-          text(pad(i+1),x,pos,36,16,serif,gold)
+          text(pad(i+1),x,pos,36,size+1,display,gold)
           wrap(entry,width*.45-44,size).forEach(row=>{
             text(row,x+44,pos,width*.45-44,size)
-            pos+=22
+            pos+=size*1.45
           })
-          pos+=17
+          pos+=15
         })
         y=Math.max(y,pos)
       } else d.evidence.forEach((s,i)=>lines(pad(i+1)+"　"+s))
@@ -409,31 +506,48 @@ globalThis.Render = (() => {
         y+=16
       } else table(["実施内容","担当","期限"],[.52,.27,.21],d.actions.map(a=>[[a.task,a.owner,a.due]]))
     }
+
+    function closing() {
+      const first=d.actions[0]
+      const fields=[["最初に行うこと",first.task],["担当",first.owner],["期限",first.due]]
+      const widths=[.50,.27,.23]
+      const pt=slide?sectionSize:14
+      const rows=fields.map(([,v],i)=>wrap(v,widths[i]*width-2*size,pt,true))
+      const height=(slide?70:49)+Math.max(...rows.map(col=>col.length))*pt*1.46
+      const top=bottom-height-14
+      if(top<y+9 || rows.some(col=>col.length>2)) return
+      rule(top,page.dark?"#73918D":blue,1)
+      let x=left
+      fields.forEach(([label],i)=>{
+        const span=widths[i]*width
+        text(label,x,top+size,span-size,small,true,page.dark?honey:blue)
+        rows[i].forEach((row,j)=>text(row,x,top+size+small+10+j*pt*1.46,span-size,pt,true,page.dark?white:navy))
+        x+=span
+      })
+    }
     function notes() {
-      const pair=["checks","details"].map(key=>wrap(d[key],width/2-55,15))
-      if(slide && pair.every(col=>col.length<=6)) {
-        const height=95+Math.max(...pair.map(col=>col.length))*25
-        space(height+18)
-        pair.forEach((col,i)=>{
-          const x=left+width/2*i, n=8+i
-          section=n
-          seen.push(n)
-          page.sections.push(n)
-          fill(x,y,width/2-10,height,i?pale:navy)
-          text(pad(n)+"   "+headings[n-1],x+22,y+20,width/2-55,19,serif,i?blue:honey)
-          col.forEach((row,j)=>text(row,x+22,y+65+j*25,width/2-55,15,false,i?navy:white))
-        })
-        y+=height+28
-        heading(10,78)
-        check(wrap(d.editor,width,size).length<=3,"編集メモは3行以内です。")
-        lines(d.editor)
-        return
+      if(!slide) {
+        space(116)
+        headline(d.messages[3])
       }
-      for(const [i,field] of ["checks","details","editor"].entries()) {
-        heading(i+8)
-        if(i===2) check(wrap(d[field],width,size).length<=3,"編集メモは3行以内です。")
-        lines(d[field])
-        y+=10
+      for(const [i,key] of ["checks","details","editor"].entries()) {
+        const pt=slide?size+1:size
+        const offset=slide?width*.33:0
+        const rows=wrap(d[key],width-offset,pt)
+        if(i===2) check(rows.length<=3,"編集メモは3行以内です。")
+        if(!slide) {
+          heading(8+i)
+          lines(d[key])
+          y+=10
+          continue
+        }
+        const height=rows.length*pt*1.5+37
+        space(height)
+        record(8+i)
+        rule(y,"#547C78",.65)
+        text(headings[7+i],left,y+17,offset-10,size,true,honey)
+        rows.forEach((row,j)=>text(row,left+offset,y+17+j*pt*1.5,width-offset,pt,false,white))
+        y+=height
       }
     }
     start(slide?"ご提案の概要":"ご判断のお願い")
@@ -442,7 +556,7 @@ globalThis.Render = (() => {
     summary()
     if(slide) start("選択肢の比較")
     decision()
-    start("業務の流れと根拠")
+    start({sequence:"業務の流れと根拠",decision:"判断の分岐と根拠",group:"全体の構成と根拠",change:"変更前後と根拠"}[d.relation])
     headline(d.messages[1])
     flow()
     evidence()
@@ -459,27 +573,24 @@ globalThis.Render = (() => {
       headline(d.messages[3])
     }
     notes()
+    closing()
     check(seen.join(",")==="1,2,3,4,5,6,7,8,9,10","必須項目の順序が不正です。")
     pages.forEach((p,i)=>{
       page=p
       pdf.setPage(i+1)
-      const cover=i===0
-      const top=slide?18:11
-      const count=slide?15:10
-      text(pad(i+1)+"  /  "+pad(pages.length),left+width*.90,top,width*.1,count,serif,cover?honey:gold,"right")
-      rule(bottom+7,"#8DA6A5")
-      const action=d.actions[0]
-      const footer=["",d.messages[0],d.decision.reason,d.decision.exception,d.messages[1],d.decision.reason,d.decision.exception,d.decision.question,d.messages[3],d.messages[3],"次のアクション　　"+action.task+"　／　"+action.owner+"　／　"+action.due]
-      const key=footer[p.sections.at(-1)] || d.title
-      const takeaway=wrap(key,width,small+1,true).length===1?key:d.title
-      text(takeaway,left,bottom+14,width,small+1,true,blue)
-      text("出所　"+d.source,left,bottom+(slide?35:29),width*.82,small,false,grey,"left","出所")
-      text("ERW   /   "+version,left+width*.82,bottom+(slide?35:29),width*.18,small,false,grey,"right")
+
+      if(!slide || i!==0) {
+        const shade=p.dark?"#C4DAD3":grey
+        rule(bottom+6,p.dark?"#547C78":line)
+        text("出所　"+d.source,left,bottom+19,width*.78,small,false,shade,"left","出所")
+        text(pad(i+1)+"   /   "+pad(pages.length),left+width*.8,bottom+18,width*.2,small+1,true,shade,"right")
+      }
+      check(page.boxes.every(b=>b.pt===undefined || b.pt>=small),"文字サイズが基準を下回りました。")
       audit(page.boxes,w,h)
     })
     const bytes=new Uint8Array(pdf.output("arraybuffer"))
     check(bytes.length>1000 && pdf.getNumberOfPages()===pages.length,"PDF生成に失敗しました。")
-    return {bytes,proof:{version,format,id,sha256:await digest(bytes),pages:pages.map(p=>({chapter:p.chapter,sections:p.sections,boxes:p.boxes.length}))}}
+    return {bytes,proof:{version,format,relation:d.relation,id,sha256:await digest(bytes),pages:pages.map(p=>({chapter:p.chapter,sections:p.sections,boxes:p.boxes.length,smallest:Math.min(...p.boxes.map(b=>b.pt??Infinity))}))}}
   }
-  return {generate,audit,hash,digest}
+  return {generate,audit,hash,digest,typeScale}
 })()

@@ -25,7 +25,8 @@ async function create() {
     const {bytes,proof}=await Release.issue(el("input").value,format)
     if(stamp!==revision) return
     currentURL=URL.createObjectURL(new Blob([bytes],{type:"application/pdf"}))
-    el("download").href=el("preview").src=currentURL
+    el("download").href=currentURL
+    el("preview").src=currentURL+"#toolbar=0&navpanes=0&view=FitH"
     el("download").download="report-"+proof.version+"-"+format+"-"+proof.id.slice(0,10)+".pdf"
     el("preview").hidden=el("download").hidden=false
     el("empty").hidden=true
