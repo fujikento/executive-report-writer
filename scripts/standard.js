@@ -1,11 +1,11 @@
 "use strict"
 globalThis.Standard = (() => {
-  const version = "3.2.0"
+  const version = "3.3.0"
   const headings = ["件名","結論","ご判断・ご相談いただきたいこと","構造・全体像","理由・根拠","リスクと対策","次のアクション","確認したほうがよい点","保留詳細","編集メモ"]
   const sample = {
-    version, date:"2026-12-21", team:"業務改革チーム", audience:"経営会議", title:"受注から出荷までを、{trial}に。",
-    messages:["出荷までの時間を、{current}から{trial}へ。","承認待ちが、処理時間の{delay}を占めています。","毎週の点検で、確認漏れを防ぎます。","試行前に、対象金額と停止基準を決めます。"],
-    conclusion:"一定額以下の注文は、担当者の承認だけで出荷する案です。上長の承認を待つ時間が減り、目標の{target}を下回る見込みです。",
+    version, date:"2026-12-21", team:"業務改革チーム", audience:"経営会議", title:"受注承認プロセスの見直しに関するご提案",
+    messages:["承認の統合により、出荷までの日数を{current}から{trial}へ","処理時間の{delay}を占める承認待ちを削減","試行中は毎週、差し戻し率と確認漏れを点検","試行前の決定事項は、対象金額の上限と停止基準"],
+    conclusion:"一定額以下の注文は担当者の承認だけで出荷します。処理日数は目標の{target}を下回る見込みです。",
     metrics:[
       {id:"current",label:"現行の処理日数",value:5.2,unit:"日",source:"受注台帳（前月）"},
       {id:"trial",label:"試行時の見込み",value:3.6,unit:"日",source:"工程別の試算"},
@@ -13,7 +13,7 @@ globalThis.Standard = (() => {
       {id:"delay",label:"承認待ちの割合",value:58,unit:"%",source:"待ち時間の集計"}
     ],
     decision:{
-      question:"国内の定型注文に絞り、来月から試行してよいですか？", deadline:"12月25日",
+      question:"国内の定型注文を対象に、来月から試行する案", deadline:"12月25日",
       options:[
         {name:"現行維持",benefit:"追加費用がかからない",cost:"承認待ちが残り、目標を上回る",reversible:"可逆"},
         {name:"承認の統合",benefit:"現行システムで目標達成を見込む",cost:"毎週の差し戻し点検が必要",reversible:"可逆"},
@@ -21,7 +21,7 @@ globalThis.Standard = (() => {
       ],
       recommend:"承認の統合",reason:"新たなシステムを購入せずに始められます。問題があれば従来の承認手順に戻せます。",exception:"差し戻しが増えて短縮効果が失われる場合は中止します。"
     },
-    relation:"sequence",flow:["受注登録","金額と例外の照合","統合承認（一定額以下は担当承認）","出荷指示"],
+    relation:"sequence",flow:["受注登録","金額と例外の照合","統合承認（担当者が承認）","出荷指示"],
     evidence:["前月の受注台帳をもとに、各工程の所要時間を集計しました。","定型注文で上長の承認を省くと、処理日数は{trial}になる見込みです。","高額注文と例外案件は現行の二重確認を続けます。"],
     chart:["current","trial","target"],
     risks:[{risk:"確認漏れ",response:"差し戻し率が停止基準に達したら、旧手順に戻します。",reversible:"可逆"},{risk:"高額注文の誤分類",response:"対象額を設定し、対象外の件数を照合します。",reversible:"可逆"}],

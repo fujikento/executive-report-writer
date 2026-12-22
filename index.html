@@ -6,22 +6,22 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'unsafe-inline'; frame-src blob:; connect-src 'none'; base-uri 'none'; form-action 'none'">
 <title>Executive Report Writer | 標準レポート</title>
 <style>
-*{box-sizing:border-box}body{margin:0;background:#f9f8f4;color:#102e2c;font:16px/1.65 system-ui,sans-serif}main{width:min(1380px,94%);margin:32px auto}
+*{box-sizing:border-box}body{margin:0;background:#f2f5fa;color:#081d3c;font:16px/1.65 system-ui,sans-serif}main{width:min(1380px,94%);margin:32px auto}
 header,nav,.row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
-header{border-bottom:1px solid #c0cecb;padding-bottom:14px}header b,h2{font-size:14px;letter-spacing:.07em;color:#006b62}
-h1{font-family:"Hiragino Mincho ProN","Yu Mincho",serif;font-size:clamp(22px,3vw,36px);margin:15px 0 4px}h2{margin:0}p{margin:4px 0 14px;color:#465968}
+header{border-bottom:1px solid #c8d3e0;padding-bottom:14px}header b,h2{font-size:14px;letter-spacing:.07em;color:#0c57cc}
+h1{font-family:"Hiragino Sans","Yu Gothic",sans-serif;font-size:clamp(22px,3vw,36px);margin:15px 0 4px}h2{margin:0}p{margin:4px 0 14px;color:#465968}
 .grid{display:grid;grid-template-columns:minmax(370px,35fr) 65fr;gap:18px;margin-top:25px}
-section{background:white;padding:22px;border-top:2px solid #102e2c;min-width:0}textarea{width:100%;height:40vh;min-height:240px;resize:vertical;display:block;margin:12px 0;border:1px solid #a3b6c4;padding:12px;color:#102e2c;font:15px/1.6 monospace;tab-size:2}
-button,select,a{font:inherit;cursor:pointer;border:1px solid #006b62;padding:7px 15px;background:white;color:#006b62;font-weight:600;text-decoration:none}button:hover,a:hover{background:#e8f2ee}
-.primary,.primary:hover{background:#006b62;color:white}button:disabled{opacity:.5;cursor:wait}
+section{background:white;padding:22px;border-top:2px solid #081d3c;min-width:0}textarea{width:100%;height:40vh;min-height:240px;resize:vertical;display:block;margin:12px 0;border:1px solid #a3b6c4;padding:12px;color:#081d3c;font:15px/1.6 monospace;tab-size:2}
+button,select,a{font:inherit;cursor:pointer;border:1px solid #0c57cc;padding:7px 15px;background:white;color:#0c57cc;font-weight:600;text-decoration:none}button:hover,a:hover{background:#eaf2ff}
+.primary,.primary:hover{background:#0c57cc;color:white}button:disabled{opacity:.5;cursor:wait}
 iframe{width:100%;height:70vh;min-height:385px;border:0;margin-top:12px;background:#e8edf1}#status{margin-top:15px;font-size:15px;overflow-wrap:anywhere}#status[data-state=error]{color:#8c1d18;font-weight:bold}
-#empty{padding:18vh 0;text-align:center;background:#f4f7f9;margin-top:20px}summary{cursor:pointer;font-weight:600;color:#006b62}
+#empty{padding:18vh 0;text-align:center;background:#f4f7f9;margin-top:20px}summary{cursor:pointer;font-weight:600;color:#0c57cc}
 small{color:#526777}nav{justify-content:start}footer{margin:20px 0;color:#526777;font-size:13px}
 @media(max-width:850px){.grid{display:block}section{margin-bottom:14px;padding:15px}}
 </style>
 </head>
 <body><main>
-<header><b>EXECUTIVE REPORT WRITER　 /　 V3.2.0</b><small>オフライン対応　｜　入力はこの端末内で処理します</small></header>
+<header><b>EXECUTIVE REPORT WRITER　 /　 V3.3.0</b><small>オフライン対応　｜　入力はこの端末内で処理します</small></header>
 <h1>経営レポートを作成</h1>
 <p>AIに共通の指示文と報告内容を渡し、返ってきたJSONを貼り付けてください。</p>
 <nav><button id="copy">AI用の指示文をコピー</button><button id="sample">見本を試す</button></nav>

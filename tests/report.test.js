@@ -44,6 +44,9 @@ for(const format of ["proposal","a4","deck"]) {
   test(format+" produces identical PDF bytes for file, reordered and fenced JSON",async()=>{
     const original=await Release.issue(raw,format)
     assert.equal(original.proof.pages.length,format==="a4"?3:6)
+    const layout=format==="a4"?[[1,2,3],[4,5,6],[7,8,9,10]]:[[1],[2],[3],[4,5],[6,7],[8,9,10]]
+    assert.deepEqual(original.proof.pages.map(p=>p.sections),layout)
+    assert.doesNotMatch(Buffer.from(original.bytes).toString("latin1"),/\/Subtype\s*\/Image\b/)
     assert.ok(original.proof.pages.every(p=>p.smallest>=Render.typeScale[format].caption))
     assert.deepEqual(original.proof.pages.flatMap(p=>p.sections),[1,2,3,4,5,6,7,8,9,10])
     assert.equal(createHash("sha256").update(original.bytes).digest("hex"),Release.expected[format])
