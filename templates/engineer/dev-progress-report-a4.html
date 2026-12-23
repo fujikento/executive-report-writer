@@ -1,0 +1,608 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>受注管理システム刷新 開発進捗レポート（第6回）— A4版（サンプル）</title>
+<style>
+  :root{
+    --navy:#051C2C;
+    --cobalt:#003A70;
+    --cobalt-soft:#5C7D9E;
+    --ink:#2C353D;
+    --muted:#5F6C7B;
+    --rule:#D5DCE2;
+    --row:#E8EDF1;
+    --surface:#F5F7FA;
+    --rec:#EDF2F7;
+    --ctx:#C8D0D8;
+    --ctx-light:#E4E9EE;
+    --step-fill:#F4F6F9;
+    --step-line:#9AA7B4;
+    --crimson:#8C1D18;
+    --font-serif:"IBM Plex Serif","Georgia","Hiragino Mincho ProN","Yu Mincho","Noto Serif CJK JP",serif;
+    --font-sans:"IBM Plex Sans","Inter","Hiragino Sans","Yu Gothic","Noto Sans CJK JP",system-ui,sans-serif;
+  }
+  *{box-sizing:border-box; border-radius:0 !important;}
+  html,body{margin:0;padding:0;}
+  body{
+    font-family:var(--font-sans);
+    color:var(--ink);
+    background:#DDE3E9;
+    font-size:8.8pt;
+    font-weight:400;
+    line-height:1.62;
+    font-feature-settings:"palt" 1;
+    -webkit-font-smoothing:antialiased;
+  }
+  .num, table, .kpi-val, svg text{
+    font-variant-numeric:tabular-nums;
+    font-feature-settings:"tnum" 1,"palt" 1;
+  }
+
+  .page{
+    width:210mm; height:297mm;
+    margin:14px auto;
+    padding:12mm 14mm 11mm;
+    background:#FFFFFF;
+    box-shadow:0 1px 8px rgba(5,28,44,.14);
+    position:relative;
+    overflow:hidden;
+    display:flex; flex-direction:column;
+  }
+  @page{ size:A4; margin:12mm 14mm 11mm; }
+  @media print{
+    body{background:#FFFFFF;}
+    .page{
+      width:auto; height:274mm; margin:0; padding:0;
+      box-shadow:none; break-after:page; page-break-after:always;
+    }
+    .page:last-child{break-after:auto; page-break-after:auto;}
+    *{ -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+  }
+
+  /* ---- マストヘッド（1ページ目） ---- */
+  .mast-top{height:3px; background:var(--navy);}
+  .mast-meta{
+    display:flex; justify-content:space-between; align-items:baseline;
+    padding:6px 0 0; font-size:7.8pt; color:var(--muted); letter-spacing:.04em;
+  }
+  .mast-meta .doc-type{font-weight:700; color:var(--navy); letter-spacing:.14em;}
+  .mast-meta .sep{color:var(--rule); margin:0 7px;}
+  h1.title{
+    font-family:var(--font-serif);
+    font-size:21pt; line-height:1.3; margin:10px 0 4px;
+    color:var(--navy); font-weight:700; letter-spacing:.01em;
+  }
+  .subtitle{color:var(--muted); font-size:9pt; font-weight:400; margin:0 0 10px;}
+  .mast-rule{border:0; border-top:1px solid var(--navy); margin:0 0 14px;}
+
+  /* ---- ランニングヘッダー（2ページ目以降） ---- */
+  .run-head{
+    display:flex; justify-content:space-between; align-items:baseline;
+    border-top:2px solid var(--navy); border-bottom:0.75px solid var(--rule);
+    padding:5px 0; font-size:7.8pt; color:var(--muted); letter-spacing:.04em;
+    margin-bottom:14px;
+  }
+  .run-head .doc-type{font-weight:700; color:var(--navy); letter-spacing:.14em;}
+  .run-head .sep{color:var(--rule); margin:0 7px;}
+
+  /* ---- 結論帯（本文はRegularで読みやすく、主語のみ太字） ---- */
+  .conclusion{
+    border-left:3px solid var(--cobalt); background:var(--surface);
+    padding:9px 14px 10px; margin:0 0 15px;
+  }
+  .conclusion .label{
+    font-size:7.6pt; font-weight:700; color:var(--cobalt);
+    letter-spacing:.16em; text-transform:uppercase;
+  }
+  .conclusion p{
+    margin:3px 0 0; font-size:9.6pt; line-height:1.6;
+    font-weight:400; color:var(--ink);
+  }
+  .conclusion p strong{color:var(--navy); font-weight:700;}
+  .conclusion p .key{color:var(--cobalt); font-weight:700;}
+
+  /* ---- KPI ストリップ ---- */
+  .kpi-head{display:flex; justify-content:space-between; align-items:baseline; margin:0 0 4px;}
+  .kpi-head .kh-t{font-size:8pt; font-weight:700; color:var(--navy); letter-spacing:.08em;}
+  .kpi-head .kh-u{font-size:7.5pt; color:var(--muted);}
+  .kpi-strip{
+    display:grid; grid-template-columns:repeat(4,1fr);
+    border-top:1.5px solid var(--navy); border-bottom:1px solid var(--rule);
+    margin:0 0 16px;
+  }
+  .kpi-cell{padding:8px 11px 9px; border-right:0.75px solid var(--rule);}
+  .kpi-cell:first-child{padding-left:0;}
+  .kpi-cell:last-child{border-right:none; padding-right:0;}
+  .kpi-lbl{font-size:7.5pt; color:var(--muted); margin-bottom:2px;}
+  .kpi-val{font-size:21pt; font-weight:500; color:var(--navy); line-height:1.1; letter-spacing:-.02em;}
+  .kpi-val.accent{color:var(--cobalt); font-weight:600;}
+  .kpi-unit{font-size:8.5pt; font-weight:400; color:var(--muted); margin-left:2px;}
+  .kpi-delta{font-size:7.6pt; margin-top:2px; color:var(--muted);}
+  .kpi-delta.warn{color:var(--crimson); font-weight:600;}
+  .kpi-delta.key{color:var(--cobalt); font-weight:600;}
+
+  /* ---- セクション見出し（Action Title） ---- */
+  section{margin-bottom:14px;}
+  h2.action{
+    font-size:11.5pt; line-height:1.35; font-weight:700; color:var(--navy);
+    margin:0 0 8px; padding-bottom:4px; border-bottom:1px solid var(--rule);
+    position:relative;
+  }
+  h2.action::after{
+    content:""; position:absolute; left:0; bottom:-1px; width:34px; height:2px; background:var(--navy);
+  }
+  h2.action .no{
+    color:var(--cobalt); font-weight:700; margin-right:7px; font-variant-numeric:tabular-nums;
+  }
+
+  /* ---- 判断ブロック ---- */
+  .decision-box{
+    display:grid; grid-template-columns:1fr 38mm; gap:12px;
+    border-left:3px solid var(--cobalt); background:var(--surface);
+    padding:9px 13px; margin:0 0 12px;
+  }
+  .db-lbl{font-size:7.5pt; font-weight:700; color:var(--cobalt); letter-spacing:.12em; margin-bottom:2px;}
+  .db-q{font-size:9.6pt; font-weight:700; color:var(--navy); margin:0 0 3px; line-height:1.45;}
+  .db-sub{font-size:8.2pt; font-weight:400; color:var(--ink); margin:0; line-height:1.52;}
+  .db-right{
+    border-left:0.75px solid var(--rule); padding-left:11px;
+    display:flex; flex-direction:column; justify-content:center;
+  }
+  .db-dl-lbl{font-size:7.3pt; color:var(--muted);}
+  .db-dl-val{font-size:12pt; font-weight:700; color:var(--navy); margin:1px 0 4px;}
+  .db-rev{font-size:7.6pt; color:var(--muted);}
+
+  /* ---- Booktabs テーブル ---- */
+  table.bt{width:100%; border-collapse:collapse; table-layout:fixed; margin:0 0 5px;}
+  table.bt thead th{
+    font-size:8pt; font-weight:700; color:var(--navy); text-align:left;
+    padding:6px 6px; border-top:1.5px solid var(--navy); border-bottom:1px solid var(--navy);
+    background:#FFFFFF;
+  }
+  table.bt tbody td{
+    font-size:8.3pt; font-weight:400; color:var(--ink);
+    padding:6.5px 6px; border-bottom:0.5px solid var(--row); vertical-align:middle; line-height:1.45;
+  }
+  table.bt tbody tr:last-child td{border-bottom:1.5px solid var(--navy);}
+  table.bt tbody tr.rec td{background:var(--rec);}
+  table.bt tbody tr.rec td:first-child{border-left:3px solid var(--cobalt); padding-left:5px;}
+  table.bt .c{text-align:center;}
+  table.bt .r{text-align:right;}
+  table.bt .opt-rec{color:var(--cobalt); font-weight:700;}
+  table.bt .opt-name{color:var(--navy); font-weight:500;}
+  table.bt .warn{color:var(--crimson); font-weight:700;}
+  table.bt .muted{color:var(--muted);}
+
+  /* 表内インラインバー */
+  .mini-bar-wrap{display:flex; align-items:center; gap:5px;}
+  .mini-track{position:relative; flex:1; height:7px; background:#EEF2F5;}
+  .mini-fill{height:100%; background:var(--ctx);}
+  .mini-fill.rec{background:var(--cobalt);}
+  .mini-target{position:absolute; top:-2px; bottom:-2px; left:66.7%; width:1px; border-left:1px dashed var(--navy);}
+  .mini-num{width:38px; white-space:nowrap; text-align:right; font-weight:500; color:var(--navy); font-size:8.2pt;}
+  .mini-num.rec{color:var(--cobalt); font-weight:700;}
+
+  .note{font-size:7.5pt; color:var(--muted); margin:3px 0 0; line-height:1.5;}
+
+  /* ---- 3カラム解説ストリップ（1ページ目下部・2ページ目中段） ---- */
+  .cols-3{
+    display:grid; grid-template-columns:repeat(3,1fr); gap:14px;
+    margin-top:12px;
+  }
+  .col-box{border-top:1.2px solid var(--navy); padding-top:6px;}
+  .col-box.accent{border-top-color:var(--cobalt);}
+  .col-no{font-size:7.2pt; font-weight:700; color:var(--cobalt); letter-spacing:.1em; margin-bottom:2px;}
+  .col-h{font-size:8.8pt; font-weight:700; color:var(--navy); margin:0 0 4px; line-height:1.35;}
+  .col-p{font-size:8.1pt; font-weight:400; color:var(--ink); margin:0; line-height:1.58;}
+
+  /* ---- Exhibit 共通 ---- */
+  .ex-title{font-size:9.2pt; font-weight:700; color:var(--navy); margin:0 0 1px;}
+  .ex-sub{font-size:7.6pt; font-weight:400; color:var(--muted); margin:0 0 6px;}
+  .ex-src{font-size:7.4pt; color:var(--muted); margin-top:4px;}
+
+  /* ---- 2カラム（左Exhibit 62% / 右Takeaways 38%） ---- */
+  .split-62-38{display:grid; grid-template-columns:minmax(0,1.58fr) minmax(0,1fr); gap:16px; align-items:start;}
+  .tk-list{border-top:1.2px solid var(--navy); padding-top:4px;}
+  .tk-item{
+    display:grid; grid-template-columns:18px 1fr; gap:5px;
+    padding:7px 0; border-bottom:0.5px solid var(--rule);
+  }
+  .tk-item:last-child{border-bottom:none;}
+  .tk-no{font-size:8pt; font-weight:700; color:var(--cobalt); padding-top:1px;}
+  .tk-t{font-size:8.6pt; font-weight:700; color:var(--navy); margin:0 0 2px; line-height:1.38;}
+  .tk-d{font-size:8pt; font-weight:400; color:var(--ink); margin:0; line-height:1.52;}
+
+  /* ---- フッター ---- */
+  .footer{
+    margin-top:auto;
+    border-top:0.5px solid var(--rule);
+    padding-top:5px;
+    display:flex; justify-content:space-between; align-items:baseline;
+    font-size:7.5pt; color:var(--muted);
+  }
+  .footer .pg{color:var(--navy); font-weight:500;}
+
+  /* ===== エンジニア定期報告フォーマット 追加スタイル（v4 のトークンを流用） ===== */
+  body{word-break:auto-phrase; line-break:strict;}
+  .nw{white-space:nowrap;}
+  .sp{flex:1 1 0; min-height:0;}
+  .sp.s2{flex-grow:2;}
+  .warn{color:var(--crimson); font-weight:700;}
+  .key{color:var(--cobalt); font-weight:700;}
+  .muted{color:var(--muted);}
+  .strong-n{color:var(--navy); font-weight:700;}
+  table.bt td.nw, table.bt td .nw{white-space:nowrap;}
+  table.bt tbody td{vertical-align:top;}
+  table.bt tbody td.mid{vertical-align:middle;}
+  table.bt .name{color:var(--navy); font-weight:500;}
+  table.bt tr.hl td{background:var(--rec);}
+  table.bt tr.hl td:first-child{border-left:3px solid var(--cobalt); padding-left:5px;}
+
+  /* 全体状況の帯：結論＋状況表示 */
+  .status-row{display:grid; grid-template-columns:minmax(0,1fr) 40mm; gap:14px; border-left:3px solid var(--cobalt); background:var(--surface); padding:9px 14px 10px; margin:0 0 14px;}
+  .status-row .label{font-size:7.6pt; font-weight:700; color:var(--cobalt); letter-spacing:.16em;}
+  .status-row p{margin:3px 0 0; font-size:9.6pt; line-height:1.6; color:var(--ink);}
+  .status-row p strong{color:var(--navy); font-weight:700;}
+  .status-side{border-left:0.75px solid var(--rule); padding-left:12px; display:flex; flex-direction:column; justify-content:center;}
+  .status-side .sl{font-size:7.3pt; color:var(--muted);}
+  .status-side .sv{font-size:17pt; font-weight:700; color:var(--navy); line-height:1.2; margin:1px 0 2px;}
+  .status-side .sv.warn{color:var(--crimson);}
+  .status-side .sd{font-size:7.5pt; color:var(--muted); line-height:1.45;}
+
+  /* 3区分（完了・進行中・未着手） */
+  .tri{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:14px;}
+  .tri .col{border-top:1.5px solid var(--navy); padding-top:6px;}
+  .tri .col.accent{border-top-color:var(--cobalt);}
+  .tri .th{display:flex; justify-content:space-between; align-items:baseline; margin-bottom:4px;}
+  .tri .tt{font-size:9pt; font-weight:700; color:var(--navy);}
+  .tri .col.accent .tt{color:var(--cobalt);}
+  .tri .tc{font-size:8pt; color:var(--muted);}
+  .tri .tc b{font-size:12pt; font-weight:600; color:var(--navy); margin-right:2px;}
+  .tri ul{list-style:none; margin:0; padding:0;}
+  .tri li{font-size:8.1pt; line-height:1.45; padding:4px 0; border-bottom:0.5px solid var(--row); display:grid; grid-template-columns:minmax(0,1fr) auto; gap:6px;}
+  .tri li:last-child{border-bottom:none;}
+  .tri li .m{color:var(--muted); font-size:7.5pt; white-space:nowrap;}
+
+  /* 小見出し */
+  .sub-h{font-size:8.6pt; font-weight:700; color:var(--navy); margin:0 0 4px; padding-bottom:3px; border-bottom:0.75px solid var(--rule);}
+  .sub-h .n{color:var(--cobalt); margin-right:6px;}
+
+  /* 判断・支援依頼 */
+  .asks{border-top:1.5px solid var(--navy);}
+  .ask{display:grid; grid-template-columns:22px minmax(0,1fr) 34mm; gap:8px; padding:8px 0; border-bottom:0.5px solid var(--row);}
+  .ask:last-child{border-bottom:1.5px solid var(--navy);}
+  .ask.hl{background:var(--rec); border-left:3px solid var(--cobalt); padding-left:6px;}
+  .ask .an{font-size:8.5pt; font-weight:700; color:var(--cobalt); padding-top:1px;}
+  .ask .aq{font-size:9pt; font-weight:700; color:var(--navy); margin:0 0 2px; line-height:1.45;}
+  .ask .ad{font-size:8pt; color:var(--ink); margin:0; line-height:1.5;}
+  .ask .ar{border-left:0.75px solid var(--rule); padding-left:10px; font-size:7.6pt; color:var(--muted); line-height:1.5;}
+  .ask .ar b{display:block; font-size:9.5pt; color:var(--navy); font-weight:700; margin:1px 0 2px;}
+
+  /* 2カラム */
+  .two{display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:16px; align-items:start;}
+  .two.w62{grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);}
+  svg.chart{display:block; width:100%; height:auto;}
+  .legend{display:flex; flex-wrap:wrap; gap:3px 14px; font-size:7.5pt; color:var(--muted); margin-top:4px;}
+  .legend span{display:inline-flex; align-items:center; gap:5px;}
+  .legend i{display:inline-block; width:10px; height:8px;}
+  .legend i.ln{width:0; height:11px; border-left:1.2px dashed var(--navy); }
+  .tl-keys{display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); border-top:1px solid var(--navy); border-bottom:0.5px solid var(--rule); margin-top:6px;}
+  .tl-keys div{padding:5px 8px 6px; border-right:0.5px solid var(--rule); font-size:7.8pt; line-height:1.45; color:var(--ink);}
+  .tl-keys div:first-child{padding-left:0;}
+  .tl-keys div:last-child{border-right:none;}
+  .tl-keys b{display:inline-block; color:#FFFFFF; background:var(--cobalt); font-size:7.2pt; width:13px; height:13px; line-height:13px; text-align:center; margin-right:5px;}
+  .tl-keys span{display:block; font-weight:700; color:var(--navy); font-size:8.4pt; margin:1px 0 1px 18px;}
+  .tl-keys div{position:relative;}
+/* v3: 1ページ目の結論 */
+.nb{white-space:nowrap;}
+.status-row:has(.concl-t){grid-template-columns:minmax(0,1fr) 36mm; align-items:start;}
+.status-row:has(.concl-t) > div:first-child{display:contents;}
+.status-row .label{grid-column:1 / -1;}
+.status-row .concl-t{grid-column:1 / -1; margin:3px 0 7px; font-size:15pt; line-height:1.4; font-weight:700; color:var(--navy); word-break:auto-phrase; line-break:strict;}
+.status-row .concl-pts{grid-column:1; list-style:none; margin:0; padding:6px 0 0; border-top:0.75px solid var(--rule);}
+.status-row .concl-pts li{position:relative; padding-left:11px; margin:0 0 2px; font-size:9.3pt; line-height:1.5; color:var(--ink); word-break:auto-phrase; line-break:strict;}
+.status-row .concl-pts li:last-child{margin-bottom:0;}
+.status-row .concl-pts li::before{content:""; position:absolute; left:0; top:.7em; width:5px; height:1.5px; background:var(--cobalt-soft);}
+.status-row .concl-pts li strong{color:var(--navy); font-weight:700;}
+.status-row:has(.concl-t) .status-side{grid-column:2; grid-row:3; align-self:stretch; padding-top:6px; border-top:0.75px solid transparent;}
+/* v3: A4 1ページ目 — 結論を大きく入れたぶん、下の図表・表の行間と余白を詰めてページ内に収める */
+.page:first-of-type .status-row{padding:8px 14px 9px; margin:0 0 10px;}
+.page:first-of-type .kpi-strip{margin-bottom:11px;}
+.page:first-of-type .kpi-cell{padding-top:6px; padding-bottom:6px;}
+.page:first-of-type section{margin-bottom:9px;}
+.page:first-of-type h2.action{margin-bottom:6px;}
+.page:first-of-type .ex-sub{margin-bottom:3px;}
+.page:first-of-type svg.chart{width:auto; height:184px; margin:0 auto;}
+.page:first-of-type .legend{margin-top:2px;}
+.page:first-of-type .ex-src{margin-top:2px;}
+.page:first-of-type .tri .col{padding-top:4px;}
+.page:first-of-type .tri .th{margin-bottom:2px;}
+.page:first-of-type .tri li{padding:2.5px 0;}
+.page:first-of-type table.bt thead th{padding-top:4px; padding-bottom:4px;}
+.page:first-of-type table.bt tbody td{padding-top:4px; padding-bottom:4px;}
+.page:first-of-type .decision-box{padding-top:7px; padding-bottom:7px; margin-bottom:8px;}
+.page:first-of-type .cols-3{margin-top:8px;}
+</style>
+</head>
+<body>
+
+<!-- ============================================================ PAGE 1 -->
+<article class="page">
+  <header>
+    <div class="mast-top"></div>
+    <div class="mast-meta">
+      <div><span class="doc-type">DEVELOPMENT PROGRESS</span><span class="sep">|</span>エンジニア開発進捗レポート<span class="sep">|</span>定期報告（隔週）</div>
+      <div class="num">2026年12月18日<span class="sep">|</span>開発チーム</div>
+    </div>
+    <h1 class="title">受注管理システム刷新<br>開発進捗レポート（第6回）</h1>
+    <p class="subtitle">対象期間：2026年12月7日〜12月18日｜報告先：プロジェクト責任者・関係部門長｜全体計画：2026年10月〜2027年3月</p>
+    <hr class="mast-rule">
+  </header>
+
+  <div class="status-row">
+    <div>
+      <div class="label">OVERALL STATUS｜全体状況と結論</div>
+      <p class="concl-t"><span class="nb">結論：</span><span class="nb">遅れていますが、</span><span class="nb">3月31日の</span><span class="nb">本番リリースは</span><span class="nb">まだ間に合う見込みです。</span></p>
+      <ul class="concl-pts">
+        <li>全体進捗は<span class="key">実績62%で、計画68%に対し6ポイントの遅れ</span>です。</li>
+        <li>遅れの主因は、外部決済サービス側の仕様回答が計画（12月11日）から遅れていることで、<strong>外部連携の進捗は計画比 −18ポイント</strong>です。</li>
+        <li>後工程に置いた予備期間を使うことで、本番リリース（3月31日）は現時点で維持できる見込みです。</li>
+        <li>ただし、仕様回答が12月25日までに得られない場合は、外部連携を一時的に手作業で代替する判断が必要になります。</li>
+      </ul>
+    </div>
+    <div class="status-side">
+      <div class="sl">全体状況</div>
+      <div class="sv warn">注意</div>
+      <div class="sd">計画より遅れがあるが、本番日は維持見込み<br>凡例：順調／注意／遅延</div>
+    </div>
+  </div>
+
+  <div class="kpi-head">
+    <span class="kh-t">主要指標（計画と実績の比較）</span>
+    <span class="kh-u">2026年12月18日時点（課題管理ツール集計）</span>
+  </div>
+  <div class="kpi-strip">
+    <div class="kpi-cell">
+      <div class="kpi-lbl">全体進捗率（実績）</div>
+      <div><span class="kpi-val">62</span><span class="kpi-unit">%</span></div>
+      <div class="kpi-delta warn">計画68%比 −6pt</div>
+    </div>
+    <div class="kpi-cell">
+      <div class="kpi-lbl">完了した機能</div>
+      <div><span class="kpi-val">18</span><span class="kpi-unit">/ 29 機能</span></div>
+      <div class="kpi-delta">計画20機能比 −2機能</div>
+    </div>
+    <div class="kpi-cell">
+      <div class="kpi-lbl">遅れているマイルストーン</div>
+      <div><span class="kpi-val">5</span><span class="kpi-unit">/ 7 件</span></div>
+      <div class="kpi-delta warn">最大 +2週（外部連携の仕様確定）</div>
+    </div>
+    <div class="kpi-cell">
+      <div class="kpi-lbl">未解決の阻害要因</div>
+      <div><span class="kpi-val">2</span><span class="kpi-unit">件</span></div>
+      <div class="kpi-delta">うち期限超過 1件</div>
+    </div>
+  </div>
+
+  <section>
+    <h2 class="action"><span class="no">01</span>遅れは外部連携に集中しており、他の5領域は計画比 −5ポイント以内です</h2>
+    <div class="ex-title">図表 1：領域別の進捗率（計画と実績の比較）</div>
+    <div class="ex-sub">単位：%。灰色＝計画、濃紺＝実績。各領域の作業量で重み付けした合計が全体進捗率。</div>
+    <svg class="chart" viewBox="0 0 680 242" role="img" aria-label="領域別の進捗率"><line x1="118.0" y1="16" x2="118.0" y2="214" stroke="#9AA7B4" stroke-width="0.8"/><text x="118.0" y="228" font-size="9" fill="#5F6C7B" text-anchor="middle">0</text><line x1="204.0" y1="16" x2="204.0" y2="214" stroke="#E8EDF1" stroke-width="0.8"/><text x="204.0" y="228" font-size="9" fill="#5F6C7B" text-anchor="middle">20</text><line x1="290.0" y1="16" x2="290.0" y2="214" stroke="#E8EDF1" stroke-width="0.8"/><text x="290.0" y="228" font-size="9" fill="#5F6C7B" text-anchor="middle">40</text><line x1="376.0" y1="16" x2="376.0" y2="214" stroke="#E8EDF1" stroke-width="0.8"/><text x="376.0" y="228" font-size="9" fill="#5F6C7B" text-anchor="middle">60</text><line x1="462.0" y1="16" x2="462.0" y2="214" stroke="#E8EDF1" stroke-width="0.8"/><text x="462.0" y="228" font-size="9" fill="#5F6C7B" text-anchor="middle">80</text><line x1="548.0" y1="16" x2="548.0" y2="214" stroke="#E8EDF1" stroke-width="0.8"/><text x="548.0" y="228" font-size="9" fill="#5F6C7B" text-anchor="middle">100</text><text x="0" y="37" font-size="10.5" font-weight="500" fill="#2C353D">要件・設計</text><rect x="118" y="24" width="430.0" height="9" fill="#C8D0D8"/><rect x="118" y="35" width="430.0" height="9" fill="#003A70"/><text x="553.0" y="32" font-size="9" fill="#5F6C7B">100%</text><text x="553.0" y="43.5" font-size="9.5" font-weight="700" fill="#003A70">100%</text><text x="608" y="38" font-size="10" text-anchor="end" font-weight="500" fill="#5F6C7B">±0</text><text x="680" y="38" font-size="9.5" text-anchor="end" fill="#5F6C7B" font-weight="400">完了</text><line x1="0" y1="51" x2="680" y2="51" stroke="#E8EDF1" stroke-width="0.6"/><text x="0" y="70" font-size="10.5" font-weight="500" fill="#2C353D">画面開発</text><rect x="118" y="57" width="322.5" height="9" fill="#C8D0D8"/><rect x="118" y="68" width="301.0" height="9" fill="#003A70"/><text x="445.5" y="65" font-size="9" fill="#5F6C7B">75%</text><text x="424.0" y="76.5" font-size="9.5" font-weight="700" fill="#003A70">70%</text><text x="608" y="71" font-size="10" text-anchor="end" font-weight="500" fill="#8C1D18">−5pt</text><text x="680" y="71" font-size="9.5" text-anchor="end" fill="#5F6C7B" font-weight="400">進行中</text><line x1="0" y1="84" x2="680" y2="84" stroke="#E8EDF1" stroke-width="0.6"/><text x="0" y="103" font-size="10.5" font-weight="700" fill="#051C2C">外部連携</text><rect x="118" y="90" width="258.0" height="9" fill="#C8D0D8"/><rect x="118" y="101" width="180.6" height="9" fill="#051C2C"/><text x="381.0" y="98" font-size="9" fill="#5F6C7B">60%</text><text x="303.6" y="109.5" font-size="9.5" font-weight="700" fill="#051C2C">42%</text><text x="608" y="104" font-size="10" text-anchor="end" font-weight="700" fill="#8C1D18">−18pt</text><text x="680" y="104" font-size="9.5" text-anchor="end" fill="#8C1D18" font-weight="700">遅延</text><line x1="0" y1="117" x2="680" y2="117" stroke="#E8EDF1" stroke-width="0.6"/><text x="0" y="136" font-size="10.5" font-weight="500" fill="#2C353D">データ移行</text><rect x="118" y="123" width="172.0" height="9" fill="#C8D0D8"/><rect x="118" y="134" width="163.4" height="9" fill="#003A70"/><text x="295.0" y="131" font-size="9" fill="#5F6C7B">40%</text><text x="286.4" y="142.5" font-size="9.5" font-weight="700" fill="#003A70">38%</text><text x="608" y="137" font-size="10" text-anchor="end" font-weight="500" fill="#8C1D18">−2pt</text><text x="680" y="137" font-size="9.5" text-anchor="end" fill="#5F6C7B" font-weight="400">進行中</text><line x1="0" y1="150" x2="680" y2="150" stroke="#E8EDF1" stroke-width="0.6"/><text x="0" y="169" font-size="10.5" font-weight="500" fill="#2C353D">テスト</text><rect x="118" y="156" width="107.5" height="9" fill="#C8D0D8"/><rect x="118" y="167" width="86.0" height="9" fill="#003A70"/><text x="230.5" y="164" font-size="9" fill="#5F6C7B">25%</text><text x="209.0" y="175.5" font-size="9.5" font-weight="700" fill="#003A70">20%</text><text x="608" y="170" font-size="10" text-anchor="end" font-weight="500" fill="#8C1D18">−5pt</text><text x="680" y="170" font-size="9.5" text-anchor="end" fill="#5F6C7B" font-weight="400">進行中</text><line x1="0" y1="183" x2="680" y2="183" stroke="#E8EDF1" stroke-width="0.6"/><text x="0" y="202" font-size="10.5" font-weight="500" fill="#2C353D">運用準備</text><rect x="118" y="189" width="43.0" height="9" fill="#C8D0D8"/><rect x="118" y="200" width="21.5" height="9" fill="#003A70"/><text x="166.0" y="197" font-size="9" fill="#5F6C7B">10%</text><text x="144.5" y="208.5" font-size="9.5" font-weight="700" fill="#003A70">5%</text><text x="608" y="203" font-size="10" text-anchor="end" font-weight="500" fill="#8C1D18">−5pt</text><text x="680" y="203" font-size="9.5" text-anchor="end" fill="#5F6C7B" font-weight="400">着手遅れ</text><text x="608" y="12" font-size="8.5" text-anchor="end" fill="#5F6C7B">計画との差</text><text x="680" y="12" font-size="8.5" text-anchor="end" fill="#5F6C7B">状態</text></svg>
+    <div class="legend">
+      <span><i style="background:#C8D0D8"></i>計画進捗率</span>
+      <span><i style="background:#003A70"></i>実績進捗率</span>
+      <span><i style="background:#051C2C"></i>実績進捗率（遅れが最大の領域）</span>
+    </div>
+    <div class="ex-src">出所：課題管理ツールの機能一覧（2026年12月18日時点）</div>
+  </section>
+
+  <div class="sp"></div>
+
+  <section style="margin-bottom:6px;">
+    <h2 class="action"><span class="no">02</span>機能29件のうち18件が完了、7件が進行中、4件が未着手です</h2>
+    <div class="tri">
+      <div class="col">
+        <div class="th"><span class="tt">完了</span><span class="tc"><b class="num">18</b>機能</span></div>
+        <ul>
+          <li><span>基本設計・画面設計</span><span class="m num">10/30</span></li>
+          <li><span>ログイン・権限管理</span><span class="m num">11/13</span></li>
+          <li><span>受注登録・受注一覧／検索</span><span class="m num">11/27</span></li>
+          <li><span>得意先・商品マスタ管理</span><span class="m num">12/11</span></li>
+          <li><span>上記を含む 計18機能</span><span class="m">—</span></li>
+        </ul>
+      </div>
+      <div class="col accent">
+        <div class="th"><span class="tt">進行中</span><span class="tc"><b class="num">7</b>機能</span></div>
+        <ul>
+          <li><span>出荷指示画面</span><span class="m num">進捗70%</span></li>
+          <li><span>在庫引当処理</span><span class="m num">進捗60%</span></li>
+          <li><span>請求データ出力</span><span class="m num">進捗40%</span></li>
+          <li><span>データ移行手順の試作</span><span class="m num">進捗38%</span></li>
+          <li><span>結合テスト項目の作成 ほか</span><span class="m num">進捗20%</span></li>
+        </ul>
+      </div>
+      <div class="col">
+        <div class="th"><span class="tt">未着手</span><span class="tc"><b class="num">4</b>機能</span></div>
+        <ul>
+          <li><span>外部決済連携の実装</span><span class="m warn">仕様待ち</span></li>
+          <li><span>運用手順書の作成</span><span class="m num">1月着手予定</span></li>
+          <li><span>受入テスト</span><span class="m num">2月着手予定</span></li>
+          <li><span>本番切替リハーサル</span><span class="m num">3月着手予定</span></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <footer class="footer">
+    <span>出所：課題管理ツール・開発チーム進捗記録｜※サンプルデータ（フォーマット確認用。実案件の数値ではありません）</span>
+    <span class="pg num">1 / 3</span>
+  </footer>
+</article>
+
+<!-- ============================================================ PAGE 2 -->
+<article class="page">
+  <header class="run-head">
+    <div><span class="doc-type">DEVELOPMENT PROGRESS</span><span class="sep">|</span>受注管理システム刷新 開発進捗レポート（第6回）</div>
+    <div class="num">2026年12月18日</div>
+  </header>
+
+  <section>
+    <h2 class="action"><span class="no">03</span>外部連携の仕様確定は計画より2週遅れですが、本番リリース（3月31日）は維持できる見込みです</h2>
+    <div class="ex-title">図表 2：マイルストーンの計画と現在の見込み</div>
+    <div class="ex-sub">横軸：2026年10月〜2027年3月。◇＝計画日、◆＝現在の見込み日。縦の破線は報告時点（12月18日）。赤い点線は計画からの遅れ。</div>
+    <svg class="chart" viewBox="0 0 680 216" role="img" aria-label="マイルストーンの計画と見込み"><rect x="168.0" y="24" width="78.3" height="182" fill="#FFFFFF"/><line x1="168.0" y1="24" x2="168.0" y2="206" stroke="#D5DCE2" stroke-width="0.8"/><text x="207.2" y="18" font-size="9" text-anchor="middle" fill="#5F6C7B">2026年10月</text><rect x="246.3" y="24" width="78.3" height="182" fill="#FAFBFC"/><line x1="246.3" y1="24" x2="246.3" y2="206" stroke="#D5DCE2" stroke-width="0.8"/><text x="285.5" y="18" font-size="9" text-anchor="middle" fill="#5F6C7B">11月</text><rect x="324.7" y="24" width="78.3" height="182" fill="#FFFFFF"/><line x1="324.7" y1="24" x2="324.7" y2="206" stroke="#D5DCE2" stroke-width="0.8"/><text x="363.8" y="18" font-size="9" text-anchor="middle" fill="#5F6C7B">12月</text><rect x="403.0" y="24" width="78.3" height="182" fill="#FAFBFC"/><line x1="403.0" y1="24" x2="403.0" y2="206" stroke="#D5DCE2" stroke-width="0.8"/><text x="442.2" y="18" font-size="9" text-anchor="middle" fill="#5F6C7B">2027年1月</text><rect x="481.3" y="24" width="78.3" height="182" fill="#FFFFFF"/><line x1="481.3" y1="24" x2="481.3" y2="206" stroke="#D5DCE2" stroke-width="0.8"/><text x="520.5" y="18" font-size="9" text-anchor="middle" fill="#5F6C7B">2月</text><rect x="559.7" y="24" width="78.3" height="182" fill="#FAFBFC"/><line x1="559.7" y1="24" x2="559.7" y2="206" stroke="#D5DCE2" stroke-width="0.8"/><text x="598.8" y="18" font-size="9" text-anchor="middle" fill="#5F6C7B">3月</text><line x1="638" y1="24" x2="638" y2="206" stroke="#D5DCE2" stroke-width="0.8"/><text x="0" y="40.5" font-size="10" font-weight="500" fill="#2C353D">基本設計完了</text><rect x="236.3" y="30.8" width="12.4" height="12.4" fill="#FFFFFF" stroke="#5F6C7B" stroke-width="1.2" transform="rotate(45 242.5 37.0)"/><rect x="238.5" y="33.0" width="8" height="8" fill="#003A70" transform="rotate(45 242.5 37.0)"/><text x="251.5" y="40.5" font-size="8.5" text-anchor="start" fill="#5F6C7B">10/30</text><text x="0" y="66.5" font-size="10" font-weight="700" fill="#2C353D">外部連携の仕様確定</text><line x1="351.2" y1="63" x2="386.6" y2="63" stroke="#8C1D18" stroke-width="1" stroke-dasharray="2 2"/><rect x="347.2" y="59.0" width="8" height="8" fill="#FFFFFF" stroke="#5F6C7B" stroke-width="1.2" transform="rotate(45 351.2 63.0)"/><rect x="382.6" y="59.0" width="8" height="8" fill="#003A70" transform="rotate(45 386.6 63.0)"/><text x="343.2" y="66.5" font-size="8.5" text-anchor="end" fill="#5F6C7B">12/11</text><text x="394.6" y="66.5" font-size="8.5" text-anchor="start" font-weight="700" fill="#003A70">12/25</text><text x="0" y="92.5" font-size="10" font-weight="500" fill="#2C353D">画面開発完了</text><line x1="439.6" y1="89" x2="457.3" y2="89" stroke="#8C1D18" stroke-width="1" stroke-dasharray="2 2"/><rect x="435.6" y="85.0" width="8" height="8" fill="#FFFFFF" stroke="#5F6C7B" stroke-width="1.2" transform="rotate(45 439.6 89.0)"/><rect x="453.3" y="85.0" width="8" height="8" fill="#003A70" transform="rotate(45 457.3 89.0)"/><text x="431.6" y="92.5" font-size="8.5" text-anchor="end" fill="#5F6C7B">1/15</text><text x="465.3" y="92.5" font-size="8.5" text-anchor="start" font-weight="700" fill="#003A70">1/22</text><text x="0" y="118.5" font-size="10" font-weight="500" fill="#2C353D">結合テスト開始</text><line x1="447.2" y1="115" x2="464.9" y2="115" stroke="#8C1D18" stroke-width="1" stroke-dasharray="2 2"/><rect x="443.2" y="111.0" width="8" height="8" fill="#FFFFFF" stroke="#5F6C7B" stroke-width="1.2" transform="rotate(45 447.2 115.0)"/><rect x="460.9" y="111.0" width="8" height="8" fill="#003A70" transform="rotate(45 464.9 115.0)"/><text x="439.2" y="118.5" font-size="8.5" text-anchor="end" fill="#5F6C7B">1/18</text><text x="472.9" y="118.5" font-size="8.5" text-anchor="start" font-weight="700" fill="#003A70">1/25</text><text x="0" y="144.5" font-size="10" font-weight="500" fill="#2C353D">外部連携の実装完了</text><line x1="475.0" y1="141" x2="513.5" y2="141" stroke="#8C1D18" stroke-width="1" stroke-dasharray="2 2"/><rect x="471.0" y="137.0" width="8" height="8" fill="#FFFFFF" stroke="#5F6C7B" stroke-width="1.2" transform="rotate(45 475.0 141.0)"/><rect x="509.5" y="137.0" width="8" height="8" fill="#003A70" transform="rotate(45 513.5 141.0)"/><text x="467.0" y="144.5" font-size="8.5" text-anchor="end" fill="#5F6C7B">1/29</text><text x="521.5" y="144.5" font-size="8.5" text-anchor="start" font-weight="700" fill="#003A70">2/12</text><text x="0" y="170.5" font-size="10" font-weight="500" fill="#2C353D">受入テスト開始</text><line x1="541.5" y1="167" x2="555.5" y2="167" stroke="#8C1D18" stroke-width="1" stroke-dasharray="2 2"/><rect x="537.5" y="163.0" width="8" height="8" fill="#FFFFFF" stroke="#5F6C7B" stroke-width="1.2" transform="rotate(45 541.5 167.0)"/><rect x="551.5" y="163.0" width="8" height="8" fill="#003A70" transform="rotate(45 555.5 167.0)"/><text x="533.5" y="170.5" font-size="8.5" text-anchor="end" fill="#5F6C7B">2/22</text><text x="563.5" y="170.5" font-size="8.5" text-anchor="start" font-weight="700" fill="#003A70">2/27</text><text x="0" y="196.5" font-size="10" font-weight="700" fill="#2C353D">本番リリース</text><rect x="630.5" y="186.8" width="12.4" height="12.4" fill="#FFFFFF" stroke="#5F6C7B" stroke-width="1.2" transform="rotate(45 636.7 193.0)"/><rect x="632.7" y="189.0" width="8" height="8" fill="#051C2C" transform="rotate(45 636.7 193.0)"/><text x="627.7" y="196.5" font-size="8.5" text-anchor="end" font-weight="700" fill="#051C2C">3/31（維持）</text><line x1="368.9" y1="24" x2="368.9" y2="206" stroke="#051C2C" stroke-width="0.9" stroke-dasharray="3 2"/><text x="371.9" y="29" font-size="8" fill="#051C2C">本日</text></svg>
+    <div class="legend">
+      <span><i style="background:#FFFFFF; border:1.2px solid #5F6C7B; transform:rotate(45deg); width:8px; height:8px;"></i>計画日（見込みと同じ日の場合は◆を囲んで表示）</span>
+      <span><i style="background:#003A70; transform:rotate(45deg); width:8px; height:8px;"></i>現在の見込み日</span>
+    </div>
+    <table class="bt" style="margin-top:8px;">
+      <colgroup><col style="width:30%"><col style="width:14%"><col style="width:16%"><col style="width:14%"><col style="width:26%"></colgroup>
+      <thead><tr><th>マイルストーン</th><th class="c">計画日</th><th class="c">現在の見込み</th><th class="c">差</th><th>補足</th></tr></thead>
+      <tbody>
+        <tr><td class="name">基本設計完了</td><td class="c num">10/30</td><td class="c num">10/30</td><td class="c">予定どおり</td><td class="muted">完了済み</td></tr>
+        <tr class="hl"><td class="name">外部連携の仕様確定</td><td class="c num">12/11</td><td class="c num">12/25</td><td class="c warn">+2週</td><td>外部サービス側の回答待ち</td></tr>
+        <tr><td class="name">画面開発完了</td><td class="c num">1/15</td><td class="c num">1/22</td><td class="c warn">+1週</td><td>出荷指示画面のレビュー指摘対応</td></tr>
+        <tr><td class="name">結合テスト開始</td><td class="c num">1/18</td><td class="c num">1/25</td><td class="c warn">+1週</td><td>外部連携は代替手段で先行可能</td></tr>
+        <tr><td class="name">外部連携の実装完了</td><td class="c num">1/29</td><td class="c num">2/12</td><td class="c warn">+2週</td><td>仕様確定後に着手</td></tr>
+        <tr><td class="name">受入テスト開始</td><td class="c num">2/22</td><td class="c num">2/27</td><td class="c warn">+5日</td><td>予備期間の一部を使用</td></tr>
+        <tr><td class="name strong-n">本番リリース</td><td class="c num">3/31</td><td class="c num">3/31</td><td class="c strong-n">維持見込み</td><td>残り予備期間は約1週</td></tr>
+      </tbody>
+    </table>
+    <p class="note">注：後工程の遅れが前工程より小さいのは、結合テスト以降に置いた予備期間（計約3週）を使うためです。予備期間を使い切ると、本番日への影響が出ます。</p>
+  </section>
+
+  <div class="sp"></div>
+
+  <section style="margin-bottom:6px;">
+    <h2 class="action"><span class="no">04</span>阻害要因は2件で、外部仕様の回答待ちが日程への影響が最も大きい項目です</h2>
+    <table class="bt">
+      <colgroup><col style="width:25%"><col style="width:9%"><col style="width:30%"><col style="width:22%"><col style="width:14%"></colgroup>
+      <thead><tr><th>阻害要因・リスク</th><th class="c">影響度</th><th>日程・品質への影響</th><th>対応・依頼</th><th>担当・期限</th></tr></thead>
+      <tbody>
+        <tr class="hl"><td class="name">外部決済サービスの仕様回答待ち<span class="warn" style="display:block; font-size:7.6pt;">期限超過（12/11）</span></td><td class="c warn">高</td><td>連携実装に着手できず、結合テスト開始が1週遅れる見込み</td><td>12/23に再依頼。回答がなければ手動取込で代替</td><td>開発リード<br><span class="num">12/25</span></td></tr>
+        <tr><td class="name">結合テスト環境の利用枠不足</td><td class="c">中</td><td>他案件と共用で週3日のみ利用可。テスト消化が計画比で遅い</td><td>夜間枠の追加をインフラ担当へ依頼中</td><td>テスト担当<br><span class="num">12/25</span></td></tr>
+        <tr><td class="name">仕様未確定のまま画面側を進めた場合の手戻り</td><td class="c">中</td><td>外部連携に関わる画面項目の作り直しが発生する可能性</td><td>連携部分を切り離した設計にし、画面本体への影響を限定</td><td>画面担当<br><span class="num">1/8</span></td></tr>
+        <tr><td class="name">移行データの品質（旧システムの入力揺れ）</td><td class="c muted">低</td><td>移行リハーサルで修正作業が増える可能性</td><td>移行前にデータ整備ルールを業務部門と確定</td><td>移行担当<br><span class="num">1/22</span></td></tr>
+      </tbody>
+    </table>
+    <p class="note">影響度：高＝本番日または主要機能に影響しうる／中＝一部工程の遅れにとどまる／低＝作業量の増加にとどまる。</p>
+  </section>
+
+  <footer class="footer">
+    <span>出所：開発チーム進捗記録・課題管理ツール｜※サンプルデータ（フォーマット確認用。実案件の数値ではありません）</span>
+    <span class="pg num">2 / 3</span>
+  </footer>
+</article>
+
+<!-- ============================================================ PAGE 3 -->
+<article class="page">
+  <header class="run-head">
+    <div><span class="doc-type">DEVELOPMENT PROGRESS</span><span class="sep">|</span>受注管理システム刷新 開発進捗レポート（第6回）</div>
+    <div class="num">2026年12月18日</div>
+  </header>
+
+  <section>
+    <h2 class="action"><span class="no">05</span>ご判断・ご支援いただきたいことは2件です（いずれも12月25日まで）</h2>
+    <div class="asks">
+      <div class="ask hl">
+        <div class="an num">1</div>
+        <div>
+          <p class="aq">12月25日までに外部仕様の回答が得られない場合、外部連携を手動取込で代替して先行してよいですか？（判断）</p>
+          <p class="ad">代替すると結合テストを予定どおり開始できます。本番までに連携を組み込めない場合は、リリース直後の一定期間、経理担当が1日あたり約30分の取込作業を行います。</p>
+        </div>
+        <div class="ar">判断期限<b class="num">12月25日</b>判断者：プロジェクト責任者<br>性質：可逆</div>
+      </div>
+      <div class="ask">
+        <div class="an num">2</div>
+        <div>
+          <p class="aq">結合テスト期間（1月下旬〜2月）の、テスト環境の夜間利用枠を確保していただけますか？（支援）</p>
+          <p class="ad">現状は週3日の利用枠で、テスト消化が計画を下回っています。夜間枠が確保できれば、結合テストの遅れ1週を取り戻せると見込んでいます。</p>
+        </div>
+        <div class="ar">回答期限<b class="num">12月25日</b>依頼先：インフラ担当部門<br>依頼者：テスト担当</div>
+      </div>
+    </div>
+  </section>
+
+  <div class="sp"></div>
+
+  <section>
+    <h2 class="action"><span class="no">06</span>次の期間（12月21日〜1月8日）は、仕様回答の確定と代替案の準備を最優先に進めます</h2>
+    <table class="bt">
+      <colgroup><col style="width:5%"><col style="width:37%"><col style="width:15%"><col style="width:12%"><col style="width:22%"><col style="width:9%"></colgroup>
+      <thead><tr><th class="c">#</th><th>予定している作業</th><th>担当</th><th class="c">期限</th><th>完了の目安</th><th class="c">状態</th></tr></thead>
+      <tbody>
+        <tr class="hl"><td class="c num">1</td><td class="name">外部仕様の回答を再依頼し、代替案（手動取込）を整理</td><td>開発リード</td><td class="c num">12/23</td><td>回答または代替案を責任者へ提示</td><td class="c">進行中</td></tr>
+        <tr><td class="c num">2</td><td class="name">テスト環境の夜間利用枠の可否を確認</td><td>インフラ担当</td><td class="c num">12/25</td><td>利用可否の回答</td><td class="c muted">依頼中</td></tr>
+        <tr><td class="c num">3</td><td class="name">出荷指示画面の実装完了とレビュー</td><td>画面担当</td><td class="c num">12/28</td><td>レビュー指摘の対応完了</td><td class="c">進行中</td></tr>
+        <tr><td class="c num">4</td><td class="name">手動取込の手順案と影響範囲の整理</td><td>連携担当</td><td class="c num">1/8</td><td>手順案と業務影響の提示</td><td class="c muted">未着手</td></tr>
+        <tr><td class="c num">5</td><td class="name">結合テスト項目の確定</td><td>テスト担当</td><td class="c num">1/8</td><td>テスト項目一覧の確定</td><td class="c">進行中</td></tr>
+        <tr><td class="c num">6</td><td class="name">第7回 開発進捗レポート</td><td>開発リード</td><td class="c num">1/8</td><td>仕様確定の結果と日程見込みを報告</td><td class="c muted">未着手</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <div class="sp"></div>
+
+  <section>
+    <h2 class="action"><span class="no">07</span>次の期間の終了時点（1月8日）に目指す状態</h2>
+    <div class="two">
+      <div>
+        <table class="bt">
+          <colgroup><col style="width:40%"><col style="width:20%"><col style="width:20%"><col style="width:20%"></colgroup>
+          <thead><tr><th>指標</th><th class="c">現在<br>（12/18）</th><th class="c">1/8 目標</th><th class="c">差</th></tr></thead>
+          <tbody>
+            <tr><td class="name">全体進捗率</td><td class="c num">62%</td><td class="c num strong-n">72%</td><td class="c num">+10pt</td></tr>
+            <tr><td class="name">完了した機能</td><td class="c num">18 / 29</td><td class="c num strong-n">21 / 29</td><td class="c num">+3機能</td></tr>
+            <tr><td class="name">外部連携の仕様</td><td class="c">回答待ち</td><td class="c strong-n">確定または代替決定</td><td class="c muted">—</td></tr>
+            <tr><td class="name">結合テスト項目</td><td class="c num">作成 20%</td><td class="c num strong-n">一覧確定</td><td class="c muted">—</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div>
+        <div class="sub-h"><span class="n">読み方</span>エンジニア以外の方向けの用語</div>
+        <table class="bt">
+          <colgroup><col style="width:30%"><col style="width:70%"></colgroup>
+          <tbody>
+            <tr><td class="name">外部連携</td><td>他社の決済サービスと受注データを自動でやり取りする仕組み</td></tr>
+            <tr><td class="name">結合テスト</td><td>個別に作った機能をつなげて、全体として正しく動くかを確かめる試験</td></tr>
+            <tr><td class="name">受入テスト</td><td>利用する業務部門が、業務で使えるかを確かめる試験</td></tr>
+            <tr><td class="name">予備期間</td><td>遅れを吸収するために計画にあらかじめ入れてある余裕の期間</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <div class="sp"></div>
+
+  <section style="margin-bottom:6px;">
+    <div class="cols-3" style="margin-top:0;">
+      <div class="col-box accent">
+        <div class="col-no">01｜次回報告で確認すること</div>
+        <h3 class="col-h">外部仕様が確定したか</h3>
+        <p class="col-p">12月25日時点の回答状況と、代替手段を採用したかどうかを第7回で報告します。</p>
+      </div>
+      <div class="col-box">
+        <div class="col-no">02｜日程を見直す条件</div>
+        <h3 class="col-h">予備期間の残りが1週未満</h3>
+        <p class="col-p">予備期間の残りが1週を下回った場合、本番リリース日の見直し要否を責任者へ相談します。</p>
+      </div>
+      <div class="col-box">
+        <div class="col-no">03｜状況の判定基準</div>
+        <h3 class="col-h">順調／注意／遅延</h3>
+        <p class="col-p">順調：計画比 −3pt以内。注意：遅れがあるが本番日は維持見込み。遅延：本番日の見直しが必要。</p>
+      </div>
+    </div>
+  </section>
+
+  <footer class="footer">
+    <span>出所：開発チーム実行計画｜※サンプルデータ（フォーマット確認用。実案件の数値ではありません）</span>
+    <span class="pg num">3 / 3</span>
+  </footer>
+</article>
+
+</body>
+</html>

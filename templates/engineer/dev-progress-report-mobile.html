@@ -1,0 +1,1737 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>受注管理システム刷新 開発進捗レポート（第6回）— サンプル</title>
+<!-- エンジニア定期報告フォーマット v3（縦携帯・横携帯・PCレスポンシブ統合版／サンプル） -->
+<style>
+:root{
+  --navy:#051C2C;
+  --cobalt:#003A70;
+  --cobalt-soft:#5C7D9E;
+  --ink:#2C353D;
+  --muted:#5F6C7B;
+  --rule:#D5DCE2;
+  --row:#E8EDF1;
+  --surface:#F5F7FA;
+  --rec:#EDF2F7;
+  --ctx:#C8D0D8;
+  --ctx-light:#E4E9EE;
+  --crimson:#8C1D18;
+  --font-serif:"IBM Plex Serif","Georgia","Hiragino Mincho ProN","Yu Mincho","Noto Serif CJK JP",serif;
+  --font-sans:"IBM Plex Sans","Inter","Hiragino Sans","Yu Gothic","Noto Sans CJK JP","Noto Sans JP",system-ui,sans-serif;
+}
+*{box-sizing:border-box; border-radius:0 !important;}
+html,body{margin:0; padding:0; background:#FFFFFF; color:var(--ink); font-family:var(--font-sans); font-feature-settings:"palt" 1; -webkit-font-smoothing:antialiased; -webkit-text-size-adjust:100%;}
+.num, table, svg text{font-variant-numeric:tabular-nums; font-feature-settings:"tnum" 1,"palt" 1;}
+.warn{color:var(--crimson); font-weight:700;}
+.key{color:var(--cobalt); font-weight:700;}
+.muted{color:var(--muted);}
+.sn{color:var(--navy); font-weight:600;}
+
+/* ===== MODE SWITCHING: Portrait Mobile vs Landscape & Desktop ===== */
+.m-deck{display:none;}
+.l-report{display:block;}
+
+@media screen and (max-width:767px) and (orientation:portrait){
+  html,body{height:100%; overflow:hidden; background:#FFFFFF;}
+  .m-deck{display:block; position:fixed; inset:0; overflow:hidden; touch-action:pan-y; background:#FFFFFF;}
+  .l-report{display:none;}
+}
+
+/* ==================================================================
+   1. PORTRAIT MOBILE DECK (.m-deck)
+   ================================================================== */
+.m-top-bar{
+  position:fixed; top:0; left:0; right:0; height:2px; background:var(--row); z-index:20;
+}
+.m-top-bar-fill{height:100%; width:0%; background:var(--cobalt); transition:width .25s ease;}
+
+.m-track{display:flex; height:100%; width:100%; will-change:transform; transition:transform .26s cubic-bezier(.22,.61,.36,1);}
+.m-track.dragging{transition:none;}
+.m-page{
+  flex:0 0 100%; width:100%; height:100%;
+  background:#FFFFFF; position:relative;
+  display:flex; flex-direction:column;
+  padding:0 18px;
+  overflow:hidden;
+}
+
+/* Header */
+.m-head{flex:0 0 auto; padding-top:max(18px, env(safe-area-inset-top));}
+.m-kicker{font-size:11px; font-weight:700; letter-spacing:.12em; color:var(--muted); margin:0 0 6px; text-transform:uppercase; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+.m-kicker .sep{color:var(--rule); margin:0 6px;}
+.m-at{font-size:20px; line-height:1.38; font-weight:700; color:var(--navy); margin:0 0 10px; letter-spacing:.005em; word-break:auto-phrase; overflow-wrap:anywhere;}
+.m-div{position:relative; height:1px; background:var(--rule); margin:0 0 14px;}
+.m-div::before{content:""; position:absolute; left:0; top:-1px; width:44px; height:2px; background:var(--navy);}
+
+/* Body: intentional phone rhythm with consistent section spacing */
+.m-body{
+  flex:1 1 auto; min-height:0;
+  display:flex; flex-direction:column; gap:16px;
+  overflow-y:auto; -webkit-overflow-scrolling:touch;
+  padding:2px 0 10px;
+}
+.m-body.spaced{
+  justify-content:space-between;
+  padding-top:4px;
+  padding-bottom:10px;
+}
+.m-body.spaced-2{
+  justify-content:flex-start;
+  gap:24px;
+  padding-top:4px;
+}
+
+/* Footer + Navbar */
+.m-src{
+  flex:0 0 auto; font-size:11px; color:var(--muted); line-height:1.38;
+  border-top:0.5px solid var(--rule); padding:6px 0 5px;
+  white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+}
+.m-nav{
+  flex:0 0 auto; display:grid; grid-template-columns:80px 1fr 80px; align-items:center;
+  gap:10px; border-top:1px solid var(--navy);
+  padding:8px 0 max(9px, env(safe-area-inset-bottom));
+  background:#FFFFFF;
+}
+.m-nav button{
+  appearance:none; background:#FFFFFF; color:var(--navy);
+  border:1px solid var(--rule); padding:9px 0;
+  font-family:var(--font-sans); font-size:13.5px; font-weight:600; cursor:pointer;
+}
+.m-nav button.primary{background:var(--navy); color:#FFFFFF; border-color:var(--navy);}
+.m-nav button:disabled{opacity:.3; cursor:default;}
+.m-nav-mid{text-align:center;}
+.m-nav-cnt{font-size:12.5px; color:var(--muted); margin-bottom:4px;}
+.m-nav-cnt b{color:var(--navy); font-weight:700;}
+.m-nav-track{height:2px; background:var(--row); width:100%;}
+.m-nav-fill{height:100%; background:var(--navy); transition:width .25s ease;}
+
+/* Cover page */
+.m-page.m-cover{padding:0;}
+.m-cover-top{
+  flex:1 1 auto; min-height:0;
+  padding:max(20px, env(safe-area-inset-top)) 20px 16px;
+  display:flex; flex-direction:column;
+}
+.m-cover-rule{flex:0 0 auto; height:3px; background:var(--navy); margin-bottom:0;}
+.m-cover-mid{
+  flex:1 1 auto; min-height:0;
+  display:flex; flex-direction:column; justify-content:space-evenly;
+  padding:6px 0;
+}
+.m-cover-kicker{font-size:11px; letter-spacing:.11em; color:var(--muted); margin-bottom:12px; white-space:nowrap;}
+.m-cover-kicker b{color:var(--navy); font-weight:700;}
+.m-cover-kicker .sep{color:var(--rule); margin:0 6px;}
+.m-cover h1{font-family:var(--font-serif); font-size:29px; line-height:1.28; font-weight:700; color:var(--navy); margin:0 0 12px;}
+.m-cover h1 .sub-t{display:block; font-size:18px; font-weight:600; margin-top:6px; color:var(--cobalt);}
+.m-cover-bar{width:48px; height:2.5px; background:var(--cobalt); margin:0 0 14px;}
+.m-cover-desc{font-size:14.5px; line-height:1.65; color:var(--ink); margin:0;}
+.m-cover-meta{
+  display:grid; grid-template-columns:1fr 1fr; gap:14px 16px;
+  border-top:1.5px solid var(--navy); padding-top:14px;
+}
+.m-cm-k{font-size:11.5px; color:var(--muted); margin-bottom:3px;}
+.m-cm-v{font-size:14px; font-weight:600; color:var(--navy); line-height:1.4;}
+
+.m-cover-panel{
+  flex:0 0 auto; background:var(--navy); color:#FFFFFF;
+  padding:18px 20px 18px;
+}
+.m-cp-head{
+  font-size:11px; font-weight:700; letter-spacing:.14em; color:#9FB3C8;
+  border-bottom:1px solid rgba(255,255,255,.22); padding-bottom:8px; margin-bottom:12px;
+}
+.m-cp-grid{display:grid; grid-template-columns:1fr 1fr; gap:14px 16px;}
+.m-cp-item{border-left:2px solid rgba(255,255,255,.28); padding-left:10px;}
+.m-cp-item.hi{border-left-color:#7EB2E6;}
+.m-cp-k{font-size:11.5px; color:#9FB3C8; margin-bottom:3px;}
+.m-cp-v{font-size:23px; font-weight:700; color:#FFFFFF; line-height:1.15; margin-bottom:3px;}
+.m-cp-v .u{font-size:13px; font-weight:500; margin-left:2px; color:#CBD6E2;}
+.m-cp-d{font-size:12px; color:#CBD6E2; line-height:1.42;}
+.m-page.m-cover .m-src{background:var(--navy); color:#9FB3C8; border-top:0.5px solid rgba(255,255,255,.2); padding:6px 20px;}
+.m-page.m-cover .m-nav{padding-left:18px; padding-right:18px;}
+
+/* v3: 表紙の結論 */
+.nb{white-space:nowrap;}
+.m-concl{border-left:3px solid var(--cobalt); padding:1px 0 1px 12px;}
+.m-concl-k{font-size:11.5px; font-weight:700; letter-spacing:.16em; color:var(--cobalt); margin:0 0 5px;}
+.m-concl-t{font-size:21px; line-height:1.46; font-weight:700; color:var(--navy); margin:0; word-break:keep-all; line-break:strict; overflow-wrap:anywhere;}
+.m-concl-pts{list-style:none; margin:11px 0 0; padding:9px 0 0; border-top:0.75px solid var(--rule);}
+.m-concl-pts li{position:relative; padding-left:13px; font-size:13.5px; line-height:1.55; color:var(--ink); margin:0 0 4px; word-break:keep-all; line-break:strict;}
+.m-concl-pts li:last-child{margin-bottom:0;}
+.m-concl-pts li::before{content:""; position:absolute; left:0; top:.68em; width:6px; height:1.5px; background:var(--cobalt-soft);}
+@media screen and (max-width:374px) and (orientation:portrait), screen and (max-height:800px) and (orientation:portrait){
+  .m-concl-t{font-size:19.5px; line-height:1.44;}
+  .m-concl-pts{margin-top:9px; padding-top:7px;}
+  .m-concl-pts li{font-size:13px; line-height:1.5; margin-bottom:3px;}
+}
+
+
+/* v3: 表紙 — 結論ブロックを入れたぶん、縦の余白を詰めて収める（文字サイズは維持） */
+.m-page.m-cover .m-cover-top{padding-bottom:10px;}
+.m-page.m-cover .m-cover-mid{justify-content:space-between; padding:4px 0 2px;}
+.m-page.m-cover .m-cover-kicker{margin-bottom:8px;}
+.m-page.m-cover h1{margin-bottom:8px;}
+.m-page.m-cover h1 .sub-t{margin-top:4px;}
+.m-page.m-cover .m-cover-bar{margin-bottom:10px;}
+.m-page.m-cover .m-cover-meta{gap:8px 16px; padding-top:10px;}
+.m-page.m-cover .m-cm-k{margin-bottom:2px;}
+.m-page.m-cover .m-cover-panel{padding-top:14px; padding-bottom:14px;}
+.m-page.m-cover .m-cp-head{padding-bottom:6px; margin-bottom:10px;}
+.m-page.m-cover .m-cp-grid{gap:10px 16px;}
+@media screen and (max-width:374px) and (orientation:portrait), screen and (max-height:800px) and (orientation:portrait){
+  .m-page.m-cover .m-cover-top{padding-bottom:8px;}
+  .m-page.m-cover .m-cover-kicker{margin-bottom:6px;}
+  .m-page.m-cover h1{margin-bottom:6px;}
+  .m-page.m-cover .m-cover-bar{margin-bottom:8px;}
+  .m-page.m-cover .m-cover-meta{gap:6px 14px; padding-top:8px;}
+  .m-page.m-cover .m-cover-panel{padding-top:11px; padding-bottom:11px;}
+  .m-page.m-cover .m-cp-head{margin-bottom:8px;}
+  .m-page.m-cover .m-cp-grid{gap:8px 14px;}
+}
+
+/* Status banner */
+.m-status{
+  display:flex; justify-content:space-between; align-items:flex-end; gap:10px;
+  border-bottom:1px solid var(--rule); padding-bottom:10px;
+}
+.m-status-k{font-size:11.5px; font-weight:700; letter-spacing:.1em; color:var(--muted);}
+.m-status-v{font-size:28px; font-weight:700; color:var(--navy); line-height:1.12; margin-top:3px;}
+.m-status-v.warn{color:var(--crimson);}
+.m-status-d{font-size:12px; color:var(--muted); text-align:right; line-height:1.45;}
+
+/* Conclusion callout */
+.m-callout{
+  background:var(--surface); border-left:3px solid var(--cobalt);
+  padding:13px 14px;
+}
+.m-callout-lbl{font-size:11px; font-weight:700; letter-spacing:.12em; color:var(--cobalt); margin-bottom:5px;}
+.m-callout p{margin:0; font-size:14.5px; line-height:1.64; color:var(--ink);}
+.m-callout.note{background:var(--rec); padding:11px 14px;}
+.m-callout.note p{font-size:13.5px; line-height:1.56;}
+
+/* Section mini-header */
+.m-sec-h{
+  display:flex; justify-content:space-between; align-items:baseline; gap:8px;
+  border-bottom:1.5px solid var(--navy); padding-bottom:5px; margin-bottom:8px;
+}
+.m-sec-h b{font-size:14px; font-weight:700; color:var(--navy);}
+.m-sec-h span{font-size:12px; color:var(--muted); white-space:nowrap;}
+.m-cap{font-size:12px; color:var(--muted); margin:0 0 6px; line-height:1.45;}
+
+/* 2x2 KPI Grid */
+.m-kpi-grid{
+  display:grid; grid-template-columns:1fr 1fr;
+  border-top:1.5px solid var(--navy); border-bottom:1px solid var(--navy);
+}
+.m-kpi{padding:14px 10px 14px 0; border-bottom:0.5px solid var(--row);}
+.m-kpi:nth-child(2n){padding-left:14px; padding-right:0; border-left:0.5px solid var(--rule);}
+.m-kpi:nth-last-child(-n+2){border-bottom:none;}
+.m-kpi-k{font-size:12px; color:var(--muted); margin-bottom:4px;}
+.m-kpi-v{font-size:28px; font-weight:700; color:var(--navy); line-height:1.1;}
+.m-kpi-v .u{font-size:13px; font-weight:500; color:var(--muted); margin-left:2px;}
+.m-kpi-d{font-size:12.5px; color:var(--muted); margin-top:4px; line-height:1.38;}
+.m-kpi-d.warn{color:var(--crimson); font-weight:700;}
+.m-kpi-d.key{color:var(--cobalt); font-weight:700;}
+
+/* Horizontal Bullet Bars (Dev Area Progress) */
+.m-hb-legend{display:flex; flex-wrap:wrap; gap:6px 12px; font-size:11.5px; color:var(--muted); margin-bottom:2px;}
+.m-hb-legend span{display:inline-flex; align-items:center; gap:5px;}
+.m-hb-legend i.bar{display:inline-block; width:12px; height:8px; background:var(--cobalt);}
+.m-hb-legend i.bar.w{background:var(--navy);}
+.m-hb-legend i.mk{display:inline-block; width:2px; height:12px; background:var(--navy);}
+.m-hb{border-top:1.5px solid var(--navy);}
+.m-hb-row{padding:11px 0; border-bottom:0.5px solid var(--row);}
+.m-hb-row:last-child{border-bottom:1.5px solid var(--navy);}
+.m-hb-row.hl{background:var(--rec); border-left:3px solid var(--cobalt); padding:11px 10px 11px 11px;}
+.m-hb-top{display:flex; justify-content:space-between; align-items:baseline; gap:8px; margin-bottom:6px;}
+.m-hb-name{font-size:14.5px; font-weight:700; color:var(--navy);}
+.m-hb-row.hl .m-hb-name{color:var(--cobalt);}
+.m-hb-meta{font-size:12.5px; white-space:nowrap;}
+.m-hb-meta .sep{color:var(--rule); margin:0 5px;}
+.m-hb-bar{display:grid; grid-template-columns:1fr 98px; align-items:center; gap:10px;}
+.m-hb-track{position:relative; height:13px; background:#EDF1F5;}
+.m-hb-fill{height:100%; background:var(--cobalt);}
+.m-hb-fill.worst{background:var(--navy);}
+.m-hb-plan{position:absolute; top:-2px; bottom:-2px; width:2px; background:var(--navy); transform:translateX(-1px);}
+.m-hb-nums{display:flex; justify-content:flex-end; align-items:baseline; gap:5px; white-space:nowrap;}
+.m-hb-nums .a{font-size:14.5px; font-weight:700; color:var(--navy);}
+.m-hb-nums .p{font-size:11.5px; color:var(--muted);}
+
+/* Stacked summary bar (Feature Status) */
+.m-stack-bar{display:flex; height:12px; width:100%; margin-bottom:6px;}
+.m-stack-bar .s1{background:var(--navy);}
+.m-stack-bar .s2{background:var(--cobalt-soft);}
+.m-stack-bar .s3{background:var(--ctx);}
+.m-stack-leg{display:flex; justify-content:space-between; font-size:12.5px; color:var(--muted); margin-bottom:4px;}
+.m-stack-leg b{color:var(--navy); font-weight:700;}
+
+/* Feature 3-group compact list */
+.m-grp{border-top:1.5px solid var(--navy); padding-top:7px;}
+.m-grp.accent{border-top-color:var(--cobalt);}
+.m-grp-h{display:flex; justify-content:space-between; align-items:baseline; margin-bottom:4px;}
+.m-grp-t{font-size:14px; font-weight:700; color:var(--navy);}
+.m-grp.accent .m-grp-t{color:var(--cobalt);}
+.m-grp-c{font-size:12px; color:var(--muted);}
+.m-grp-c b{font-size:16px; font-weight:700; color:var(--navy); margin-right:2px;}
+.m-grp ul{list-style:none; margin:0; padding:0;}
+.m-grp li{
+  display:grid; grid-template-columns:minmax(0,1fr) auto; gap:8px;
+  font-size:13.5px; line-height:1.48; padding:6px 0;
+  border-bottom:0.5px solid var(--row); color:var(--ink);
+}
+.m-grp li:last-child{border-bottom:none;}
+.m-grp li .m{font-size:12px; color:var(--muted); white-space:nowrap;}
+.m-grp li .m.warn{color:var(--crimson); font-weight:700;}
+
+/* SVG container */
+svg.m-svg{display:block; width:100%; height:auto;}
+
+/* Clean Mobile Table */
+table.m-tbl{width:100%; border-collapse:collapse; font-size:13.5px; line-height:1.48;}
+table.m-tbl thead th{
+  text-align:left; font-size:12px; font-weight:700; color:var(--navy);
+  padding:7px 4px; border-top:1.5px solid var(--navy); border-bottom:1px solid var(--navy);
+  white-space:nowrap;
+}
+table.m-tbl thead th.r, table.m-tbl tbody td.r{text-align:right; white-space:nowrap;}
+table.m-tbl thead th.c, table.m-tbl tbody td.c{text-align:center; white-space:nowrap;}
+table.m-tbl tbody td{padding:8px 4px; border-bottom:0.5px solid var(--row); vertical-align:top; color:var(--ink);}
+table.m-tbl tbody tr:last-child td{border-bottom:1.5px solid var(--navy);}
+table.m-tbl tbody tr.hl{background:var(--rec);}
+table.m-tbl tbody tr.hl td:first-child{border-left:3px solid var(--cobalt); padding-left:6px; font-weight:700; color:var(--cobalt);}
+table.m-tbl tbody tr.tot td{font-weight:700; color:var(--navy); border-top:1px solid var(--navy);}
+table.m-tbl tbody td.warn{color:var(--crimson); font-weight:700;}
+table.m-tbl tbody td.key{color:var(--cobalt); font-weight:700;}
+table.m-tbl tbody td.muted{color:var(--muted);}
+
+/* Structured Mobile Cards (Blockers, Risks, Incidents, Decisions, Carryovers) */
+.m-cards{border-top:1.5px solid var(--navy);}
+.m-card{padding:12px 0; border-bottom:0.5px solid var(--row);}
+.m-card:last-child{border-bottom:1.5px solid var(--navy);}
+.m-card.hl{background:var(--rec); border-left:3px solid var(--cobalt); padding:13px 12px 13px 13px;}
+.m-card-top{display:flex; justify-content:space-between; align-items:baseline; gap:8px;}
+.m-card-t{font-size:15px; font-weight:700; color:var(--navy); margin:0; line-height:1.4;}
+.m-card.hl .m-card-t{color:var(--cobalt);}
+.m-tag{font-size:12px; font-weight:700; color:var(--navy); white-space:nowrap;}
+.m-tag.warn{color:var(--crimson);}
+.m-tag.key{color:var(--cobalt);}
+.m-tag.muted{color:var(--muted); font-weight:500;}
+.m-meta-line{font-size:12px; color:var(--muted); margin:4px 0 7px; line-height:1.38;}
+.m-meta-line .sep{color:var(--rule); margin:0 5px;}
+.m-kv{display:grid; grid-template-columns:40px minmax(0,1fr); gap:5px 8px; font-size:13.5px; line-height:1.52; margin:0;}
+.m-kv dt{color:var(--muted); font-size:12px; font-weight:600; padding-top:1px; white-space:nowrap;}
+.m-kv dd{margin:0; color:var(--ink);}
+.m-card-p{margin:6px 0 0; font-size:13.5px; line-height:1.55; color:var(--ink);}
+
+/* Compact Cards for Merged Short Sections (e.g. Blockers + Risks, Carryovers) */
+.m-cards.compact{border-top:none;}
+.m-cards.compact .m-card{padding:7px 0;}
+.m-cards.compact .m-card.hl{padding:8px 9px 8px 10px;}
+.m-cards.compact .m-card-t{font-size:13.5px; line-height:1.34;}
+.m-cards.compact .m-tag{font-size:11.5px;}
+.m-cards.compact .m-meta-line{font-size:11.5px; margin:2px 0 4px;}
+.m-cards.compact .m-kv{grid-template-columns:34px minmax(0,1fr); gap:2px 6px; font-size:12.5px; line-height:1.42;}
+.m-cards.compact .m-kv dt{font-size:11.5px;}
+.m-cards.compact .m-card-p{margin:3px 0 0; font-size:12.5px; line-height:1.42;}
+
+/* Decision Card */
+.m-dec{border-top:1.5px solid var(--navy);}
+.m-dec-item{padding:16px 0; border-bottom:0.5px solid var(--row);}
+.m-dec-item:last-child{border-bottom:1.5px solid var(--navy);}
+.m-dec-item.hl{background:var(--rec); border-left:3px solid var(--cobalt); padding:16px 14px 16px 15px;}
+.m-dec-bar{display:flex; justify-content:space-between; align-items:baseline; gap:8px; margin-bottom:7px; font-size:12px; color:var(--muted);}
+.m-dec-bar b{color:var(--cobalt); font-weight:700; letter-spacing:.06em;}
+.m-dec-bar .dl{color:var(--navy); font-weight:700;}
+.m-dec-q{font-size:16px; font-weight:700; color:var(--navy); line-height:1.46; margin:0 0 9px;}
+.m-dec-d{font-size:14px; line-height:1.62; color:var(--ink); margin:0;}
+.m-dec-owner{margin-top:9px; padding-top:7px; border-top:0.5px solid var(--rule); font-size:12px; color:var(--muted);}
+
+/* Action / Schedule List */
+.m-plan{border-top:1.5px solid var(--navy);}
+.m-plan-row{padding:13px 0; border-bottom:0.5px solid var(--row);}
+.m-plan-row:last-child{border-bottom:1.5px solid var(--navy);}
+.m-plan-row.hl{background:var(--rec); border-left:3px solid var(--cobalt); padding:13px 10px 13px 11px;}
+.m-plan-top{display:flex; justify-content:space-between; align-items:baseline; gap:8px;}
+.m-plan-t{font-size:14.5px; font-weight:700; color:var(--navy); line-height:1.4;}
+.m-plan-row.hl .m-plan-t{color:var(--cobalt);}
+.m-plan-r{font-size:12px; font-weight:600; color:var(--navy); white-space:nowrap;}
+.m-plan-sub{font-size:12.5px; color:var(--muted); margin-top:4px; line-height:1.44;}
+.m-plan-sub b{color:var(--ink); font-weight:500;}
+
+.m-plan.compact{border-top:none;}
+.m-plan.compact .m-plan-row{padding:6px 0;}
+.m-plan.compact .m-plan-row.hl{padding:6.5px 8px 6.5px 9px;}
+.m-plan.compact .m-plan-t{font-size:13px; line-height:1.35;}
+.m-plan.compact .m-plan-r{font-size:11.5px;}
+.m-plan.compact .m-plan-sub{font-size:11.5px; margin-top:2px; line-height:1.35;}
+
+/* Incident Timeline Steps */
+.m-tl-list{border-top:1px solid var(--navy); border-bottom:1px solid var(--navy);}
+.m-tl-step{
+  display:grid; grid-template-columns:20px 46px minmax(0,1fr); gap:6px; align-items:baseline;
+  padding:7.5px 5px; border-bottom:0.5px solid var(--row); font-size:13.5px; line-height:1.45;
+}
+.m-tl-step:last-child{border-bottom:none;}
+.m-tl-step.imp{background:var(--rec); border-left:3px solid var(--navy); padding-left:6px;}
+.m-tl-n{display:inline-block; width:17px; height:17px; line-height:17px; text-align:center; background:var(--cobalt); color:#FFFFFF; font-size:10.5px; font-weight:700;}
+.m-tl-t{font-weight:700; color:var(--navy); white-space:nowrap;}
+.m-tl-d{color:var(--ink);}
+
+/* Two-block Cause & Prevention / Checkpoints */
+.m-blocks{border-top:1.5px solid var(--navy);}
+.m-block{padding:12px 0; border-bottom:0.5px solid var(--row);}
+.m-block:last-child{border-bottom:1.5px solid var(--navy);}
+.m-block-k{font-size:12.5px; font-weight:700; color:var(--cobalt); margin-bottom:5px; letter-spacing:.04em;}
+.m-block-k span{color:var(--muted); font-weight:500; margin-left:5px;}
+.m-block p{margin:0; font-size:14px; line-height:1.6; color:var(--ink);}
+
+/* Criteria rows (Weekly p10) */
+.m-crit-list{display:flex; flex-direction:column; gap:6px; margin-top:4px;}
+.m-crit-row{display:grid; grid-template-columns:56px minmax(0,1fr); gap:8px; font-size:14px; line-height:1.52; color:var(--ink);}
+.m-crit-row b{color:var(--navy); font-weight:700;}
+.m-blocks.tall .m-block{padding:16px 0;}
+
+/* Glossary */
+.m-gloss{border-top:1.5px solid var(--navy); border-bottom:1.5px solid var(--navy);}
+.m-gloss-row{display:grid; grid-template-columns:82px minmax(0,1fr); gap:8px; padding:9px 0; border-bottom:0.5px solid var(--row); font-size:13.5px; line-height:1.5;}
+.m-gloss-row:last-child{border-bottom:none;}
+.m-gloss-row b{color:var(--navy); font-weight:700;}
+
+/* Gentle adjustments for 360x780 / shorter portrait screens so nothing clips */
+@media screen and (max-width:374px) and (orientation:portrait), screen and (max-height:800px) and (orientation:portrait){
+  .m-page{padding:0 15px;}
+  .m-head{padding-top:max(14px, env(safe-area-inset-top));}
+  .m-at{font-size:18px; margin-bottom:7px; line-height:1.35;}
+  .m-div{margin-bottom:10px;}
+  .m-body{gap:11px; padding:0 0 6px;}
+  .m-cover-top{padding:max(16px, env(safe-area-inset-top)) 16px 12px;}
+  .m-cover h1{font-size:26px; margin-bottom:9px;}
+  .m-cover h1 .sub-t{font-size:16.5px; margin-top:4px;}
+  .m-cover-bar{margin-bottom:10px;}
+  .m-cover-desc{font-size:13.5px; line-height:1.58;}
+  .m-cover-meta{gap:10px 14px; padding-top:11px;}
+  .m-cm-v{font-size:13px;}
+  .m-cover-panel{padding:14px 16px 14px;}
+  .m-cp-grid{gap:10px 14px;}
+  .m-cp-v{font-size:20px;}
+  .m-cp-d{font-size:11.5px;}
+  .m-status{padding-bottom:7px;}
+  .m-status-v{font-size:25px;}
+  .m-callout{padding:10px 12px;}
+  .m-callout p{font-size:13.5px; line-height:1.56;}
+  .m-callout.note{padding:8px 11px;}
+  .m-callout.note p{font-size:12.5px; line-height:1.48;}
+  .m-kpi{padding:10px 8px 10px 0;}
+  .m-kpi-v{font-size:24px;}
+  .m-kpi-d{font-size:11.5px;}
+  .m-hb-row{padding:8px 0;}
+  .m-hb-row.hl{padding:8px 8px 8px 9px;}
+  .m-hb-name{font-size:13.5px;}
+  .m-hb-track{height:11px;}
+  .m-grp li{font-size:13px; padding:4.5px 0;}
+  table.m-tbl{font-size:12.5px;}
+  table.m-tbl tbody td{padding:6px 3px;}
+  .m-card{padding:9px 0;}
+  .m-card.hl{padding:10px 10px 10px 11px;}
+  .m-card-t{font-size:14px;}
+  .m-kv{font-size:13px; line-height:1.46;}
+  .m-cards.compact .m-card{padding:5.5px 0;}
+  .m-cards.compact .m-card.hl{padding:6px 8px 6px 9px;}
+  .m-cards.compact .m-card-t{font-size:13px;}
+  .m-cards.compact .m-meta-line{font-size:11px; margin:1.5px 0 3px;}
+  .m-cards.compact .m-kv{font-size:12px; line-height:1.36;}
+  .m-cards.compact .m-card-p{font-size:12px; line-height:1.36;}
+  .m-dec-item{padding:12px 0;}
+  .m-dec-item.hl{padding:12px 11px 12px 12px;}
+  .m-dec-q{font-size:15px; margin-bottom:6px;}
+  .m-dec-d{font-size:13px; line-height:1.55;}
+  .m-plan-row{padding:8.5px 0;}
+  .m-plan-row.hl{padding:8.5px 9px 8.5px 10px;}
+  .m-plan-t{font-size:13.5px;}
+  .m-plan.compact .m-plan-row{padding:4.5px 0;}
+  .m-plan.compact .m-plan-row.hl{padding:5px 7px 5px 8px;}
+  .m-plan.compact .m-plan-t{font-size:12.5px;}
+  .m-plan.compact .m-plan-sub{font-size:11px;}
+  .m-tl-step{padding:5.5px 4px; font-size:12.5px;}
+  .m-block{padding:9px 0;}
+  .m-block p{font-size:13px; line-height:1.52;}
+  .m-gloss-row{padding:6.5px 0; font-size:12.5px;}
+}
+
+/* ==================================================================
+   2. LANDSCAPE & DESKTOP REPORT (.l-report)
+   ================================================================== */
+.l-report{background:#EDF1F5; min-height:100vh; padding-bottom:36px;}
+.l-topbar{
+  position:sticky; top:0; z-index:30;
+  background:#FFFFFF; border-bottom:1.5px solid var(--navy);
+  display:flex; align-items:center; justify-content:space-between; gap:12px;
+  padding:0 20px; height:44px;
+}
+.l-tb-title{font-size:12.5px; font-weight:700; color:var(--navy); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+.l-tb-tabs{display:flex; align-items:stretch; height:100%; gap:4px;}
+.l-tb-tabs button{
+  appearance:none; background:transparent; border:none; border-bottom:2.5px solid transparent;
+  padding:0 12px; font-family:var(--font-sans); font-size:12px; font-weight:600; color:var(--muted);
+  cursor:pointer; white-space:nowrap;
+}
+.l-tb-tabs button:hover{color:var(--navy);}
+.l-tb-tabs button.active{color:var(--cobalt); border-bottom-color:var(--cobalt); font-weight:700;}
+.l-tb-ctrl{display:flex; align-items:center; gap:6px; flex-shrink:0;}
+.l-tb-ctrl button{
+  appearance:none; background:#FFFFFF; color:var(--navy); border:1px solid var(--rule);
+  padding:4px 10px; font-family:var(--font-sans); font-size:12px; font-weight:600; cursor:pointer;
+}
+.l-tb-ctrl button:hover{border-color:var(--navy);}
+.l-tb-ctrl button:disabled{opacity:.35; cursor:default;}
+.l-tb-cnt{font-size:12px; color:var(--muted); min-width:34px; text-align:center;}
+.l-tb-cnt b{color:var(--navy);}
+
+.l-wrap{max-width:1040px; margin:20px auto 0; padding:0 20px; display:flex; flex-direction:column; gap:20px;}
+
+/* Each Report Sheet in Landscape & Desktop */
+.l-report .page{
+  background:#FFFFFF; border:1px solid var(--rule);
+  padding:28px 34px 24px;
+  display:flex; flex-direction:column;
+  scroll-margin-top:54px;
+}
+
+/* Exact PC A4 visual language scoped under .l-report */
+.l-report .mast-top{height:3px; background:var(--navy);}
+.l-report .mast-meta{
+    display:flex; justify-content:space-between; align-items:baseline;
+    padding:6px 0 0; font-size:7.8pt; color:var(--muted); letter-spacing:.04em;
+  }
+.l-report .mast-meta .doc-type{font-weight:700; color:var(--navy); letter-spacing:.14em;}
+.l-report .mast-meta .sep{color:var(--rule); margin:0 7px;}
+.l-report h1.title{
+    font-family:var(--font-serif);
+    font-size:21pt; line-height:1.3; margin:10px 0 4px;
+    color:var(--navy); font-weight:700; letter-spacing:.01em;
+  }
+.l-report .subtitle{color:var(--muted); font-size:9pt; font-weight:400; margin:0 0 10px;}
+.l-report .mast-rule{border:0; border-top:1px solid var(--navy); margin:0 0 14px;}
+.l-report .run-head{
+    display:flex; justify-content:space-between; align-items:baseline;
+    border-top:2px solid var(--navy); border-bottom:0.75px solid var(--rule);
+    padding:5px 0; font-size:7.8pt; color:var(--muted); letter-spacing:.04em;
+    margin-bottom:14px;
+  }
+.l-report .run-head .doc-type{font-weight:700; color:var(--navy); letter-spacing:.14em;}
+.l-report .run-head .sep{color:var(--rule); margin:0 7px;}
+.l-report .conclusion{
+    border-left:3px solid var(--cobalt); background:var(--surface);
+    padding:9px 14px 10px; margin:0 0 15px;
+  }
+.l-report .conclusion .label{
+    font-size:7.6pt; font-weight:700; color:var(--cobalt);
+    letter-spacing:.16em; text-transform:uppercase;
+  }
+.l-report .conclusion p{
+    margin:3px 0 0; font-size:9.6pt; line-height:1.6;
+    font-weight:400; color:var(--ink);
+  }
+.l-report .conclusion p strong{color:var(--navy); font-weight:700;}
+.l-report .conclusion p .key{color:var(--cobalt); font-weight:700;}
+.l-report .kpi-head{display:flex; justify-content:space-between; align-items:baseline; margin:0 0 4px;}
+.l-report .kpi-head .kh-t{font-size:8pt; font-weight:700; color:var(--navy); letter-spacing:.08em;}
+.l-report .kpi-head .kh-u{font-size:7.5pt; color:var(--muted);}
+.l-report .kpi-strip{
+    display:grid; grid-template-columns:repeat(4,1fr);
+    border-top:1.5px solid var(--navy); border-bottom:1px solid var(--rule);
+    margin:0 0 16px;
+  }
+.l-report .kpi-cell{padding:8px 11px 9px; border-right:0.75px solid var(--rule);}
+.l-report .kpi-cell:first-child{padding-left:0;}
+.l-report .kpi-cell:last-child{border-right:none; padding-right:0;}
+.l-report .kpi-lbl{font-size:7.5pt; color:var(--muted); margin-bottom:2px;}
+.l-report .kpi-val{font-size:21pt; font-weight:500; color:var(--navy); line-height:1.1; letter-spacing:-.02em;}
+.l-report .kpi-val.accent{color:var(--cobalt); font-weight:600;}
+.l-report .kpi-unit{font-size:8.5pt; font-weight:400; color:var(--muted); margin-left:2px;}
+.l-report .kpi-delta{font-size:7.6pt; margin-top:2px; color:var(--muted);}
+.l-report .kpi-delta.warn{color:var(--crimson); font-weight:600;}
+.l-report .kpi-delta.key{color:var(--cobalt); font-weight:600;}
+.l-report section{margin-bottom:14px;}
+.l-report h2.action{
+    font-size:11.5pt; line-height:1.35; font-weight:700; color:var(--navy);
+    margin:0 0 8px; padding-bottom:4px; border-bottom:1px solid var(--rule);
+    position:relative;
+  }
+.l-report h2.action::after{
+    content:""; position:absolute; left:0; bottom:-1px; width:34px; height:2px; background:var(--navy);
+  }
+.l-report h2.action .no{
+    color:var(--cobalt); font-weight:700; margin-right:7px; font-variant-numeric:tabular-nums;
+  }
+.l-report .decision-box{
+    display:grid; grid-template-columns:1fr 38mm; gap:12px;
+    border-left:3px solid var(--cobalt); background:var(--surface);
+    padding:9px 13px; margin:0 0 12px;
+  }
+.l-report .db-lbl{font-size:7.5pt; font-weight:700; color:var(--cobalt); letter-spacing:.12em; margin-bottom:2px;}
+.l-report .db-q{font-size:9.6pt; font-weight:700; color:var(--navy); margin:0 0 3px; line-height:1.45;}
+.l-report .db-sub{font-size:8.2pt; font-weight:400; color:var(--ink); margin:0; line-height:1.52;}
+.l-report .db-right{
+    border-left:0.75px solid var(--rule); padding-left:11px;
+    display:flex; flex-direction:column; justify-content:center;
+  }
+.l-report .db-dl-lbl{font-size:7.3pt; color:var(--muted);}
+.l-report .db-dl-val{font-size:12pt; font-weight:700; color:var(--navy); margin:1px 0 4px;}
+.l-report .db-rev{font-size:7.6pt; color:var(--muted);}
+.l-report table.bt{width:100%; border-collapse:collapse; table-layout:fixed; margin:0 0 5px;}
+.l-report table.bt thead th{
+    font-size:8pt; font-weight:700; color:var(--navy); text-align:left;
+    padding:6px 6px; border-top:1.5px solid var(--navy); border-bottom:1px solid var(--navy);
+    background:#FFFFFF;
+  }
+.l-report table.bt tbody td{
+    font-size:8.3pt; font-weight:400; color:var(--ink);
+    padding:6.5px 6px; border-bottom:0.5px solid var(--row); vertical-align:middle; line-height:1.45;
+  }
+.l-report table.bt tbody tr:last-child td{border-bottom:1.5px solid var(--navy);}
+.l-report table.bt tbody tr.rec td{background:var(--rec);}
+.l-report table.bt tbody tr.rec td:first-child{border-left:3px solid var(--cobalt); padding-left:5px;}
+.l-report table.bt .c{text-align:center;}
+.l-report table.bt .r{text-align:right;}
+.l-report table.bt .opt-rec{color:var(--cobalt); font-weight:700;}
+.l-report table.bt .opt-name{color:var(--navy); font-weight:500;}
+.l-report table.bt .warn{color:var(--crimson); font-weight:700;}
+.l-report table.bt .muted{color:var(--muted);}
+.l-report .mini-bar-wrap{display:flex; align-items:center; gap:5px;}
+.l-report .mini-track{position:relative; flex:1; height:7px; background:#EEF2F5;}
+.l-report .mini-fill{height:100%; background:var(--ctx);}
+.l-report .mini-fill.rec{background:var(--cobalt);}
+.l-report .mini-target{position:absolute; top:-2px; bottom:-2px; left:66.7%; width:1px; border-left:1px dashed var(--navy);}
+.l-report .mini-num{width:38px; white-space:nowrap; text-align:right; font-weight:500; color:var(--navy); font-size:8.2pt;}
+.l-report .mini-num.rec{color:var(--cobalt); font-weight:700;}
+.l-report .note{font-size:7.5pt; color:var(--muted); margin:3px 0 0; line-height:1.5;}
+.l-report .cols-3{
+    display:grid; grid-template-columns:repeat(3,1fr); gap:14px;
+    margin-top:12px;
+  }
+.l-report .col-box{border-top:1.2px solid var(--navy); padding-top:6px;}
+.l-report .col-box.accent{border-top-color:var(--cobalt);}
+.l-report .col-no{font-size:7.2pt; font-weight:700; color:var(--cobalt); letter-spacing:.1em; margin-bottom:2px;}
+.l-report .col-h{font-size:8.8pt; font-weight:700; color:var(--navy); margin:0 0 4px; line-height:1.35;}
+.l-report .col-p{font-size:8.1pt; font-weight:400; color:var(--ink); margin:0; line-height:1.58;}
+.l-report .ex-title{font-size:9.2pt; font-weight:700; color:var(--navy); margin:0 0 1px;}
+.l-report .ex-sub{font-size:7.6pt; font-weight:400; color:var(--muted); margin:0 0 6px;}
+.l-report .ex-src{font-size:7.4pt; color:var(--muted); margin-top:4px;}
+.l-report .split-62-38{display:grid; grid-template-columns:minmax(0,1.58fr) minmax(0,1fr); gap:16px; align-items:start;}
+.l-report .tk-list{border-top:1.2px solid var(--navy); padding-top:4px;}
+.l-report .tk-item{
+    display:grid; grid-template-columns:18px 1fr; gap:5px;
+    padding:7px 0; border-bottom:0.5px solid var(--rule);
+  }
+.l-report .tk-item:last-child{border-bottom:none;}
+.l-report .tk-no{font-size:8pt; font-weight:700; color:var(--cobalt); padding-top:1px;}
+.l-report .tk-t{font-size:8.6pt; font-weight:700; color:var(--navy); margin:0 0 2px; line-height:1.38;}
+.l-report .tk-d{font-size:8pt; font-weight:400; color:var(--ink); margin:0; line-height:1.52;}
+.l-report .footer{
+    margin-top:auto;
+    border-top:0.5px solid var(--rule);
+    padding-top:5px;
+    display:flex; justify-content:space-between; align-items:baseline;
+    font-size:7.5pt; color:var(--muted);
+  }
+.l-report .footer .pg{color:var(--navy); font-weight:500;}
+.l-report body{word-break:auto-phrase; line-break:strict;}
+.l-report .nw{white-space:nowrap;}
+.l-report .sp{flex:1 1 0; min-height:0;}
+.l-report .sp.s2{flex-grow:2;}
+.l-report .warn{color:var(--crimson); font-weight:700;}
+.l-report .key{color:var(--cobalt); font-weight:700;}
+.l-report .muted{color:var(--muted);}
+.l-report .strong-n{color:var(--navy); font-weight:700;}
+.l-report table.bt td.nw, .l-report table.bt td .nw{white-space:nowrap;}
+.l-report table.bt tbody td{vertical-align:top;}
+.l-report table.bt tbody td.mid{vertical-align:middle;}
+.l-report table.bt .name{color:var(--navy); font-weight:500;}
+.l-report table.bt tr.hl td{background:var(--rec);}
+.l-report table.bt tr.hl td:first-child{border-left:3px solid var(--cobalt); padding-left:5px;}
+.l-report .status-row{display:grid; grid-template-columns:minmax(0,1fr) 40mm; gap:14px; border-left:3px solid var(--cobalt); background:var(--surface); padding:9px 14px 10px; margin:0 0 14px;}
+.l-report .status-row .label{font-size:7.6pt; font-weight:700; color:var(--cobalt); letter-spacing:.16em;}
+.l-report .status-row p{margin:3px 0 0; font-size:9.6pt; line-height:1.6; color:var(--ink);}
+.l-report .status-row p strong{color:var(--navy); font-weight:700;}
+.l-report .status-side{border-left:0.75px solid var(--rule); padding-left:12px; display:flex; flex-direction:column; justify-content:center;}
+.l-report .status-side .sl{font-size:7.3pt; color:var(--muted);}
+.l-report .status-side .sv{font-size:17pt; font-weight:700; color:var(--navy); line-height:1.2; margin:1px 0 2px;}
+.l-report .status-side .sv.warn{color:var(--crimson);}
+.l-report .status-side .sd{font-size:7.5pt; color:var(--muted); line-height:1.45;}
+.l-report .tri{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:14px;}
+.l-report .tri .col{border-top:1.5px solid var(--navy); padding-top:6px;}
+.l-report .tri .col.accent{border-top-color:var(--cobalt);}
+.l-report .tri .th{display:flex; justify-content:space-between; align-items:baseline; margin-bottom:4px;}
+.l-report .tri .tt{font-size:9pt; font-weight:700; color:var(--navy);}
+.l-report .tri .col.accent .tt{color:var(--cobalt);}
+.l-report .tri .tc{font-size:8pt; color:var(--muted);}
+.l-report .tri .tc b{font-size:12pt; font-weight:600; color:var(--navy); margin-right:2px;}
+.l-report .tri ul{list-style:none; margin:0; padding:0;}
+.l-report .tri li{font-size:8.1pt; line-height:1.45; padding:4px 0; border-bottom:0.5px solid var(--row); display:grid; grid-template-columns:minmax(0,1fr) auto; gap:6px;}
+.l-report .tri li:last-child{border-bottom:none;}
+.l-report .tri li .m{color:var(--muted); font-size:7.5pt; white-space:nowrap;}
+.l-report .sub-h{font-size:8.6pt; font-weight:700; color:var(--navy); margin:0 0 4px; padding-bottom:3px; border-bottom:0.75px solid var(--rule);}
+.l-report .sub-h .n{color:var(--cobalt); margin-right:6px;}
+.l-report .asks{border-top:1.5px solid var(--navy);}
+.l-report .ask{display:grid; grid-template-columns:22px minmax(0,1fr) 34mm; gap:8px; padding:8px 0; border-bottom:0.5px solid var(--row);}
+.l-report .ask:last-child{border-bottom:1.5px solid var(--navy);}
+.l-report .ask.hl{background:var(--rec); border-left:3px solid var(--cobalt); padding-left:6px;}
+.l-report .ask .an{font-size:8.5pt; font-weight:700; color:var(--cobalt); padding-top:1px;}
+.l-report .ask .aq{font-size:9pt; font-weight:700; color:var(--navy); margin:0 0 2px; line-height:1.45;}
+.l-report .ask .ad{font-size:8pt; color:var(--ink); margin:0; line-height:1.5;}
+.l-report .ask .ar{border-left:0.75px solid var(--rule); padding-left:10px; font-size:7.6pt; color:var(--muted); line-height:1.5;}
+.l-report .ask .ar b{display:block; font-size:9.5pt; color:var(--navy); font-weight:700; margin:1px 0 2px;}
+.l-report .two{display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:16px; align-items:start;}
+.l-report .two.w62{grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);}
+.l-report svg.chart{display:block; width:100%; height:auto;}
+.l-report .legend{display:flex; flex-wrap:wrap; gap:3px 14px; font-size:7.5pt; color:var(--muted); margin-top:4px;}
+.l-report .legend span{display:inline-flex; align-items:center; gap:5px;}
+.l-report .legend i{display:inline-block; width:10px; height:8px;}
+.l-report .legend i.ln{width:0; height:11px; border-left:1.2px dashed var(--navy); }
+.l-report .tl-keys{display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); border-top:1px solid var(--navy); border-bottom:0.5px solid var(--rule); margin-top:6px;}
+.l-report .tl-keys div{padding:5px 8px 6px; border-right:0.5px solid var(--rule); font-size:7.8pt; line-height:1.45; color:var(--ink);}
+.l-report .tl-keys div:first-child{padding-left:0;}
+.l-report .tl-keys div:last-child{border-right:none;}
+.l-report .tl-keys b{display:inline-block; color:#FFFFFF; background:var(--cobalt); font-size:7.2pt; width:13px; height:13px; line-height:13px; text-align:center; margin-right:5px;}
+.l-report .tl-keys span{display:block; font-weight:700; color:var(--navy); font-size:8.4pt; margin:1px 0 1px 18px;}
+.l-report .tl-keys div{position:relative;}
+
+/* Responsive screen typography & layout overrides for Landscape & Desktop */
+.l-report .page{
+  width:100% !important; min-height:0 !important; height:auto !important;
+  margin:0 !important; background:#FFFFFF !important;
+  border:1px solid var(--rule); box-shadow:none !important;
+  padding:26px 32px 22px !important;
+  display:flex; flex-direction:column; gap:10px;
+  scroll-margin-top:52px;
+  font-size:10.5pt; line-height:1.6;
+}
+.l-report .page-foot{
+  margin-top:14px !important; padding-top:7px !important;
+  position:static !important;
+}
+.l-report .mast-title{font-size:21pt !important;}
+.l-report .st-bar{align-items:center;}
+.l-report .kpi-val{font-size:19pt;}
+.l-report table.data-tbl, .l-report table.tbl{width:100%;}
+.l-report .two{gap:18px;}
+
+/* Phone Landscape (width ~640-960px, short height ~360-450px): full width, compact chrome */
+@media screen and (max-width:960px) and (orientation:landscape){
+  .l-report{background:#FFFFFF; padding-bottom:16px;}
+  .l-topbar{height:36px; padding:0 12px;}
+  .l-tb-title{font-size:11.5px;}
+  .l-tb-tabs button{padding:0 8px; font-size:11px;}
+  .l-tb-ctrl button{padding:2px 8px; font-size:11px;}
+  .l-wrap{max-width:100%; margin:0; padding:0; gap:0;}
+  .l-report .page{border:none; border-bottom:4px solid var(--row); padding:14px 18px 16px; scroll-margin-top:38px;}
+  .l-report .page{border:none !important; border-bottom:5px solid var(--row) !important; padding:14px 18px 16px !important; scroll-margin-top:38px; font-size:9.2pt;}
+  .l-report .mast-title{font-size:16.5pt !important;}
+  .l-report .kpi-val{font-size:15.5pt !important;}
+  .l-report .ask{grid-template-columns:18px minmax(0,1fr) 140px; gap:10px;}
+}
+
+/* Print as A4 */
+@media print{
+  @page{size:A4 portrait; margin:12mm 14mm;}
+  .m-deck, .l-topbar{display:none !important;}
+  .l-report{display:block !important; background:#FFFFFF !important; padding:0 !important;}
+  .l-wrap{max-width:100% !important; margin:0 !important; padding:0 !important; gap:0 !important;}
+  .l-report .page{border:none !important; padding:0 !important; page-break-after:always; break-after:page;}
+  .l-report .page:last-child{page-break-after:auto; break-after:auto;}
+}
+/* v3: 1ページ目の結論 */
+.nb{white-space:nowrap;}
+.status-row:has(.concl-t){grid-template-columns:minmax(0,1fr) 36mm; align-items:start;}
+.status-row:has(.concl-t) > div:first-child{display:contents;}
+.status-row .label{grid-column:1 / -1;}
+.status-row .concl-t{grid-column:1 / -1; margin:3px 0 7px; font-size:15pt; line-height:1.4; font-weight:700; color:var(--navy); word-break:auto-phrase; line-break:strict;}
+.status-row .concl-pts{grid-column:1; list-style:none; margin:0; padding:6px 0 0; border-top:0.75px solid var(--rule);}
+.status-row .concl-pts li{position:relative; padding-left:11px; margin:0 0 2px; font-size:9.3pt; line-height:1.5; color:var(--ink); word-break:auto-phrase; line-break:strict;}
+.status-row .concl-pts li:last-child{margin-bottom:0;}
+.status-row .concl-pts li::before{content:""; position:absolute; left:0; top:.7em; width:5px; height:1.5px; background:var(--cobalt-soft);}
+.status-row .concl-pts li strong{color:var(--navy); font-weight:700;}
+.status-row:has(.concl-t) .status-side{grid-column:2; grid-row:3; align-self:stretch; padding-top:6px; border-top:0.75px solid transparent;}</style>
+</head>
+<body>
+<div class="m-deck" id="m-deck">
+  <div class="m-top-bar"><div class="m-top-bar-fill" id="m-top-fill"></div></div>
+  <div class="m-track" id="m-track">
+    
+<!-- 1 表紙 -->
+<section class="m-page m-cover" data-title="表紙">
+  <div class="m-cover-top">
+    <div class="m-cover-rule"></div>
+    <div class="m-cover-mid">
+      <div class="m-cover-hero">
+        <div class="m-cover-kicker"><b>DEVELOPMENT PROGRESS</b><span class="sep">|</span>定期報告（隔週）</div>
+        <h1>受注管理システム刷新<br>開発進捗レポート<span class="sub-t">第6回｜2026年12月7日〜12月18日</span></h1>
+        <div class="m-cover-bar"></div>
+        <div class="m-concl">
+          <div class="m-concl-k">結論</div>
+          <p class="m-concl-t"><span class="nb">遅れていますが、</span><span class="nb">3月31日の</span><span class="nb">本番リリースは</span><span class="nb">まだ間に合う見込みです。</span></p>
+          <ul class="m-concl-pts">
+          <li><span class="nb">進捗は実績62%で、</span><span class="nb">計画68%より</span><span class="nb">6ポイント遅れ。</span></li>
+          <li><span class="nb">遅れの主因は</span><span class="nb">外部連携</span><span class="nb">（計画比 −18ポイント）。</span></li>
+          <li><span class="nb">仕様回答が</span><span class="nb">12月25日までに</span><span class="nb">来なければ、</span><span class="nb">外部連携を一時的に</span><span class="nb">手作業で代替するかの</span><span class="nb">判断が必要。</span></li>
+          </ul>
+        </div>
+      </div>
+      <div class="m-cover-meta">
+        <div><div class="m-cm-k">報告元</div><div class="m-cm-v">開発チーム</div></div>
+        <div><div class="m-cm-k">報告先</div><div class="m-cm-v">プロジェクト責任者・関係部門長</div></div>
+        <div><div class="m-cm-k">報告日</div><div class="m-cm-v num">2026年12月18日</div></div>
+        <div><div class="m-cm-k">全体計画</div><div class="m-cm-v num">2026年10月〜2027年3月</div></div>
+      </div>
+    </div>
+  </div>
+  <aside class="m-cover-panel">
+    <div class="m-cp-head">PROGRESS SNAPSHOT｜進捗の要点</div>
+    <div class="m-cp-grid">
+      <div class="m-cp-item hi">
+        <div class="m-cp-k">全体状況</div>
+        <div class="m-cp-v">注意</div>
+        <div class="m-cp-d">遅れあるが本番日は維持見込み</div>
+      </div>
+      <div class="m-cp-item">
+        <div class="m-cp-k">全体進捗率</div>
+        <div class="m-cp-v num">62<span class="u">%</span></div>
+        <div class="m-cp-d">計画68%に対し −6pt</div>
+      </div>
+      <div class="m-cp-item">
+        <div class="m-cp-k">遅れの主因</div>
+        <div class="m-cp-v">外部連携</div>
+        <div class="m-cp-d">仕様確定が2週遅れ（−18pt）</div>
+      </div>
+      <div class="m-cp-item">
+        <div class="m-cp-k">本番リリース</div>
+        <div class="m-cp-v num">3/31</div>
+        <div class="m-cp-d">維持見込み（残り予備 約1週）</div>
+      </div>
+    </div>
+  </aside>
+  <div class="m-src">※本資料の数値・名称・日程はフォーマット確認用のサンプルデータです。</div>
+  <nav class="m-nav" aria-label="ページ送り"></nav>
+</section>
+
+<!-- 2 全体状況 -->
+<section class="m-page" data-title="全体状況">
+  <div class="m-head">
+    <div class="m-kicker">OVERALL STATUS<span class="sep">|</span>全体状況</div>
+    <h2 class="m-at">全体進捗は62%で計画より6pt遅れですが、本番日は維持できる見込みです</h2>
+    <div class="m-div"></div>
+  </div>
+  <div class="m-body spaced">
+    <div class="m-status">
+      <div><div class="m-status-k">全体状況</div><div class="m-status-v warn">注意</div></div>
+      <div class="m-status-d">凡例：順調／注意／遅延<br>順調：計画比 −3pt以内</div>
+    </div>
+    <div class="m-callout">
+      <div class="m-callout-lbl">CONCLUSION｜結論</div>
+      <p>全体進捗は<span class="key">実績62%（計画68%比 −6pt）</span>。遅れの主因は外部決済サービスの仕様回答待ち（計画12/11）です。後工程の予備期間を使うことで<strong>本番リリース（3/31）は維持できる見込み</strong>ですが、12/25までに回答がない場合は一時的に手作業で代替する判断が必要です。</p>
+    </div>
+    <div>
+      <div class="m-sec-h"><b>主要指標（計画と実績の比較）</b><span class="num">12月18日時点</span></div>
+      <div class="m-kpi-grid">
+        <div class="m-kpi">
+          <div class="m-kpi-k">全体進捗率（実績）</div>
+          <div class="m-kpi-v num">62<span class="u">%</span></div>
+          <div class="m-kpi-d warn num">計画68%比 −6pt</div>
+        </div>
+        <div class="m-kpi">
+          <div class="m-kpi-k">完了した機能</div>
+          <div class="m-kpi-v num">18<span class="u">/ 29 機能</span></div>
+          <div class="m-kpi-d num">計画20機能比 −2機能</div>
+        </div>
+        <div class="m-kpi">
+          <div class="m-kpi-k">遅れているマイルストーン</div>
+          <div class="m-kpi-v num">5<span class="u">/ 7 件</span></div>
+          <div class="m-kpi-d warn">最大 +2週（外部連携）</div>
+        </div>
+        <div class="m-kpi">
+          <div class="m-kpi-k">未解決の阻害要因</div>
+          <div class="m-kpi-v num">2<span class="u">件</span></div>
+          <div class="m-kpi-d">うち期限超過 1件</div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="m-src">出所：課題管理ツール・開発チーム進捗記録｜※サンプルデータ</div>
+  <nav class="m-nav" aria-label="ページ送り"></nav>
+</section>
+
+<!-- 3 領域別の進捗 -->
+<section class="m-page" data-title="計画に対する進捗">
+  <div class="m-head">
+    <div class="m-kicker">AREA PROGRESS<span class="sep">|</span>01 領域別の進捗率</div>
+    <h2 class="m-at">遅れは外部連携に集中しており、他の5領域は計画比 −5pt以内です</h2>
+    <div class="m-div"></div>
+  </div>
+  <div class="m-body">
+    <div class="m-hb-legend">
+      <span><i class="bar"></i>実績</span>
+      <span><i class="bar w"></i>実績（最も遅れが大きい領域）</span>
+      <span><i class="mk"></i>計画値</span>
+    </div>
+    <div class="m-hb">
+      <div class="m-hb-row">
+          <div class="m-hb-top">
+            <span class="m-hb-name">要件・設計</span>
+            <span class="m-hb-meta"><span class="num muted">±0</span><span class="sep">|</span><span class="muted">完了</span></span>
+          </div>
+          <div class="m-hb-bar">
+            <div class="m-hb-track">
+              <div class="m-hb-fill" style="width:100%"></div>
+              <i class="m-hb-plan" style="left:100%"></i>
+            </div>
+            <div class="m-hb-nums num"><span class="a">100%</span><span class="p">計画100%</span></div>
+          </div>
+        </div>
+<div class="m-hb-row">
+          <div class="m-hb-top">
+            <span class="m-hb-name">画面開発</span>
+            <span class="m-hb-meta"><span class="num ">−5pt</span><span class="sep">|</span><span class="muted">進行中</span></span>
+          </div>
+          <div class="m-hb-bar">
+            <div class="m-hb-track">
+              <div class="m-hb-fill" style="width:70%"></div>
+              <i class="m-hb-plan" style="left:75%"></i>
+            </div>
+            <div class="m-hb-nums num"><span class="a">70%</span><span class="p">計画75%</span></div>
+          </div>
+        </div>
+<div class="m-hb-row hl">
+          <div class="m-hb-top">
+            <span class="m-hb-name">外部連携</span>
+            <span class="m-hb-meta"><span class="num warn">−18pt</span><span class="sep">|</span><span class="warn">遅延</span></span>
+          </div>
+          <div class="m-hb-bar">
+            <div class="m-hb-track">
+              <div class="m-hb-fill worst" style="width:42%"></div>
+              <i class="m-hb-plan" style="left:60%"></i>
+            </div>
+            <div class="m-hb-nums num"><span class="a">42%</span><span class="p">計画60%</span></div>
+          </div>
+        </div>
+<div class="m-hb-row">
+          <div class="m-hb-top">
+            <span class="m-hb-name">データ移行</span>
+            <span class="m-hb-meta"><span class="num ">−2pt</span><span class="sep">|</span><span class="muted">進行中</span></span>
+          </div>
+          <div class="m-hb-bar">
+            <div class="m-hb-track">
+              <div class="m-hb-fill" style="width:38%"></div>
+              <i class="m-hb-plan" style="left:40%"></i>
+            </div>
+            <div class="m-hb-nums num"><span class="a">38%</span><span class="p">計画40%</span></div>
+          </div>
+        </div>
+<div class="m-hb-row">
+          <div class="m-hb-top">
+            <span class="m-hb-name">テスト</span>
+            <span class="m-hb-meta"><span class="num ">−5pt</span><span class="sep">|</span><span class="muted">進行中</span></span>
+          </div>
+          <div class="m-hb-bar">
+            <div class="m-hb-track">
+              <div class="m-hb-fill" style="width:20%"></div>
+              <i class="m-hb-plan" style="left:25%"></i>
+            </div>
+            <div class="m-hb-nums num"><span class="a">20%</span><span class="p">計画25%</span></div>
+          </div>
+        </div>
+<div class="m-hb-row">
+          <div class="m-hb-top">
+            <span class="m-hb-name">運用準備</span>
+            <span class="m-hb-meta"><span class="num ">−5pt</span><span class="sep">|</span><span class="muted">着手遅れ</span></span>
+          </div>
+          <div class="m-hb-bar">
+            <div class="m-hb-track">
+              <div class="m-hb-fill" style="width:5%"></div>
+              <i class="m-hb-plan" style="left:10%"></i>
+            </div>
+            <div class="m-hb-nums num"><span class="a">5%</span><span class="p">計画10%</span></div>
+          </div>
+        </div>
+    </div>
+    <div class="m-callout note">
+      <p>各領域の作業量で重み付けした合計が全体進捗率（62%）です。外部連携以外は計画に近い進捗を維持しています。</p>
+    </div>
+  </div>
+  <div class="m-src">出所：課題管理ツールの機能一覧（12/18時点）｜※サンプルデータ</div>
+  <nav class="m-nav" aria-label="ページ送り"></nav>
+</section>
+
+<!-- 4 機能の完了・進行中・未着手 -->
+<section class="m-page" data-title="完了・進行中・未着手">
+  <div class="m-head">
+    <div class="m-kicker">FEATURE STATUS<span class="sep">|</span>02 機能の状況</div>
+    <h2 class="m-at">機能29件のうち18件が完了、7件が進行中、4件が未着手です</h2>
+    <div class="m-div"></div>
+  </div>
+  <div class="m-body">
+    <div>
+      <div class="m-stack-bar">
+        <div class="s1" style="width:62.1%"></div>
+        <div class="s2" style="width:24.1%"></div>
+        <div class="s3" style="width:13.8%"></div>
+      </div>
+      <div class="m-stack-leg num">
+        <span>完了 <b>18</b>（62%）</span>
+        <span>進行中 <b>7</b>（24%）</span>
+        <span>未着手 <b>4</b>（14%）</span>
+      </div>
+    </div>
+    <div class="m-grp">
+      <div class="m-grp-h"><span class="m-grp-t">完了（主な機能）</span><span class="m-grp-c num"><b>18</b>機能</span></div>
+      <ul>
+        <li><span>基本設計・画面設計</span><span class="m num">10/30</span></li>
+        <li><span>ログイン・権限管理</span><span class="m num">11/13</span></li>
+        <li><span>受注登録・受注一覧／検索</span><span class="m num">11/27</span></li>
+        <li><span>得意先・商品マスタ管理 ほか14機能</span><span class="m num">12/11</span></li>
+      </ul>
+    </div>
+    <div class="m-grp accent">
+      <div class="m-grp-h"><span class="m-grp-t">進行中</span><span class="m-grp-c num"><b>7</b>機能</span></div>
+      <ul>
+        <li><span>出荷指示画面</span><span class="m num">進捗70%</span></li>
+        <li><span>在庫引当処理</span><span class="m num">進捗60%</span></li>
+        <li><span>請求データ出力</span><span class="m num">進捗40%</span></li>
+        <li><span>データ移行試作・結合テスト項目 ほか</span><span class="m num">20〜38%</span></li>
+      </ul>
+    </div>
+    <div class="m-grp">
+      <div class="m-grp-h"><span class="m-grp-t">未着手</span><span class="m-grp-c num"><b>4</b>機能</span></div>
+      <ul>
+        <li><span>外部決済連携の実装</span><span class="m warn">仕様待ち</span></li>
+        <li><span>運用手順書の作成</span><span class="m num">1月着手予定</span></li>
+        <li><span>受入テスト・本番切替リハーサル</span><span class="m num">2〜3月予定</span></li>
+      </ul>
+    </div>
+  </div>
+  <div class="m-src">出所：課題管理ツール・開発チーム進捗記録｜※サンプルデータ</div>
+  <nav class="m-nav" aria-label="ページ送り"></nav>
+</section>
+
+<!-- 5 日程と計画の差 -->
+<section class="m-page" data-title="日程と計画の差">
+  <div class="m-head">
+    <div class="m-kicker">SCHEDULE<span class="sep">|</span>03 マイルストーン</div>
+    <h2 class="m-at">外部連携の仕様確定は2週遅れですが、本番リリース（3/31）は維持見込みです</h2>
+    <div class="m-div"></div>
+  </div>
+  <div class="m-body">
+    <div>
+      <p class="m-cap">◇ 計画日　◆ 見込み日　赤点線＝計画からの遅れ</p>
+      <svg class="m-svg" viewBox="0 0 354 163" role="img" aria-label="マイルストーンの計画と見込みの差"><line x1="104.0" y1="16" x2="104.0" y2="149" stroke="#E8EDF1" stroke-width="0.8"/><text x="123.3" y="11" font-size="8.5" fill="#5F6C7B" text-anchor="middle">10月</text><line x1="142.7" y1="16" x2="142.7" y2="149" stroke="#E8EDF1" stroke-width="0.8"/><text x="162.0" y="11" font-size="8.5" fill="#5F6C7B" text-anchor="middle">11月</text><line x1="181.3" y1="16" x2="181.3" y2="149" stroke="#E8EDF1" stroke-width="0.8"/><text x="200.7" y="11" font-size="8.5" fill="#5F6C7B" text-anchor="middle">12月</text><line x1="220.0" y1="16" x2="220.0" y2="149" stroke="#E8EDF1" stroke-width="0.8"/><text x="239.3" y="11" font-size="8.5" fill="#5F6C7B" text-anchor="middle">1月</text><line x1="258.7" y1="16" x2="258.7" y2="149" stroke="#E8EDF1" stroke-width="0.8"/><text x="278.0" y="11" font-size="8.5" fill="#5F6C7B" text-anchor="middle">2月</text><line x1="297.3" y1="16" x2="297.3" y2="149" stroke="#E8EDF1" stroke-width="0.8"/><text x="316.7" y="11" font-size="8.5" fill="#5F6C7B" text-anchor="middle">3月</text><line x1="336.0" y1="16" x2="336.0" y2="149" stroke="#E8EDF1" stroke-width="0.8"/><line x1="203.2" y1="16" x2="203.2" y2="151" stroke="#051C2C" stroke-width="1" stroke-dasharray="2.5 2"/><text x="206.2" y="157" font-size="8" font-weight="700" fill="#051C2C">本日12/18</text><text x="5" y="30.0" font-size="9" font-weight="500" fill="#051C2C">基本設計完了</text><polygon points="140.8,22.8 145.0,27.0 140.8,31.2 136.6,27.0" fill="#5C7D9E"/><rect x="0" y="37.5" width="354" height="19" fill="#EDF2F7"/><rect x="0" y="37.5" width="2.5" height="19" fill="#003A70"/><text x="5" y="49.0" font-size="9" font-weight="700" fill="#003A70">外部連携 仕様確定</text><line x1="194.4" y1="46.0" x2="211.9" y2="46.0" stroke="#8C1D18" stroke-width="1.4" stroke-dasharray="2 1.5"/><polygon points="194.4,42.0 198.4,46.0 194.4,50.0 190.4,46.0" fill="#FFFFFF" stroke="#5F6C7B" stroke-width="1.2"/><polygon points="211.9,41.8 216.1,46.0 211.9,50.2 207.7,46.0" fill="#051C2C"/><text x="5" y="68.0" font-size="9" font-weight="500" fill="#051C2C">画面開発完了</text><line x1="238.1" y1="65.0" x2="246.8" y2="65.0" stroke="#8C1D18" stroke-width="1.4" stroke-dasharray="2 1.5"/><polygon points="238.1,61.0 242.1,65.0 238.1,69.0 234.1,65.0" fill="#FFFFFF" stroke="#5F6C7B" stroke-width="1.2"/><polygon points="246.8,60.8 251.0,65.0 246.8,69.2 242.6,65.0" fill="#003A70"/><text x="5" y="87.0" font-size="9" font-weight="500" fill="#051C2C">結合テスト開始</text><line x1="241.8" y1="84.0" x2="250.6" y2="84.0" stroke="#8C1D18" stroke-width="1.4" stroke-dasharray="2 1.5"/><polygon points="241.8,80.0 245.8,84.0 241.8,88.0 237.8,84.0" fill="#FFFFFF" stroke="#5F6C7B" stroke-width="1.2"/><polygon points="250.6,79.8 254.8,84.0 250.6,88.2 246.4,84.0" fill="#003A70"/><text x="5" y="106.0" font-size="9" font-weight="500" fill="#051C2C">外部連携 実装完了</text><line x1="255.5" y1="103.0" x2="274.5" y2="103.0" stroke="#8C1D18" stroke-width="1.4" stroke-dasharray="2 1.5"/><polygon points="255.5,99.0 259.5,103.0 255.5,107.0 251.5,103.0" fill="#FFFFFF" stroke="#5F6C7B" stroke-width="1.2"/><polygon points="274.5,98.8 278.7,103.0 274.5,107.2 270.3,103.0" fill="#003A70"/><text x="5" y="125.0" font-size="9" font-weight="500" fill="#051C2C">受入テスト開始</text><line x1="288.4" y1="122.0" x2="295.3" y2="122.0" stroke="#8C1D18" stroke-width="1.4" stroke-dasharray="2 1.5"/><polygon points="288.4,118.0 292.4,122.0 288.4,126.0 284.4,122.0" fill="#FFFFFF" stroke="#5F6C7B" stroke-width="1.2"/><polygon points="295.3,117.8 299.5,122.0 295.3,126.2 291.1,122.0" fill="#003A70"/><text x="5" y="144.0" font-size="9" font-weight="700" fill="#051C2C">本番リリース</text><polygon points="335.4,136.8 339.6,141.0 335.4,145.2 331.2,141.0" fill="#051C2C"/></svg>
+    </div>
+    <table class="m-tbl">
+      <thead><tr><th>マイルストーン</th><th class="r">計画</th><th class="r">見込み</th><th class="r">差</th></tr></thead>
+      <tbody>
+        <tr><td>基本設計完了</td><td class="r">10/30</td><td class="r">10/30</td><td class="r muted">予定どおり</td></tr>
+        <tr class="hl"><td>外部連携の仕様確定</td><td class="r">12/11</td><td class="r">12/25</td><td class="r warn">+2週</td></tr>
+        <tr><td>画面開発完了</td><td class="r">1/15</td><td class="r">1/22</td><td class="r warn">+1週</td></tr>
+        <tr><td>結合テスト開始</td><td class="r">1/18</td><td class="r">1/25</td><td class="r warn">+1週</td></tr>
+        <tr><td>外部連携の実装完了</td><td class="r">1/29</td><td class="r">2/12</td><td class="r warn">+2週</td></tr>
+        <tr><td>受入テスト開始</td><td class="r">2/22</td><td class="r">2/27</td><td class="r warn">+5日</td></tr>
+        <tr class="tot"><td>本番リリース</td><td class="r">3/31</td><td class="r">3/31</td><td class="r">維持見込み</td></tr>
+      </tbody>
+    </table>
+    <div class="m-callout note">
+      <p>後工程の遅れが小さいのは、結合テスト以降の<span class="key">予備期間（計約3週）</span>を使うためです。残り予備は約1週です。</p>
+    </div>
+  </div>
+  <div class="m-src">出所：開発チーム進捗記録｜※サンプルデータ</div>
+  <nav class="m-nav" aria-label="ページ送り"></nav>
+</section>
+
+<!-- 6 阻害要因とリスク（統合） -->
+<section class="m-page" data-title="阻害要因とリスク">
+  <div class="m-head">
+    <div class="m-kicker">BLOCKERS &amp; RISKS<span class="sep">|</span>04 阻害要因とリスク</div>
+    <h2 class="m-at">阻害要因2件・今後のリスク2件があり、外部仕様の回答待ちが最大です</h2>
+    <div class="m-div"></div>
+  </div>
+  <div class="m-body">
+    <div>
+      <div class="m-sec-h"><b>進行を止めている阻害要因</b><span>2件・判断依頼は7ページ目</span></div>
+      <div class="m-cards compact">
+        <div class="m-card hl">
+          <div class="m-card-top">
+            <h3 class="m-card-t">外部決済サービスの仕様回答待ち</h3>
+            <span class="m-tag warn">影響度 高</span>
+          </div>
+          <div class="m-meta-line"><span class="warn">期限超過（12/11）</span><span class="sep">|</span>担当：開発リード<span class="sep">|</span>期限：12/25</div>
+          <dl class="m-kv">
+            <dt>影響</dt><dd>連携実装に着手できず、結合テスト開始が1週遅れる見込み</dd>
+            <dt>対応</dt><dd>12/23に再依頼。回答がなければ手動取込で代替する案を準備</dd>
+          </dl>
+        </div>
+        <div class="m-card">
+          <div class="m-card-top">
+            <h3 class="m-card-t">結合テスト環境の利用枠不足</h3>
+            <span class="m-tag">影響度 中</span>
+          </div>
+          <div class="m-meta-line">担当：テスト担当<span class="sep">|</span>期限：12/25</div>
+          <dl class="m-kv">
+            <dt>影響</dt><dd>他案件と共用で週3日のみ利用可。テスト消化が計画比で遅い</dd>
+            <dt>対応</dt><dd>夜間枠の追加をインフラ担当部門へ依頼中</dd>
+          </dl>
+        </div>
+      </div>
+    </div>
+    <div>
+      <div class="m-sec-h"><b>今後のリスク</b><span>2件・高＝本番影響／中＝工程遅れ</span></div>
+      <div class="m-cards compact">
+        <div class="m-card">
+          <div class="m-card-top">
+            <h3 class="m-card-t">仕様未確定のまま画面側を進めた場合の手戻り</h3>
+            <span class="m-tag">影響度 中</span>
+          </div>
+          <div class="m-meta-line">担当：画面担当<span class="sep">|</span>期限：1/8</div>
+          <dl class="m-kv">
+            <dt>影響</dt><dd>外部連携に関わる画面項目の作り直しが発生する可能性</dd>
+            <dt>対策</dt><dd>連携部分を切り離した設計にし、画面本体への影響を限定</dd>
+          </dl>
+        </div>
+        <div class="m-card">
+          <div class="m-card-top">
+            <h3 class="m-card-t">移行データの品質（旧システムの入力揺れ）</h3>
+            <span class="m-tag muted">影響度 低</span>
+          </div>
+          <div class="m-meta-line">担当：移行担当<span class="sep">|</span>期限：1/22</div>
+          <dl class="m-kv">
+            <dt>影響</dt><dd>移行リハーサルでデータ修正作業が増える可能性</dd>
+            <dt>対策</dt><dd>移行前にデータ整備ルールを業務部門と確定</dd>
+          </dl>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="m-src">出所：開発チーム課題一覧｜※サンプルデータ</div>
+  <nav class="m-nav" aria-label="ページ送り"></nav>
+</section>
+
+<!-- 8 判断・支援のお願い -->
+<section class="m-page" data-title="判断・支援のお願い">
+  <div class="m-head">
+    <div class="m-kicker">DECISIONS &amp; SUPPORT<span class="sep">|</span>05 ご判断・ご支援</div>
+    <h2 class="m-at">ご判断・ご支援いただきたいことは2件です（いずれも12月25日まで）</h2>
+    <div class="m-div"></div>
+  </div>
+  <div class="m-body spaced-2">
+    <div class="m-dec">
+      <div class="m-dec-item hl">
+        <div class="m-dec-bar"><b>01｜判断（可逆）</b><span class="dl">期限：12月25日</span></div>
+        <p class="m-dec-q">12/25までに外部仕様の回答がない場合、手動取込で代替して先行してよいですか？</p>
+        <p class="m-dec-d">代替すると結合テストを予定どおり開始できます。本番まで組み込めない場合、リリース直後の一定期間、経理担当が1日約30分の取込作業を行います。</p>
+        <div class="m-dec-owner">判断者：プロジェクト責任者</div>
+      </div>
+      <div class="m-dec-item">
+        <div class="m-dec-bar"><b>02｜支援依頼</b><span class="dl">回答期限：12月25日</span></div>
+        <p class="m-dec-q">結合テスト期間（1月下旬〜2月）のテスト環境・夜間利用枠を確保いただけますか？</p>
+        <p class="m-dec-d">現状は週3日の利用枠で消化が計画を下回っています。夜間枠が確保できれば、結合テストの遅れ1週を取り戻せる見込みです。</p>
+        <div class="m-dec-owner">依頼先：インフラ担当部門（依頼者：テスト担当）</div>
+      </div>
+    </div>
+    <div class="m-callout note">
+      <p>いずれも<strong>12月25日まで</strong>に方向性を確定し、次回報告（1月8日・第7回）で結果と日程への影響を共有します。</p>
+    </div>
+  </div>
+  <div class="m-src">出所：開発チーム実行計画｜※サンプルデータ</div>
+  <nav class="m-nav" aria-label="ページ送り"></nav>
+</section>
+
+<!-- 8 次の期間の予定（全6件を1画面に整理） -->
+<section class="m-page" data-title="次の期間の予定">
+  <div class="m-head">
+    <div class="m-kicker">NEXT PERIOD PLAN<span class="sep">|</span>06 12月21日〜1月8日</div>
+    <h2 class="m-at">仕様回答の確定と代替案の準備を最優先に6件を進めます</h2>
+    <div class="m-div"></div>
+  </div>
+  <div class="m-body spaced-2">
+    <div>
+      <div class="m-sec-h"><b>実行予定（優先順）</b><span>全6件・次回報告 1/8</span></div>
+      <div class="m-plan">
+      <div class="m-plan-row hl">
+        <div class="m-plan-top"><span class="m-plan-t">1. 外部仕様の再依頼と代替案（手動取込）の整理</span><span class="m-plan-r num">12/23・進行中</span></div>
+        <div class="m-plan-sub">担当：開発リード｜目安：<b>回答または代替案を責任者へ提示</b></div>
+      </div>
+      <div class="m-plan-row">
+        <div class="m-plan-top"><span class="m-plan-t">2. テスト環境の夜間利用枠の可否を確認</span><span class="m-plan-r num">12/25・依頼中</span></div>
+        <div class="m-plan-sub">担当：インフラ担当｜目安：<b>利用可否の回答</b></div>
+      </div>
+      <div class="m-plan-row">
+        <div class="m-plan-top"><span class="m-plan-t">3. 出荷指示画面の実装完了とレビュー</span><span class="m-plan-r num">12/28・進行中</span></div>
+        <div class="m-plan-sub">担当：画面担当｜目安：<b>レビュー指摘の対応完了</b></div>
+      </div>
+      <div class="m-plan-row">
+        <div class="m-plan-top"><span class="m-plan-t">4. 手動取込の手順案と影響範囲の整理</span><span class="m-plan-r num">1/8・未着手</span></div>
+        <div class="m-plan-sub">担当：連携担当｜目安：<b>手順案と業務影響の提示</b></div>
+      </div>
+      <div class="m-plan-row">
+        <div class="m-plan-top"><span class="m-plan-t">5. 結合テスト項目の確定</span><span class="m-plan-r num">1/8・進行中</span></div>
+        <div class="m-plan-sub">担当：テスト担当｜目安：<b>テスト項目一覧の確定</b></div>
+      </div>
+      <div class="m-plan-row">
+        <div class="m-plan-top"><span class="m-plan-t">6. 第7回 開発進捗レポート</span><span class="m-plan-r num">1/8・未着手</span></div>
+        <div class="m-plan-sub">担当：開発リード｜目安：<b>仕様確定の結果と日程見込みを報告</b></div>
+      </div>
+      </div>
+    </div>
+    <div class="m-callout note">
+      <p>最優先は<strong>1. 外部仕様の再依頼（12/23）</strong>と<strong>2. 夜間利用枠の確認（12/25）</strong>です。この2件の結果で年明けの結合テスト日程が確定します。</p>
+    </div>
+  </div>
+  <div class="m-src">出所：開発チーム実行計画｜※サンプルデータ</div>
+  <nav class="m-nav" aria-label="ページ送り"></nav>
+</section>
+
+<!-- 10 次回までの目標と確認事項 -->
+<section class="m-page" data-title="次回までの目標">
+  <div class="m-head">
+    <div class="m-kicker">NEXT TARGETS<span class="sep">|</span>07 1月8日時点の目標</div>
+    <h2 class="m-at">1月8日時点で全体進捗率72%を目指し、外部仕様の確定または代替決定を行います</h2>
+    <div class="m-div"></div>
+  </div>
+  <div class="m-body spaced-2">
+    <table class="m-tbl">
+      <thead><tr><th>指標</th><th class="r">現在(12/18)</th><th class="r">1/8 目標</th><th class="r">差</th></tr></thead>
+      <tbody>
+        <tr><td>全体進捗率</td><td class="r">62%</td><td class="r sn">72%</td><td class="r key">+10pt</td></tr>
+        <tr><td>完了した機能</td><td class="r">18 / 29</td><td class="r sn">21 / 29</td><td class="r key">+3機能</td></tr>
+        <tr class="hl"><td>外部連携の仕様</td><td class="r">回答待ち</td><td class="r">確定／代替決定</td><td class="r muted">—</td></tr>
+        <tr><td>結合テスト項目</td><td class="r">作成20%</td><td class="r sn">一覧確定</td><td class="r muted">—</td></tr>
+      </tbody>
+    </table>
+    <div class="m-blocks">
+      <div class="m-block">
+        <div class="m-block-k">01｜次回報告で確認すること<span>外部仕様が確定したか</span></div>
+        <p>12月25日時点の回答状況と、代替手段を採用したかどうかを第7回で報告します。</p>
+      </div>
+      <div class="m-block">
+        <div class="m-block-k">02｜日程を見直す条件<span>予備期間の残りが1週未満</span></div>
+        <p>予備期間の残りが1週を下回った場合、本番リリース日の見直し要否を責任者へ相談します。</p>
+      </div>
+    </div>
+  </div>
+  <div class="m-src">出所：開発チーム実行計画｜※サンプルデータ</div>
+  <nav class="m-nav" aria-label="ページ送り"></nav>
+</section>
+
+<!-- 11 用語と判定基準 -->
+<section class="m-page" data-title="用語と判定基準">
+  <div class="m-head">
+    <div class="m-kicker">GLOSSARY &amp; CRITERIA<span class="sep">|</span>用語と判定基準</div>
+    <h2 class="m-at">全体状況は「順調／注意／遅延」の3段階で判定します</h2>
+    <div class="m-div"></div>
+  </div>
+  <div class="m-body">
+    <div>
+      <div class="m-sec-h"><b>エンジニア以外の方向けの用語</b></div>
+      <div class="m-gloss">
+        <div class="m-gloss-row"><b>外部連携</b><span>他社の決済サービスと受注データを自動でやり取りする仕組み</span></div>
+        <div class="m-gloss-row"><b>結合テスト</b><span>個別に作った機能をつなげて、全体として正しく動くかを確かめる試験</span></div>
+        <div class="m-gloss-row"><b>受入テスト</b><span>利用する業務部門が、業務で使えるかを確かめる試験</span></div>
+        <div class="m-gloss-row"><b>予備期間</b><span>遅れを吸収するために計画にあらかじめ入れてある余裕の期間</span></div>
+      </div>
+    </div>
+    <div class="m-blocks">
+      <div class="m-block">
+        <div class="m-block-k">01｜順調</div>
+        <p>全体進捗率が計画比 −3ポイント以内で、本番日に影響する遅れがない状態。</p>
+      </div>
+      <div class="m-block">
+        <div class="m-block-k">02｜注意</div>
+        <p>計画より遅れがあるが、予備期間の範囲内で本番日を維持できる見込みの状態。</p>
+      </div>
+      <div class="m-block">
+        <div class="m-block-k">03｜遅延</div>
+        <p>予備期間では吸収できず、本番リリース日の見直しが必要な状態。</p>
+      </div>
+    </div>
+  </div>
+  <div class="m-src">出所：開発チーム実行計画｜※サンプルデータ</div>
+  <nav class="m-nav" aria-label="ページ送り"></nav>
+</section>
+
+  </div>
+</div>
+<div class="l-report" id="l-report">
+  <header class="l-topbar" role="navigation" aria-label="ページ切替">
+    <div class="l-tb-title">開発進捗レポート（第6回）</div>
+    <div class="l-tb-tabs"><button type="button" class="active">1. 全体・進捗</button><button type="button" class="">2. 日程・課題</button><button type="button" class="">3. 判断・予定</button></div>
+    <div class="l-tb-ctrl">
+      <button type="button" id="l-prev" aria-label="前のページ">‹</button>
+      <span class="l-tb-cnt num" id="l-cnt"><b>1</b>/3</span>
+      <button type="button" id="l-next" aria-label="次のページ">›</button>
+    </div>
+  </header>
+  <main class="l-wrap">
+    
+<!-- ============================================================ PAGE 1 -->
+<article id="p1" class="page">
+  <header>
+    <div class="mast-top"></div>
+    <div class="mast-meta">
+      <div><span class="doc-type">DEVELOPMENT PROGRESS</span><span class="sep">|</span>エンジニア開発進捗レポート<span class="sep">|</span>定期報告（隔週）</div>
+      <div class="num">2026年12月18日<span class="sep">|</span>開発チーム</div>
+    </div>
+    <h1 class="title">受注管理システム刷新<br>開発進捗レポート（第6回）</h1>
+    <p class="subtitle">対象期間：2026年12月7日〜12月18日｜報告先：プロジェクト責任者・関係部門長｜全体計画：2026年10月〜2027年3月</p>
+    <hr class="mast-rule">
+  </header>
+
+  <div class="status-row">
+    <div>
+      <div class="label">OVERALL STATUS｜全体状況と結論</div>
+      <p class="concl-t"><span class="nb">結論：</span><span class="nb">遅れていますが、</span><span class="nb">3月31日の</span><span class="nb">本番リリースは</span><span class="nb">まだ間に合う見込みです。</span></p>
+      <ul class="concl-pts">
+        <li>全体進捗は<span class="key">実績62%で、計画68%に対し6ポイントの遅れ</span>です。</li>
+        <li>遅れの主因は、外部決済サービス側の仕様回答が計画（12月11日）から遅れていることで、<strong>外部連携の進捗は計画比 −18ポイント</strong>です。</li>
+        <li>後工程に置いた予備期間を使うことで、本番リリース（3月31日）は現時点で維持できる見込みです。</li>
+        <li>ただし、仕様回答が12月25日までに得られない場合は、外部連携を一時的に手作業で代替する判断が必要になります。</li>
+      </ul>
+    </div>
+    <div class="status-side">
+      <div class="sl">全体状況</div>
+      <div class="sv warn">注意</div>
+      <div class="sd">計画より遅れがあるが、本番日は維持見込み<br>凡例：順調／注意／遅延</div>
+    </div>
+  </div>
+
+  <div class="kpi-head">
+    <span class="kh-t">主要指標（計画と実績の比較）</span>
+    <span class="kh-u">2026年12月18日時点（課題管理ツール集計）</span>
+  </div>
+  <div class="kpi-strip">
+    <div class="kpi-cell">
+      <div class="kpi-lbl">全体進捗率（実績）</div>
+      <div><span class="kpi-val">62</span><span class="kpi-unit">%</span></div>
+      <div class="kpi-delta warn">計画68%比 −6pt</div>
+    </div>
+    <div class="kpi-cell">
+      <div class="kpi-lbl">完了した機能</div>
+      <div><span class="kpi-val">18</span><span class="kpi-unit">/ 29 機能</span></div>
+      <div class="kpi-delta">計画20機能比 −2機能</div>
+    </div>
+    <div class="kpi-cell">
+      <div class="kpi-lbl">遅れているマイルストーン</div>
+      <div><span class="kpi-val">5</span><span class="kpi-unit">/ 7 件</span></div>
+      <div class="kpi-delta warn">最大 +2週（外部連携の仕様確定）</div>
+    </div>
+    <div class="kpi-cell">
+      <div class="kpi-lbl">未解決の阻害要因</div>
+      <div><span class="kpi-val">2</span><span class="kpi-unit">件</span></div>
+      <div class="kpi-delta">うち期限超過 1件</div>
+    </div>
+  </div>
+
+  <section>
+    <h2 class="action"><span class="no">01</span>遅れは外部連携に集中しており、他の5領域は計画比 −5ポイント以内です</h2>
+    <div class="ex-title">図表 1：領域別の進捗率（計画と実績の比較）</div>
+    <div class="ex-sub">単位：%。灰色＝計画、濃紺＝実績。各領域の作業量で重み付けした合計が全体進捗率。</div>
+    <svg class="chart" viewBox="0 0 680 242" role="img" aria-label="領域別の進捗率"><line x1="118.0" y1="16" x2="118.0" y2="214" stroke="#9AA7B4" stroke-width="0.8"/><text x="118.0" y="228" font-size="9" fill="#5F6C7B" text-anchor="middle">0</text><line x1="204.0" y1="16" x2="204.0" y2="214" stroke="#E8EDF1" stroke-width="0.8"/><text x="204.0" y="228" font-size="9" fill="#5F6C7B" text-anchor="middle">20</text><line x1="290.0" y1="16" x2="290.0" y2="214" stroke="#E8EDF1" stroke-width="0.8"/><text x="290.0" y="228" font-size="9" fill="#5F6C7B" text-anchor="middle">40</text><line x1="376.0" y1="16" x2="376.0" y2="214" stroke="#E8EDF1" stroke-width="0.8"/><text x="376.0" y="228" font-size="9" fill="#5F6C7B" text-anchor="middle">60</text><line x1="462.0" y1="16" x2="462.0" y2="214" stroke="#E8EDF1" stroke-width="0.8"/><text x="462.0" y="228" font-size="9" fill="#5F6C7B" text-anchor="middle">80</text><line x1="548.0" y1="16" x2="548.0" y2="214" stroke="#E8EDF1" stroke-width="0.8"/><text x="548.0" y="228" font-size="9" fill="#5F6C7B" text-anchor="middle">100</text><text x="0" y="37" font-size="10.5" font-weight="500" fill="#2C353D">要件・設計</text><rect x="118" y="24" width="430.0" height="9" fill="#C8D0D8"/><rect x="118" y="35" width="430.0" height="9" fill="#003A70"/><text x="553.0" y="32" font-size="9" fill="#5F6C7B">100%</text><text x="553.0" y="43.5" font-size="9.5" font-weight="700" fill="#003A70">100%</text><text x="608" y="38" font-size="10" text-anchor="end" font-weight="500" fill="#5F6C7B">±0</text><text x="680" y="38" font-size="9.5" text-anchor="end" fill="#5F6C7B" font-weight="400">完了</text><line x1="0" y1="51" x2="680" y2="51" stroke="#E8EDF1" stroke-width="0.6"/><text x="0" y="70" font-size="10.5" font-weight="500" fill="#2C353D">画面開発</text><rect x="118" y="57" width="322.5" height="9" fill="#C8D0D8"/><rect x="118" y="68" width="301.0" height="9" fill="#003A70"/><text x="445.5" y="65" font-size="9" fill="#5F6C7B">75%</text><text x="424.0" y="76.5" font-size="9.5" font-weight="700" fill="#003A70">70%</text><text x="608" y="71" font-size="10" text-anchor="end" font-weight="500" fill="#8C1D18">−5pt</text><text x="680" y="71" font-size="9.5" text-anchor="end" fill="#5F6C7B" font-weight="400">進行中</text><line x1="0" y1="84" x2="680" y2="84" stroke="#E8EDF1" stroke-width="0.6"/><text x="0" y="103" font-size="10.5" font-weight="700" fill="#051C2C">外部連携</text><rect x="118" y="90" width="258.0" height="9" fill="#C8D0D8"/><rect x="118" y="101" width="180.6" height="9" fill="#051C2C"/><text x="381.0" y="98" font-size="9" fill="#5F6C7B">60%</text><text x="303.6" y="109.5" font-size="9.5" font-weight="700" fill="#051C2C">42%</text><text x="608" y="104" font-size="10" text-anchor="end" font-weight="700" fill="#8C1D18">−18pt</text><text x="680" y="104" font-size="9.5" text-anchor="end" fill="#8C1D18" font-weight="700">遅延</text><line x1="0" y1="117" x2="680" y2="117" stroke="#E8EDF1" stroke-width="0.6"/><text x="0" y="136" font-size="10.5" font-weight="500" fill="#2C353D">データ移行</text><rect x="118" y="123" width="172.0" height="9" fill="#C8D0D8"/><rect x="118" y="134" width="163.4" height="9" fill="#003A70"/><text x="295.0" y="131" font-size="9" fill="#5F6C7B">40%</text><text x="286.4" y="142.5" font-size="9.5" font-weight="700" fill="#003A70">38%</text><text x="608" y="137" font-size="10" text-anchor="end" font-weight="500" fill="#8C1D18">−2pt</text><text x="680" y="137" font-size="9.5" text-anchor="end" fill="#5F6C7B" font-weight="400">進行中</text><line x1="0" y1="150" x2="680" y2="150" stroke="#E8EDF1" stroke-width="0.6"/><text x="0" y="169" font-size="10.5" font-weight="500" fill="#2C353D">テスト</text><rect x="118" y="156" width="107.5" height="9" fill="#C8D0D8"/><rect x="118" y="167" width="86.0" height="9" fill="#003A70"/><text x="230.5" y="164" font-size="9" fill="#5F6C7B">25%</text><text x="209.0" y="175.5" font-size="9.5" font-weight="700" fill="#003A70">20%</text><text x="608" y="170" font-size="10" text-anchor="end" font-weight="500" fill="#8C1D18">−5pt</text><text x="680" y="170" font-size="9.5" text-anchor="end" fill="#5F6C7B" font-weight="400">進行中</text><line x1="0" y1="183" x2="680" y2="183" stroke="#E8EDF1" stroke-width="0.6"/><text x="0" y="202" font-size="10.5" font-weight="500" fill="#2C353D">運用準備</text><rect x="118" y="189" width="43.0" height="9" fill="#C8D0D8"/><rect x="118" y="200" width="21.5" height="9" fill="#003A70"/><text x="166.0" y="197" font-size="9" fill="#5F6C7B">10%</text><text x="144.5" y="208.5" font-size="9.5" font-weight="700" fill="#003A70">5%</text><text x="608" y="203" font-size="10" text-anchor="end" font-weight="500" fill="#8C1D18">−5pt</text><text x="680" y="203" font-size="9.5" text-anchor="end" fill="#5F6C7B" font-weight="400">着手遅れ</text><text x="608" y="12" font-size="8.5" text-anchor="end" fill="#5F6C7B">計画との差</text><text x="680" y="12" font-size="8.5" text-anchor="end" fill="#5F6C7B">状態</text></svg>
+    <div class="legend">
+      <span><i style="background:#C8D0D8"></i>計画進捗率</span>
+      <span><i style="background:#003A70"></i>実績進捗率</span>
+      <span><i style="background:#051C2C"></i>実績進捗率（遅れが最大の領域）</span>
+    </div>
+    <div class="ex-src">出所：課題管理ツールの機能一覧（2026年12月18日時点）</div>
+  </section>
+
+  <div class="sp"></div>
+
+  <section style="margin-bottom:6px;">
+    <h2 class="action"><span class="no">02</span>機能29件のうち18件が完了、7件が進行中、4件が未着手です</h2>
+    <div class="tri">
+      <div class="col">
+        <div class="th"><span class="tt">完了</span><span class="tc"><b class="num">18</b>機能</span></div>
+        <ul>
+          <li><span>基本設計・画面設計</span><span class="m num">10/30</span></li>
+          <li><span>ログイン・権限管理</span><span class="m num">11/13</span></li>
+          <li><span>受注登録・受注一覧／検索</span><span class="m num">11/27</span></li>
+          <li><span>得意先・商品マスタ管理</span><span class="m num">12/11</span></li>
+          <li><span>上記を含む 計18機能</span><span class="m">—</span></li>
+        </ul>
+      </div>
+      <div class="col accent">
+        <div class="th"><span class="tt">進行中</span><span class="tc"><b class="num">7</b>機能</span></div>
+        <ul>
+          <li><span>出荷指示画面</span><span class="m num">進捗70%</span></li>
+          <li><span>在庫引当処理</span><span class="m num">進捗60%</span></li>
+          <li><span>請求データ出力</span><span class="m num">進捗40%</span></li>
+          <li><span>データ移行手順の試作</span><span class="m num">進捗38%</span></li>
+          <li><span>結合テスト項目の作成 ほか</span><span class="m num">進捗20%</span></li>
+        </ul>
+      </div>
+      <div class="col">
+        <div class="th"><span class="tt">未着手</span><span class="tc"><b class="num">4</b>機能</span></div>
+        <ul>
+          <li><span>外部決済連携の実装</span><span class="m warn">仕様待ち</span></li>
+          <li><span>運用手順書の作成</span><span class="m num">1月着手予定</span></li>
+          <li><span>受入テスト</span><span class="m num">2月着手予定</span></li>
+          <li><span>本番切替リハーサル</span><span class="m num">3月着手予定</span></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <footer class="footer">
+    <span>出所：課題管理ツール・開発チーム進捗記録｜※サンプルデータ（フォーマット確認用。実案件の数値ではありません）</span>
+    <span class="pg num">1 / 3</span>
+  </footer>
+</article>
+
+<!-- ============================================================ PAGE 2 -->
+<article id="p2" class="page">
+  <header class="run-head">
+    <div><span class="doc-type">DEVELOPMENT PROGRESS</span><span class="sep">|</span>受注管理システム刷新 開発進捗レポート（第6回）</div>
+    <div class="num">2026年12月18日</div>
+  </header>
+
+  <section>
+    <h2 class="action"><span class="no">03</span>外部連携の仕様確定は計画より2週遅れですが、本番リリース（3月31日）は維持できる見込みです</h2>
+    <div class="ex-title">図表 2：マイルストーンの計画と現在の見込み</div>
+    <div class="ex-sub">横軸：2026年10月〜2027年3月。◇＝計画日、◆＝現在の見込み日。縦の破線は報告時点（12月18日）。赤い点線は計画からの遅れ。</div>
+    <svg class="chart" viewBox="0 0 680 216" role="img" aria-label="マイルストーンの計画と見込み"><rect x="168.0" y="24" width="78.3" height="182" fill="#FFFFFF"/><line x1="168.0" y1="24" x2="168.0" y2="206" stroke="#D5DCE2" stroke-width="0.8"/><text x="207.2" y="18" font-size="9" text-anchor="middle" fill="#5F6C7B">2026年10月</text><rect x="246.3" y="24" width="78.3" height="182" fill="#FAFBFC"/><line x1="246.3" y1="24" x2="246.3" y2="206" stroke="#D5DCE2" stroke-width="0.8"/><text x="285.5" y="18" font-size="9" text-anchor="middle" fill="#5F6C7B">11月</text><rect x="324.7" y="24" width="78.3" height="182" fill="#FFFFFF"/><line x1="324.7" y1="24" x2="324.7" y2="206" stroke="#D5DCE2" stroke-width="0.8"/><text x="363.8" y="18" font-size="9" text-anchor="middle" fill="#5F6C7B">12月</text><rect x="403.0" y="24" width="78.3" height="182" fill="#FAFBFC"/><line x1="403.0" y1="24" x2="403.0" y2="206" stroke="#D5DCE2" stroke-width="0.8"/><text x="442.2" y="18" font-size="9" text-anchor="middle" fill="#5F6C7B">2027年1月</text><rect x="481.3" y="24" width="78.3" height="182" fill="#FFFFFF"/><line x1="481.3" y1="24" x2="481.3" y2="206" stroke="#D5DCE2" stroke-width="0.8"/><text x="520.5" y="18" font-size="9" text-anchor="middle" fill="#5F6C7B">2月</text><rect x="559.7" y="24" width="78.3" height="182" fill="#FAFBFC"/><line x1="559.7" y1="24" x2="559.7" y2="206" stroke="#D5DCE2" stroke-width="0.8"/><text x="598.8" y="18" font-size="9" text-anchor="middle" fill="#5F6C7B">3月</text><line x1="638" y1="24" x2="638" y2="206" stroke="#D5DCE2" stroke-width="0.8"/><text x="0" y="40.5" font-size="10" font-weight="500" fill="#2C353D">基本設計完了</text><rect x="236.3" y="30.8" width="12.4" height="12.4" fill="#FFFFFF" stroke="#5F6C7B" stroke-width="1.2" transform="rotate(45 242.5 37.0)"/><rect x="238.5" y="33.0" width="8" height="8" fill="#003A70" transform="rotate(45 242.5 37.0)"/><text x="251.5" y="40.5" font-size="8.5" text-anchor="start" fill="#5F6C7B">10/30</text><text x="0" y="66.5" font-size="10" font-weight="700" fill="#2C353D">外部連携の仕様確定</text><line x1="351.2" y1="63" x2="386.6" y2="63" stroke="#8C1D18" stroke-width="1" stroke-dasharray="2 2"/><rect x="347.2" y="59.0" width="8" height="8" fill="#FFFFFF" stroke="#5F6C7B" stroke-width="1.2" transform="rotate(45 351.2 63.0)"/><rect x="382.6" y="59.0" width="8" height="8" fill="#003A70" transform="rotate(45 386.6 63.0)"/><text x="343.2" y="66.5" font-size="8.5" text-anchor="end" fill="#5F6C7B">12/11</text><text x="394.6" y="66.5" font-size="8.5" text-anchor="start" font-weight="700" fill="#003A70">12/25</text><text x="0" y="92.5" font-size="10" font-weight="500" fill="#2C353D">画面開発完了</text><line x1="439.6" y1="89" x2="457.3" y2="89" stroke="#8C1D18" stroke-width="1" stroke-dasharray="2 2"/><rect x="435.6" y="85.0" width="8" height="8" fill="#FFFFFF" stroke="#5F6C7B" stroke-width="1.2" transform="rotate(45 439.6 89.0)"/><rect x="453.3" y="85.0" width="8" height="8" fill="#003A70" transform="rotate(45 457.3 89.0)"/><text x="431.6" y="92.5" font-size="8.5" text-anchor="end" fill="#5F6C7B">1/15</text><text x="465.3" y="92.5" font-size="8.5" text-anchor="start" font-weight="700" fill="#003A70">1/22</text><text x="0" y="118.5" font-size="10" font-weight="500" fill="#2C353D">結合テスト開始</text><line x1="447.2" y1="115" x2="464.9" y2="115" stroke="#8C1D18" stroke-width="1" stroke-dasharray="2 2"/><rect x="443.2" y="111.0" width="8" height="8" fill="#FFFFFF" stroke="#5F6C7B" stroke-width="1.2" transform="rotate(45 447.2 115.0)"/><rect x="460.9" y="111.0" width="8" height="8" fill="#003A70" transform="rotate(45 464.9 115.0)"/><text x="439.2" y="118.5" font-size="8.5" text-anchor="end" fill="#5F6C7B">1/18</text><text x="472.9" y="118.5" font-size="8.5" text-anchor="start" font-weight="700" fill="#003A70">1/25</text><text x="0" y="144.5" font-size="10" font-weight="500" fill="#2C353D">外部連携の実装完了</text><line x1="475.0" y1="141" x2="513.5" y2="141" stroke="#8C1D18" stroke-width="1" stroke-dasharray="2 2"/><rect x="471.0" y="137.0" width="8" height="8" fill="#FFFFFF" stroke="#5F6C7B" stroke-width="1.2" transform="rotate(45 475.0 141.0)"/><rect x="509.5" y="137.0" width="8" height="8" fill="#003A70" transform="rotate(45 513.5 141.0)"/><text x="467.0" y="144.5" font-size="8.5" text-anchor="end" fill="#5F6C7B">1/29</text><text x="521.5" y="144.5" font-size="8.5" text-anchor="start" font-weight="700" fill="#003A70">2/12</text><text x="0" y="170.5" font-size="10" font-weight="500" fill="#2C353D">受入テスト開始</text><line x1="541.5" y1="167" x2="555.5" y2="167" stroke="#8C1D18" stroke-width="1" stroke-dasharray="2 2"/><rect x="537.5" y="163.0" width="8" height="8" fill="#FFFFFF" stroke="#5F6C7B" stroke-width="1.2" transform="rotate(45 541.5 167.0)"/><rect x="551.5" y="163.0" width="8" height="8" fill="#003A70" transform="rotate(45 555.5 167.0)"/><text x="533.5" y="170.5" font-size="8.5" text-anchor="end" fill="#5F6C7B">2/22</text><text x="563.5" y="170.5" font-size="8.5" text-anchor="start" font-weight="700" fill="#003A70">2/27</text><text x="0" y="196.5" font-size="10" font-weight="700" fill="#2C353D">本番リリース</text><rect x="630.5" y="186.8" width="12.4" height="12.4" fill="#FFFFFF" stroke="#5F6C7B" stroke-width="1.2" transform="rotate(45 636.7 193.0)"/><rect x="632.7" y="189.0" width="8" height="8" fill="#051C2C" transform="rotate(45 636.7 193.0)"/><text x="627.7" y="196.5" font-size="8.5" text-anchor="end" font-weight="700" fill="#051C2C">3/31（維持）</text><line x1="368.9" y1="24" x2="368.9" y2="206" stroke="#051C2C" stroke-width="0.9" stroke-dasharray="3 2"/><text x="371.9" y="29" font-size="8" fill="#051C2C">本日</text></svg>
+    <div class="legend">
+      <span><i style="background:#FFFFFF; border:1.2px solid #5F6C7B; transform:rotate(45deg); width:8px; height:8px;"></i>計画日（見込みと同じ日の場合は◆を囲んで表示）</span>
+      <span><i style="background:#003A70; transform:rotate(45deg); width:8px; height:8px;"></i>現在の見込み日</span>
+    </div>
+    <table class="bt" style="margin-top:8px;">
+      <colgroup><col style="width:30%"><col style="width:14%"><col style="width:16%"><col style="width:14%"><col style="width:26%"></colgroup>
+      <thead><tr><th>マイルストーン</th><th class="c">計画日</th><th class="c">現在の見込み</th><th class="c">差</th><th>補足</th></tr></thead>
+      <tbody>
+        <tr><td class="name">基本設計完了</td><td class="c num">10/30</td><td class="c num">10/30</td><td class="c">予定どおり</td><td class="muted">完了済み</td></tr>
+        <tr class="hl"><td class="name">外部連携の仕様確定</td><td class="c num">12/11</td><td class="c num">12/25</td><td class="c warn">+2週</td><td>外部サービス側の回答待ち</td></tr>
+        <tr><td class="name">画面開発完了</td><td class="c num">1/15</td><td class="c num">1/22</td><td class="c warn">+1週</td><td>出荷指示画面のレビュー指摘対応</td></tr>
+        <tr><td class="name">結合テスト開始</td><td class="c num">1/18</td><td class="c num">1/25</td><td class="c warn">+1週</td><td>外部連携は代替手段で先行可能</td></tr>
+        <tr><td class="name">外部連携の実装完了</td><td class="c num">1/29</td><td class="c num">2/12</td><td class="c warn">+2週</td><td>仕様確定後に着手</td></tr>
+        <tr><td class="name">受入テスト開始</td><td class="c num">2/22</td><td class="c num">2/27</td><td class="c warn">+5日</td><td>予備期間の一部を使用</td></tr>
+        <tr><td class="name strong-n">本番リリース</td><td class="c num">3/31</td><td class="c num">3/31</td><td class="c strong-n">維持見込み</td><td>残り予備期間は約1週</td></tr>
+      </tbody>
+    </table>
+    <p class="note">注：後工程の遅れが前工程より小さいのは、結合テスト以降に置いた予備期間（計約3週）を使うためです。予備期間を使い切ると、本番日への影響が出ます。</p>
+  </section>
+
+  <div class="sp"></div>
+
+  <section style="margin-bottom:6px;">
+    <h2 class="action"><span class="no">04</span>阻害要因は2件で、外部仕様の回答待ちが日程への影響が最も大きい項目です</h2>
+    <table class="bt">
+      <colgroup><col style="width:25%"><col style="width:9%"><col style="width:30%"><col style="width:22%"><col style="width:14%"></colgroup>
+      <thead><tr><th>阻害要因・リスク</th><th class="c">影響度</th><th>日程・品質への影響</th><th>対応・依頼</th><th>担当・期限</th></tr></thead>
+      <tbody>
+        <tr class="hl"><td class="name">外部決済サービスの仕様回答待ち<span class="warn" style="display:block; font-size:7.6pt;">期限超過（12/11）</span></td><td class="c warn">高</td><td>連携実装に着手できず、結合テスト開始が1週遅れる見込み</td><td>12/23に再依頼。回答がなければ手動取込で代替</td><td>開発リード<br><span class="num">12/25</span></td></tr>
+        <tr><td class="name">結合テスト環境の利用枠不足</td><td class="c">中</td><td>他案件と共用で週3日のみ利用可。テスト消化が計画比で遅い</td><td>夜間枠の追加をインフラ担当へ依頼中</td><td>テスト担当<br><span class="num">12/25</span></td></tr>
+        <tr><td class="name">仕様未確定のまま画面側を進めた場合の手戻り</td><td class="c">中</td><td>外部連携に関わる画面項目の作り直しが発生する可能性</td><td>連携部分を切り離した設計にし、画面本体への影響を限定</td><td>画面担当<br><span class="num">1/8</span></td></tr>
+        <tr><td class="name">移行データの品質（旧システムの入力揺れ）</td><td class="c muted">低</td><td>移行リハーサルで修正作業が増える可能性</td><td>移行前にデータ整備ルールを業務部門と確定</td><td>移行担当<br><span class="num">1/22</span></td></tr>
+      </tbody>
+    </table>
+    <p class="note">影響度：高＝本番日または主要機能に影響しうる／中＝一部工程の遅れにとどまる／低＝作業量の増加にとどまる。</p>
+  </section>
+
+  <footer class="footer">
+    <span>出所：開発チーム進捗記録・課題管理ツール｜※サンプルデータ（フォーマット確認用。実案件の数値ではありません）</span>
+    <span class="pg num">2 / 3</span>
+  </footer>
+</article>
+
+<!-- ============================================================ PAGE 3 -->
+<article id="p3" class="page">
+  <header class="run-head">
+    <div><span class="doc-type">DEVELOPMENT PROGRESS</span><span class="sep">|</span>受注管理システム刷新 開発進捗レポート（第6回）</div>
+    <div class="num">2026年12月18日</div>
+  </header>
+
+  <section>
+    <h2 class="action"><span class="no">05</span>ご判断・ご支援いただきたいことは2件です（いずれも12月25日まで）</h2>
+    <div class="asks">
+      <div class="ask hl">
+        <div class="an num">1</div>
+        <div>
+          <p class="aq">12月25日までに外部仕様の回答が得られない場合、外部連携を手動取込で代替して先行してよいですか？（判断）</p>
+          <p class="ad">代替すると結合テストを予定どおり開始できます。本番までに連携を組み込めない場合は、リリース直後の一定期間、経理担当が1日あたり約30分の取込作業を行います。</p>
+        </div>
+        <div class="ar">判断期限<b class="num">12月25日</b>判断者：プロジェクト責任者<br>性質：可逆</div>
+      </div>
+      <div class="ask">
+        <div class="an num">2</div>
+        <div>
+          <p class="aq">結合テスト期間（1月下旬〜2月）の、テスト環境の夜間利用枠を確保していただけますか？（支援）</p>
+          <p class="ad">現状は週3日の利用枠で、テスト消化が計画を下回っています。夜間枠が確保できれば、結合テストの遅れ1週を取り戻せると見込んでいます。</p>
+        </div>
+        <div class="ar">回答期限<b class="num">12月25日</b>依頼先：インフラ担当部門<br>依頼者：テスト担当</div>
+      </div>
+    </div>
+  </section>
+
+  <div class="sp"></div>
+
+  <section>
+    <h2 class="action"><span class="no">06</span>次の期間（12月21日〜1月8日）は、仕様回答の確定と代替案の準備を最優先に進めます</h2>
+    <table class="bt">
+      <colgroup><col style="width:5%"><col style="width:37%"><col style="width:15%"><col style="width:12%"><col style="width:22%"><col style="width:9%"></colgroup>
+      <thead><tr><th class="c">#</th><th>予定している作業</th><th>担当</th><th class="c">期限</th><th>完了の目安</th><th class="c">状態</th></tr></thead>
+      <tbody>
+        <tr class="hl"><td class="c num">1</td><td class="name">外部仕様の回答を再依頼し、代替案（手動取込）を整理</td><td>開発リード</td><td class="c num">12/23</td><td>回答または代替案を責任者へ提示</td><td class="c">進行中</td></tr>
+        <tr><td class="c num">2</td><td class="name">テスト環境の夜間利用枠の可否を確認</td><td>インフラ担当</td><td class="c num">12/25</td><td>利用可否の回答</td><td class="c muted">依頼中</td></tr>
+        <tr><td class="c num">3</td><td class="name">出荷指示画面の実装完了とレビュー</td><td>画面担当</td><td class="c num">12/28</td><td>レビュー指摘の対応完了</td><td class="c">進行中</td></tr>
+        <tr><td class="c num">4</td><td class="name">手動取込の手順案と影響範囲の整理</td><td>連携担当</td><td class="c num">1/8</td><td>手順案と業務影響の提示</td><td class="c muted">未着手</td></tr>
+        <tr><td class="c num">5</td><td class="name">結合テスト項目の確定</td><td>テスト担当</td><td class="c num">1/8</td><td>テスト項目一覧の確定</td><td class="c">進行中</td></tr>
+        <tr><td class="c num">6</td><td class="name">第7回 開発進捗レポート</td><td>開発リード</td><td class="c num">1/8</td><td>仕様確定の結果と日程見込みを報告</td><td class="c muted">未着手</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <div class="sp"></div>
+
+  <section>
+    <h2 class="action"><span class="no">07</span>次の期間の終了時点（1月8日）に目指す状態</h2>
+    <div class="two">
+      <div>
+        <table class="bt">
+          <colgroup><col style="width:40%"><col style="width:20%"><col style="width:20%"><col style="width:20%"></colgroup>
+          <thead><tr><th>指標</th><th class="c">現在<br>（12/18）</th><th class="c">1/8 目標</th><th class="c">差</th></tr></thead>
+          <tbody>
+            <tr><td class="name">全体進捗率</td><td class="c num">62%</td><td class="c num strong-n">72%</td><td class="c num">+10pt</td></tr>
+            <tr><td class="name">完了した機能</td><td class="c num">18 / 29</td><td class="c num strong-n">21 / 29</td><td class="c num">+3機能</td></tr>
+            <tr><td class="name">外部連携の仕様</td><td class="c">回答待ち</td><td class="c strong-n">確定または代替決定</td><td class="c muted">—</td></tr>
+            <tr><td class="name">結合テスト項目</td><td class="c num">作成 20%</td><td class="c num strong-n">一覧確定</td><td class="c muted">—</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div>
+        <div class="sub-h"><span class="n">読み方</span>エンジニア以外の方向けの用語</div>
+        <table class="bt">
+          <colgroup><col style="width:30%"><col style="width:70%"></colgroup>
+          <tbody>
+            <tr><td class="name">外部連携</td><td>他社の決済サービスと受注データを自動でやり取りする仕組み</td></tr>
+            <tr><td class="name">結合テスト</td><td>個別に作った機能をつなげて、全体として正しく動くかを確かめる試験</td></tr>
+            <tr><td class="name">受入テスト</td><td>利用する業務部門が、業務で使えるかを確かめる試験</td></tr>
+            <tr><td class="name">予備期間</td><td>遅れを吸収するために計画にあらかじめ入れてある余裕の期間</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <div class="sp"></div>
+
+  <section style="margin-bottom:6px;">
+    <div class="cols-3" style="margin-top:0;">
+      <div class="col-box accent">
+        <div class="col-no">01｜次回報告で確認すること</div>
+        <h3 class="col-h">外部仕様が確定したか</h3>
+        <p class="col-p">12月25日時点の回答状況と、代替手段を採用したかどうかを第7回で報告します。</p>
+      </div>
+      <div class="col-box">
+        <div class="col-no">02｜日程を見直す条件</div>
+        <h3 class="col-h">予備期間の残りが1週未満</h3>
+        <p class="col-p">予備期間の残りが1週を下回った場合、本番リリース日の見直し要否を責任者へ相談します。</p>
+      </div>
+      <div class="col-box">
+        <div class="col-no">03｜状況の判定基準</div>
+        <h3 class="col-h">順調／注意／遅延</h3>
+        <p class="col-p">順調：計画比 −3pt以内。注意：遅れがあるが本番日は維持見込み。遅延：本番日の見直しが必要。</p>
+      </div>
+    </div>
+  </section>
+
+  <footer class="footer">
+    <span>出所：開発チーム実行計画｜※サンプルデータ（フォーマット確認用。実案件の数値ではありません）</span>
+    <span class="pg num">3 / 3</span>
+  </footer>
+</article>
+
+  </main>
+</div>
+<script>
+(function(){
+  /* ===== Portrait Mobile Carousel ===== */
+  var vp = document.getElementById('m-deck');
+  var track = document.getElementById('m-track');
+  var topFill = document.getElementById('m-top-fill');
+  var pages = Array.prototype.slice.call(track.querySelectorAll('.m-page'));
+  var total = pages.length;
+  var cur = 0;
+
+  // Build bottom nav bars
+  pages.forEach(function(pg, idx){
+    var nav = pg.querySelector('.m-nav');
+    if(!nav) return;
+    nav.innerHTML =
+      '<button type="button" class="m-prev" aria-label="前のページ"'+(idx===0?' disabled':'')+'>‹ 前へ</button>' +
+      '<div class="m-nav-mid"><div class="m-nav-cnt num"><b>'+(idx+1)+'</b> / '+total+'</div>' +
+      '<div class="m-nav-track"><div class="m-nav-fill" style="width:'+((idx+1)/total*100)+'%"></div></div></div>' +
+      '<button type="button" class="m-next primary" aria-label="次のページ"'+(idx===total-1?' disabled':'')+'>次へ ›</button>';
+    var bp = nav.querySelector('.m-prev');
+    var bn = nav.querySelector('.m-next');
+    if(bp) bp.addEventListener('click', function(){ showM(cur - 1); });
+    if(bn) bn.addEventListener('click', function(){ showM(cur + 1); });
+  });
+
+  function isMobileMode(){
+    return window.matchMedia('(max-width:767px) and (orientation:portrait)').matches;
+  }
+
+  function renderM(dx){
+    var w = vp.clientWidth || window.innerWidth;
+    track.style.transform = 'translate3d(' + (-cur * w + (dx || 0)) + 'px,0,0)';
+    if(topFill) topFill.style.width = ((cur + 1) / total * 100) + '%';
+  }
+
+  function showM(n, skipHash){
+    cur = Math.max(0, Math.min(total - 1, n));
+    track.classList.remove('dragging');
+    renderM(0);
+    if(pages[cur]){
+      var mb = pages[cur].querySelector('.m-body');
+      if(mb) mb.scrollTop = 0;
+    }
+    if(!skipHash && isMobileMode()){
+      try{ history.replaceState(null, '', '#' + (cur + 1)); }catch(e){}
+    }
+  }
+
+  // Pointer / touch swipe
+  var active = false, pid = null, sx = 0, sy = 0, st = 0, horiz = null, moved = false, suppressClick = false;
+  function onStart(x, y, id){
+    active = true; pid = id; sx = x; sy = y; st = Date.now(); horiz = null; moved = false;
+  }
+  function onMove(x, y, e){
+    if(!active) return;
+    var dx = x - sx, dy = y - sy;
+    if(horiz === null && (Math.abs(dx) > 8 || Math.abs(dy) > 8)){
+      horiz = Math.abs(dx) > Math.abs(dy) * 1.15;
+      if(horiz) track.classList.add('dragging');
+    }
+    if(horiz){
+      moved = true;
+      if(e && e.cancelable) e.preventDefault();
+      var resist = (cur === 0 && dx > 0) || (cur === total - 1 && dx < 0) ? 0.3 : 1;
+      renderM(dx * resist);
+    }
+  }
+  function onEnd(x, y){
+    if(!active) return;
+    active = false;
+    track.classList.remove('dragging');
+    var dx = x - sx, dt = Date.now() - st;
+    if(horiz){
+      var w = vp.clientWidth || window.innerWidth;
+      var th = Math.min(60, w * 0.18);
+      var flick = dt < 300 && Math.abs(dx) > 28;
+      if(dx < -th || (flick && dx < 0)) showM(cur + 1);
+      else if(dx > th || (flick && dx > 0)) showM(cur - 1);
+      else renderM(0);
+      suppressClick = true; setTimeout(function(){ suppressClick = false; }, 320);
+    } else if(!moved){
+      var r = vp.getBoundingClientRect();
+      var rx = (x - r.left) / r.width;
+      var onNav = (y - r.top) > r.height - 76;
+      if(!onNav){
+        if(rx > 0.84) showM(cur + 1);
+        else if(rx < 0.16) showM(cur - 1);
+      }
+    }
+    horiz = null;
+  }
+
+  vp.addEventListener('click', function(e){ if(suppressClick){ e.stopPropagation(); e.preventDefault(); } }, true);
+  if(window.PointerEvent){
+    vp.addEventListener('pointerdown', function(e){ if(e.pointerType==='mouse' && e.button!==0) return; onStart(e.clientX, e.clientY, e.pointerId); });
+    vp.addEventListener('pointermove', function(e){ if(e.pointerId===pid) onMove(e.clientX, e.clientY, e); });
+    vp.addEventListener('pointerup', function(e){ if(e.pointerId===pid) onEnd(e.clientX, e.clientY); });
+    vp.addEventListener('pointercancel', function(){ active=false; track.classList.remove('dragging'); renderM(0); });
+  } else {
+    vp.addEventListener('touchstart', function(e){ var t=e.changedTouches[0]; onStart(t.clientX, t.clientY, t.identifier); }, {passive:true});
+    vp.addEventListener('touchmove', function(e){ var t=e.changedTouches[0]; onMove(t.clientX, t.clientY, e); }, {passive:false});
+    vp.addEventListener('touchend', function(e){ var t=e.changedTouches[0]; onEnd(t.clientX, t.clientY); });
+  }
+
+  /* ===== Landscape & Desktop Navigation ===== */
+  var lPages = Array.prototype.slice.call(document.querySelectorAll('.l-report .page'));
+  var lTabs = Array.prototype.slice.call(document.querySelectorAll('.l-tb-tabs button'));
+  var lPrev = document.getElementById('l-prev');
+  var lNext = document.getElementById('l-next');
+  var lCnt = document.getElementById('l-cnt');
+  var lCur = 0;
+
+  function setLActive(idx){
+    lCur = Math.max(0, Math.min(lPages.length - 1, idx));
+    lTabs.forEach(function(b, i){ b.classList.toggle('active', i === lCur); });
+    if(lPrev) lPrev.disabled = (lCur === 0);
+    if(lNext) lNext.disabled = (lCur === lPages.length - 1);
+    if(lCnt) lCnt.innerHTML = '<b>' + (lCur + 1) + '</b>/' + lPages.length;
+  }
+
+  function jumpL(idx, smooth){
+    idx = Math.max(0, Math.min(lPages.length - 1, idx));
+    setLActive(idx);
+    if(lPages[idx]){
+      lPages[idx].scrollIntoView({behavior: smooth ? 'smooth' : 'auto', block: 'start'});
+    }
+    try{ history.replaceState(null, '', '#p' + (idx + 1)); }catch(e){}
+  }
+
+  lTabs.forEach(function(btn, i){
+    btn.addEventListener('click', function(){ jumpL(i, true); });
+  });
+  if(lPrev) lPrev.addEventListener('click', function(){ jumpL(lCur - 1, true); });
+  if(lNext) lNext.addEventListener('click', function(){ jumpL(lCur + 1, true); });
+
+  if('IntersectionObserver' in window){
+    var io = new IntersectionObserver(function(entries){
+      if(isMobileMode()) return;
+      entries.forEach(function(en){
+        if(en.isIntersecting){
+          var idx = lPages.indexOf(en.target);
+          if(idx >= 0) setLActive(idx);
+        }
+      });
+    }, {rootMargin: '-20% 0px -65% 0px', threshold: 0});
+    lPages.forEach(function(p){ io.observe(p); });
+  }
+
+  /* ===== Keyboard & Hash & Resize ===== */
+  window.addEventListener('keydown', function(e){
+    if(isMobileMode()){
+      if(e.key==='ArrowRight' || e.key==='PageDown') showM(cur + 1);
+      else if(e.key==='ArrowLeft' || e.key==='PageUp') showM(cur - 1);
+      else if(e.key==='Home') showM(0);
+      else if(e.key==='End') showM(total - 1);
+    } else {
+      if(e.key==='ArrowRight' && e.altKey) jumpL(lCur + 1, true);
+      else if(e.key==='ArrowLeft' && e.altKey) jumpL(lCur - 1, true);
+    }
+  });
+
+  function applyHash(){
+    var raw = (location.hash || '').replace('#', '');
+    if(raw.startsWith('p')){
+      var pn = parseInt(raw.slice(1), 10);
+      if(!isNaN(pn) && !isMobileMode()) jumpL(pn - 1, false);
+    } else {
+      var n = parseInt(raw, 10);
+      if(!isNaN(n)){
+        if(isMobileMode()) showM(n - 1, true);
+        else if(n >= 1 && n <= lPages.length) jumpL(n - 1, false);
+      }
+    }
+  }
+
+  window.addEventListener('resize', function(){ if(isMobileMode()) renderM(0); });
+  window.addEventListener('hashchange', applyHash);
+  setLActive(0);
+  showM(0, true);
+  applyHash();
+})();
+</script>
+</body>
+</html>

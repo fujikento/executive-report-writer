@@ -1,0 +1,1701 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>業務システム 週次エンジニアレポート（第51週）— サンプル</title>
+<!-- エンジニア定期報告フォーマット v3（縦携帯・横携帯・PCレスポンシブ統合版／サンプル） -->
+<style>
+:root{
+  --navy:#051C2C;
+  --cobalt:#003A70;
+  --cobalt-soft:#5C7D9E;
+  --ink:#2C353D;
+  --muted:#5F6C7B;
+  --rule:#D5DCE2;
+  --row:#E8EDF1;
+  --surface:#F5F7FA;
+  --rec:#EDF2F7;
+  --ctx:#C8D0D8;
+  --ctx-light:#E4E9EE;
+  --crimson:#8C1D18;
+  --font-serif:"IBM Plex Serif","Georgia","Hiragino Mincho ProN","Yu Mincho","Noto Serif CJK JP",serif;
+  --font-sans:"IBM Plex Sans","Inter","Hiragino Sans","Yu Gothic","Noto Sans CJK JP","Noto Sans JP",system-ui,sans-serif;
+}
+*{box-sizing:border-box; border-radius:0 !important;}
+html,body{margin:0; padding:0; background:#FFFFFF; color:var(--ink); font-family:var(--font-sans); font-feature-settings:"palt" 1; -webkit-font-smoothing:antialiased; -webkit-text-size-adjust:100%;}
+.num, table, svg text{font-variant-numeric:tabular-nums; font-feature-settings:"tnum" 1,"palt" 1;}
+.warn{color:var(--crimson); font-weight:700;}
+.key{color:var(--cobalt); font-weight:700;}
+.muted{color:var(--muted);}
+.sn{color:var(--navy); font-weight:600;}
+
+/* ===== MODE SWITCHING: Portrait Mobile vs Landscape & Desktop ===== */
+.m-deck{display:none;}
+.l-report{display:block;}
+
+@media screen and (max-width:767px) and (orientation:portrait){
+  html,body{height:100%; overflow:hidden; background:#FFFFFF;}
+  .m-deck{display:block; position:fixed; inset:0; overflow:hidden; touch-action:pan-y; background:#FFFFFF;}
+  .l-report{display:none;}
+}
+
+/* ==================================================================
+   1. PORTRAIT MOBILE DECK (.m-deck)
+   ================================================================== */
+.m-top-bar{
+  position:fixed; top:0; left:0; right:0; height:2px; background:var(--row); z-index:20;
+}
+.m-top-bar-fill{height:100%; width:0%; background:var(--cobalt); transition:width .25s ease;}
+
+.m-track{display:flex; height:100%; width:100%; will-change:transform; transition:transform .26s cubic-bezier(.22,.61,.36,1);}
+.m-track.dragging{transition:none;}
+.m-page{
+  flex:0 0 100%; width:100%; height:100%;
+  background:#FFFFFF; position:relative;
+  display:flex; flex-direction:column;
+  padding:0 18px;
+  overflow:hidden;
+}
+
+/* Header */
+.m-head{flex:0 0 auto; padding-top:max(18px, env(safe-area-inset-top));}
+.m-kicker{font-size:11px; font-weight:700; letter-spacing:.12em; color:var(--muted); margin:0 0 6px; text-transform:uppercase; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+.m-kicker .sep{color:var(--rule); margin:0 6px;}
+.m-at{font-size:20px; line-height:1.38; font-weight:700; color:var(--navy); margin:0 0 10px; letter-spacing:.005em; word-break:auto-phrase; overflow-wrap:anywhere;}
+.m-div{position:relative; height:1px; background:var(--rule); margin:0 0 14px;}
+.m-div::before{content:""; position:absolute; left:0; top:-1px; width:44px; height:2px; background:var(--navy);}
+
+/* Body: intentional phone rhythm with consistent section spacing */
+.m-body{
+  flex:1 1 auto; min-height:0;
+  display:flex; flex-direction:column; gap:16px;
+  overflow-y:auto; -webkit-overflow-scrolling:touch;
+  padding:2px 0 10px;
+}
+.m-body.spaced{
+  justify-content:space-between;
+  padding-top:4px;
+  padding-bottom:10px;
+}
+.m-body.spaced-2{
+  justify-content:flex-start;
+  gap:24px;
+  padding-top:4px;
+}
+
+/* Footer + Navbar */
+.m-src{
+  flex:0 0 auto; font-size:11px; color:var(--muted); line-height:1.38;
+  border-top:0.5px solid var(--rule); padding:6px 0 5px;
+  white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+}
+.m-nav{
+  flex:0 0 auto; display:grid; grid-template-columns:80px 1fr 80px; align-items:center;
+  gap:10px; border-top:1px solid var(--navy);
+  padding:8px 0 max(9px, env(safe-area-inset-bottom));
+  background:#FFFFFF;
+}
+.m-nav button{
+  appearance:none; background:#FFFFFF; color:var(--navy);
+  border:1px solid var(--rule); padding:9px 0;
+  font-family:var(--font-sans); font-size:13.5px; font-weight:600; cursor:pointer;
+}
+.m-nav button.primary{background:var(--navy); color:#FFFFFF; border-color:var(--navy);}
+.m-nav button:disabled{opacity:.3; cursor:default;}
+.m-nav-mid{text-align:center;}
+.m-nav-cnt{font-size:12.5px; color:var(--muted); margin-bottom:4px;}
+.m-nav-cnt b{color:var(--navy); font-weight:700;}
+.m-nav-track{height:2px; background:var(--row); width:100%;}
+.m-nav-fill{height:100%; background:var(--navy); transition:width .25s ease;}
+
+/* Cover page */
+.m-page.m-cover{padding:0;}
+.m-cover-top{
+  flex:1 1 auto; min-height:0;
+  padding:max(20px, env(safe-area-inset-top)) 20px 16px;
+  display:flex; flex-direction:column;
+}
+.m-cover-rule{flex:0 0 auto; height:3px; background:var(--navy); margin-bottom:0;}
+.m-cover-mid{
+  flex:1 1 auto; min-height:0;
+  display:flex; flex-direction:column; justify-content:space-evenly;
+  padding:6px 0;
+}
+.m-cover-kicker{font-size:11px; letter-spacing:.11em; color:var(--muted); margin-bottom:12px; white-space:nowrap;}
+.m-cover-kicker b{color:var(--navy); font-weight:700;}
+.m-cover-kicker .sep{color:var(--rule); margin:0 6px;}
+.m-cover h1{font-family:var(--font-serif); font-size:29px; line-height:1.28; font-weight:700; color:var(--navy); margin:0 0 12px;}
+.m-cover h1 .sub-t{display:block; font-size:18px; font-weight:600; margin-top:6px; color:var(--cobalt);}
+.m-cover-bar{width:48px; height:2.5px; background:var(--cobalt); margin:0 0 14px;}
+.m-cover-desc{font-size:14.5px; line-height:1.65; color:var(--ink); margin:0;}
+.m-cover-meta{
+  display:grid; grid-template-columns:1fr 1fr; gap:14px 16px;
+  border-top:1.5px solid var(--navy); padding-top:14px;
+}
+.m-cm-k{font-size:11.5px; color:var(--muted); margin-bottom:3px;}
+.m-cm-v{font-size:14px; font-weight:600; color:var(--navy); line-height:1.4;}
+
+.m-cover-panel{
+  flex:0 0 auto; background:var(--navy); color:#FFFFFF;
+  padding:18px 20px 18px;
+}
+.m-cp-head{
+  font-size:11px; font-weight:700; letter-spacing:.14em; color:#9FB3C8;
+  border-bottom:1px solid rgba(255,255,255,.22); padding-bottom:8px; margin-bottom:12px;
+}
+.m-cp-grid{display:grid; grid-template-columns:1fr 1fr; gap:14px 16px;}
+.m-cp-item{border-left:2px solid rgba(255,255,255,.28); padding-left:10px;}
+.m-cp-item.hi{border-left-color:#7EB2E6;}
+.m-cp-k{font-size:11.5px; color:#9FB3C8; margin-bottom:3px;}
+.m-cp-v{font-size:23px; font-weight:700; color:#FFFFFF; line-height:1.15; margin-bottom:3px;}
+.m-cp-v .u{font-size:13px; font-weight:500; margin-left:2px; color:#CBD6E2;}
+.m-cp-d{font-size:12px; color:#CBD6E2; line-height:1.42;}
+.m-page.m-cover .m-src{background:var(--navy); color:#9FB3C8; border-top:0.5px solid rgba(255,255,255,.2); padding:6px 20px;}
+.m-page.m-cover .m-nav{padding-left:18px; padding-right:18px;}
+
+/* v3: 表紙の結論 */
+.nb{white-space:nowrap;}
+.m-concl{border-left:3px solid var(--cobalt); padding:1px 0 1px 12px;}
+.m-concl-k{font-size:11.5px; font-weight:700; letter-spacing:.16em; color:var(--cobalt); margin:0 0 5px;}
+.m-concl-t{font-size:21px; line-height:1.46; font-weight:700; color:var(--navy); margin:0; word-break:keep-all; line-break:strict; overflow-wrap:anywhere;}
+.m-concl-pts{list-style:none; margin:11px 0 0; padding:9px 0 0; border-top:0.75px solid var(--rule);}
+.m-concl-pts li{position:relative; padding-left:13px; font-size:13.5px; line-height:1.55; color:var(--ink); margin:0 0 4px; word-break:keep-all; line-break:strict;}
+.m-concl-pts li:last-child{margin-bottom:0;}
+.m-concl-pts li::before{content:""; position:absolute; left:0; top:.68em; width:6px; height:1.5px; background:var(--cobalt-soft);}
+@media screen and (max-width:374px) and (orientation:portrait), screen and (max-height:800px) and (orientation:portrait){
+  .m-concl-t{font-size:19.5px; line-height:1.44;}
+  .m-concl-pts{margin-top:9px; padding-top:7px;}
+  .m-concl-pts li{font-size:13px; line-height:1.5; margin-bottom:3px;}
+}
+
+
+/* v3: 表紙 — 結論ブロックを入れたぶん、縦の余白を詰めて収める（文字サイズは維持） */
+.m-page.m-cover .m-cover-top{padding-bottom:10px;}
+.m-page.m-cover .m-cover-mid{justify-content:space-between; padding:4px 0 2px;}
+.m-page.m-cover .m-cover-kicker{margin-bottom:8px;}
+.m-page.m-cover h1{margin-bottom:8px;}
+.m-page.m-cover h1 .sub-t{margin-top:4px;}
+.m-page.m-cover .m-cover-bar{margin-bottom:10px;}
+.m-page.m-cover .m-cover-meta{gap:8px 16px; padding-top:10px;}
+.m-page.m-cover .m-cm-k{margin-bottom:2px;}
+.m-page.m-cover .m-cover-panel{padding-top:14px; padding-bottom:14px;}
+.m-page.m-cover .m-cp-head{padding-bottom:6px; margin-bottom:10px;}
+.m-page.m-cover .m-cp-grid{gap:10px 16px;}
+@media screen and (max-width:374px) and (orientation:portrait), screen and (max-height:800px) and (orientation:portrait){
+  .m-page.m-cover .m-cover-top{padding-bottom:8px;}
+  .m-page.m-cover .m-cover-kicker{margin-bottom:6px;}
+  .m-page.m-cover h1{margin-bottom:6px;}
+  .m-page.m-cover .m-cover-bar{margin-bottom:8px;}
+  .m-page.m-cover .m-cover-meta{gap:6px 14px; padding-top:8px;}
+  .m-page.m-cover .m-cover-panel{padding-top:11px; padding-bottom:11px;}
+  .m-page.m-cover .m-cp-head{margin-bottom:8px;}
+  .m-page.m-cover .m-cp-grid{gap:8px 14px;}
+}
+
+/* Status banner */
+.m-status{
+  display:flex; justify-content:space-between; align-items:flex-end; gap:10px;
+  border-bottom:1px solid var(--rule); padding-bottom:10px;
+}
+.m-status-k{font-size:11.5px; font-weight:700; letter-spacing:.1em; color:var(--muted);}
+.m-status-v{font-size:28px; font-weight:700; color:var(--navy); line-height:1.12; margin-top:3px;}
+.m-status-v.warn{color:var(--crimson);}
+.m-status-d{font-size:12px; color:var(--muted); text-align:right; line-height:1.45;}
+
+/* Conclusion callout */
+.m-callout{
+  background:var(--surface); border-left:3px solid var(--cobalt);
+  padding:13px 14px;
+}
+.m-callout-lbl{font-size:11px; font-weight:700; letter-spacing:.12em; color:var(--cobalt); margin-bottom:5px;}
+.m-callout p{margin:0; font-size:14.5px; line-height:1.64; color:var(--ink);}
+.m-callout.note{background:var(--rec); padding:11px 14px;}
+.m-callout.note p{font-size:13.5px; line-height:1.56;}
+
+/* Section mini-header */
+.m-sec-h{
+  display:flex; justify-content:space-between; align-items:baseline; gap:8px;
+  border-bottom:1.5px solid var(--navy); padding-bottom:5px; margin-bottom:8px;
+}
+.m-sec-h b{font-size:14px; font-weight:700; color:var(--navy);}
+.m-sec-h span{font-size:12px; color:var(--muted); white-space:nowrap;}
+.m-cap{font-size:12px; color:var(--muted); margin:0 0 6px; line-height:1.45;}
+
+/* 2x2 KPI Grid */
+.m-kpi-grid{
+  display:grid; grid-template-columns:1fr 1fr;
+  border-top:1.5px solid var(--navy); border-bottom:1px solid var(--navy);
+}
+.m-kpi{padding:14px 10px 14px 0; border-bottom:0.5px solid var(--row);}
+.m-kpi:nth-child(2n){padding-left:14px; padding-right:0; border-left:0.5px solid var(--rule);}
+.m-kpi:nth-last-child(-n+2){border-bottom:none;}
+.m-kpi-k{font-size:12px; color:var(--muted); margin-bottom:4px;}
+.m-kpi-v{font-size:28px; font-weight:700; color:var(--navy); line-height:1.1;}
+.m-kpi-v .u{font-size:13px; font-weight:500; color:var(--muted); margin-left:2px;}
+.m-kpi-d{font-size:12.5px; color:var(--muted); margin-top:4px; line-height:1.38;}
+.m-kpi-d.warn{color:var(--crimson); font-weight:700;}
+.m-kpi-d.key{color:var(--cobalt); font-weight:700;}
+
+/* Horizontal Bullet Bars (Dev Area Progress) */
+.m-hb-legend{display:flex; flex-wrap:wrap; gap:6px 12px; font-size:11.5px; color:var(--muted); margin-bottom:2px;}
+.m-hb-legend span{display:inline-flex; align-items:center; gap:5px;}
+.m-hb-legend i.bar{display:inline-block; width:12px; height:8px; background:var(--cobalt);}
+.m-hb-legend i.bar.w{background:var(--navy);}
+.m-hb-legend i.mk{display:inline-block; width:2px; height:12px; background:var(--navy);}
+.m-hb{border-top:1.5px solid var(--navy);}
+.m-hb-row{padding:11px 0; border-bottom:0.5px solid var(--row);}
+.m-hb-row:last-child{border-bottom:1.5px solid var(--navy);}
+.m-hb-row.hl{background:var(--rec); border-left:3px solid var(--cobalt); padding:11px 10px 11px 11px;}
+.m-hb-top{display:flex; justify-content:space-between; align-items:baseline; gap:8px; margin-bottom:6px;}
+.m-hb-name{font-size:14.5px; font-weight:700; color:var(--navy);}
+.m-hb-row.hl .m-hb-name{color:var(--cobalt);}
+.m-hb-meta{font-size:12.5px; white-space:nowrap;}
+.m-hb-meta .sep{color:var(--rule); margin:0 5px;}
+.m-hb-bar{display:grid; grid-template-columns:1fr 98px; align-items:center; gap:10px;}
+.m-hb-track{position:relative; height:13px; background:#EDF1F5;}
+.m-hb-fill{height:100%; background:var(--cobalt);}
+.m-hb-fill.worst{background:var(--navy);}
+.m-hb-plan{position:absolute; top:-2px; bottom:-2px; width:2px; background:var(--navy); transform:translateX(-1px);}
+.m-hb-nums{display:flex; justify-content:flex-end; align-items:baseline; gap:5px; white-space:nowrap;}
+.m-hb-nums .a{font-size:14.5px; font-weight:700; color:var(--navy);}
+.m-hb-nums .p{font-size:11.5px; color:var(--muted);}
+
+/* Stacked summary bar (Feature Status) */
+.m-stack-bar{display:flex; height:12px; width:100%; margin-bottom:6px;}
+.m-stack-bar .s1{background:var(--navy);}
+.m-stack-bar .s2{background:var(--cobalt-soft);}
+.m-stack-bar .s3{background:var(--ctx);}
+.m-stack-leg{display:flex; justify-content:space-between; font-size:12.5px; color:var(--muted); margin-bottom:4px;}
+.m-stack-leg b{color:var(--navy); font-weight:700;}
+
+/* Feature 3-group compact list */
+.m-grp{border-top:1.5px solid var(--navy); padding-top:7px;}
+.m-grp.accent{border-top-color:var(--cobalt);}
+.m-grp-h{display:flex; justify-content:space-between; align-items:baseline; margin-bottom:4px;}
+.m-grp-t{font-size:14px; font-weight:700; color:var(--navy);}
+.m-grp.accent .m-grp-t{color:var(--cobalt);}
+.m-grp-c{font-size:12px; color:var(--muted);}
+.m-grp-c b{font-size:16px; font-weight:700; color:var(--navy); margin-right:2px;}
+.m-grp ul{list-style:none; margin:0; padding:0;}
+.m-grp li{
+  display:grid; grid-template-columns:minmax(0,1fr) auto; gap:8px;
+  font-size:13.5px; line-height:1.48; padding:6px 0;
+  border-bottom:0.5px solid var(--row); color:var(--ink);
+}
+.m-grp li:last-child{border-bottom:none;}
+.m-grp li .m{font-size:12px; color:var(--muted); white-space:nowrap;}
+.m-grp li .m.warn{color:var(--crimson); font-weight:700;}
+
+/* SVG container */
+svg.m-svg{display:block; width:100%; height:auto;}
+
+/* Clean Mobile Table */
+table.m-tbl{width:100%; border-collapse:collapse; font-size:13.5px; line-height:1.48;}
+table.m-tbl thead th{
+  text-align:left; font-size:12px; font-weight:700; color:var(--navy);
+  padding:7px 4px; border-top:1.5px solid var(--navy); border-bottom:1px solid var(--navy);
+  white-space:nowrap;
+}
+table.m-tbl thead th.r, table.m-tbl tbody td.r{text-align:right; white-space:nowrap;}
+table.m-tbl thead th.c, table.m-tbl tbody td.c{text-align:center; white-space:nowrap;}
+table.m-tbl tbody td{padding:8px 4px; border-bottom:0.5px solid var(--row); vertical-align:top; color:var(--ink);}
+table.m-tbl tbody tr:last-child td{border-bottom:1.5px solid var(--navy);}
+table.m-tbl tbody tr.hl{background:var(--rec);}
+table.m-tbl tbody tr.hl td:first-child{border-left:3px solid var(--cobalt); padding-left:6px; font-weight:700; color:var(--cobalt);}
+table.m-tbl tbody tr.tot td{font-weight:700; color:var(--navy); border-top:1px solid var(--navy);}
+table.m-tbl tbody td.warn{color:var(--crimson); font-weight:700;}
+table.m-tbl tbody td.key{color:var(--cobalt); font-weight:700;}
+table.m-tbl tbody td.muted{color:var(--muted);}
+
+/* Structured Mobile Cards (Blockers, Risks, Incidents, Decisions, Carryovers) */
+.m-cards{border-top:1.5px solid var(--navy);}
+.m-card{padding:12px 0; border-bottom:0.5px solid var(--row);}
+.m-card:last-child{border-bottom:1.5px solid var(--navy);}
+.m-card.hl{background:var(--rec); border-left:3px solid var(--cobalt); padding:13px 12px 13px 13px;}
+.m-card-top{display:flex; justify-content:space-between; align-items:baseline; gap:8px;}
+.m-card-t{font-size:15px; font-weight:700; color:var(--navy); margin:0; line-height:1.4;}
+.m-card.hl .m-card-t{color:var(--cobalt);}
+.m-tag{font-size:12px; font-weight:700; color:var(--navy); white-space:nowrap;}
+.m-tag.warn{color:var(--crimson);}
+.m-tag.key{color:var(--cobalt);}
+.m-tag.muted{color:var(--muted); font-weight:500;}
+.m-meta-line{font-size:12px; color:var(--muted); margin:4px 0 7px; line-height:1.38;}
+.m-meta-line .sep{color:var(--rule); margin:0 5px;}
+.m-kv{display:grid; grid-template-columns:40px minmax(0,1fr); gap:5px 8px; font-size:13.5px; line-height:1.52; margin:0;}
+.m-kv dt{color:var(--muted); font-size:12px; font-weight:600; padding-top:1px; white-space:nowrap;}
+.m-kv dd{margin:0; color:var(--ink);}
+.m-card-p{margin:6px 0 0; font-size:13.5px; line-height:1.55; color:var(--ink);}
+
+/* Compact Cards for Merged Short Sections (e.g. Blockers + Risks, Carryovers) */
+.m-cards.compact{border-top:none;}
+.m-cards.compact .m-card{padding:7px 0;}
+.m-cards.compact .m-card.hl{padding:8px 9px 8px 10px;}
+.m-cards.compact .m-card-t{font-size:13.5px; line-height:1.34;}
+.m-cards.compact .m-tag{font-size:11.5px;}
+.m-cards.compact .m-meta-line{font-size:11.5px; margin:2px 0 4px;}
+.m-cards.compact .m-kv{grid-template-columns:34px minmax(0,1fr); gap:2px 6px; font-size:12.5px; line-height:1.42;}
+.m-cards.compact .m-kv dt{font-size:11.5px;}
+.m-cards.compact .m-card-p{margin:3px 0 0; font-size:12.5px; line-height:1.42;}
+
+/* Decision Card */
+.m-dec{border-top:1.5px solid var(--navy);}
+.m-dec-item{padding:16px 0; border-bottom:0.5px solid var(--row);}
+.m-dec-item:last-child{border-bottom:1.5px solid var(--navy);}
+.m-dec-item.hl{background:var(--rec); border-left:3px solid var(--cobalt); padding:16px 14px 16px 15px;}
+.m-dec-bar{display:flex; justify-content:space-between; align-items:baseline; gap:8px; margin-bottom:7px; font-size:12px; color:var(--muted);}
+.m-dec-bar b{color:var(--cobalt); font-weight:700; letter-spacing:.06em;}
+.m-dec-bar .dl{color:var(--navy); font-weight:700;}
+.m-dec-q{font-size:16px; font-weight:700; color:var(--navy); line-height:1.46; margin:0 0 9px;}
+.m-dec-d{font-size:14px; line-height:1.62; color:var(--ink); margin:0;}
+.m-dec-owner{margin-top:9px; padding-top:7px; border-top:0.5px solid var(--rule); font-size:12px; color:var(--muted);}
+
+/* Action / Schedule List */
+.m-plan{border-top:1.5px solid var(--navy);}
+.m-plan-row{padding:13px 0; border-bottom:0.5px solid var(--row);}
+.m-plan-row:last-child{border-bottom:1.5px solid var(--navy);}
+.m-plan-row.hl{background:var(--rec); border-left:3px solid var(--cobalt); padding:13px 10px 13px 11px;}
+.m-plan-top{display:flex; justify-content:space-between; align-items:baseline; gap:8px;}
+.m-plan-t{font-size:14.5px; font-weight:700; color:var(--navy); line-height:1.4;}
+.m-plan-row.hl .m-plan-t{color:var(--cobalt);}
+.m-plan-r{font-size:12px; font-weight:600; color:var(--navy); white-space:nowrap;}
+.m-plan-sub{font-size:12.5px; color:var(--muted); margin-top:4px; line-height:1.44;}
+.m-plan-sub b{color:var(--ink); font-weight:500;}
+
+.m-plan.compact{border-top:none;}
+.m-plan.compact .m-plan-row{padding:6px 0;}
+.m-plan.compact .m-plan-row.hl{padding:6.5px 8px 6.5px 9px;}
+.m-plan.compact .m-plan-t{font-size:13px; line-height:1.35;}
+.m-plan.compact .m-plan-r{font-size:11.5px;}
+.m-plan.compact .m-plan-sub{font-size:11.5px; margin-top:2px; line-height:1.35;}
+
+/* Incident Timeline Steps */
+.m-tl-list{border-top:1px solid var(--navy); border-bottom:1px solid var(--navy);}
+.m-tl-step{
+  display:grid; grid-template-columns:20px 46px minmax(0,1fr); gap:6px; align-items:baseline;
+  padding:7.5px 5px; border-bottom:0.5px solid var(--row); font-size:13.5px; line-height:1.45;
+}
+.m-tl-step:last-child{border-bottom:none;}
+.m-tl-step.imp{background:var(--rec); border-left:3px solid var(--navy); padding-left:6px;}
+.m-tl-n{display:inline-block; width:17px; height:17px; line-height:17px; text-align:center; background:var(--cobalt); color:#FFFFFF; font-size:10.5px; font-weight:700;}
+.m-tl-t{font-weight:700; color:var(--navy); white-space:nowrap;}
+.m-tl-d{color:var(--ink);}
+
+/* Two-block Cause & Prevention / Checkpoints */
+.m-blocks{border-top:1.5px solid var(--navy);}
+.m-block{padding:12px 0; border-bottom:0.5px solid var(--row);}
+.m-block:last-child{border-bottom:1.5px solid var(--navy);}
+.m-block-k{font-size:12.5px; font-weight:700; color:var(--cobalt); margin-bottom:5px; letter-spacing:.04em;}
+.m-block-k span{color:var(--muted); font-weight:500; margin-left:5px;}
+.m-block p{margin:0; font-size:14px; line-height:1.6; color:var(--ink);}
+
+/* Criteria rows (Weekly p10) */
+.m-crit-list{display:flex; flex-direction:column; gap:6px; margin-top:4px;}
+.m-crit-row{display:grid; grid-template-columns:56px minmax(0,1fr); gap:8px; font-size:14px; line-height:1.52; color:var(--ink);}
+.m-crit-row b{color:var(--navy); font-weight:700;}
+.m-blocks.tall .m-block{padding:16px 0;}
+
+/* Glossary */
+.m-gloss{border-top:1.5px solid var(--navy); border-bottom:1.5px solid var(--navy);}
+.m-gloss-row{display:grid; grid-template-columns:82px minmax(0,1fr); gap:8px; padding:9px 0; border-bottom:0.5px solid var(--row); font-size:13.5px; line-height:1.5;}
+.m-gloss-row:last-child{border-bottom:none;}
+.m-gloss-row b{color:var(--navy); font-weight:700;}
+
+/* Gentle adjustments for 360x780 / shorter portrait screens so nothing clips */
+@media screen and (max-width:374px) and (orientation:portrait), screen and (max-height:800px) and (orientation:portrait){
+  .m-page{padding:0 15px;}
+  .m-head{padding-top:max(14px, env(safe-area-inset-top));}
+  .m-at{font-size:18px; margin-bottom:7px; line-height:1.35;}
+  .m-div{margin-bottom:10px;}
+  .m-body{gap:11px; padding:0 0 6px;}
+  .m-cover-top{padding:max(16px, env(safe-area-inset-top)) 16px 12px;}
+  .m-cover h1{font-size:26px; margin-bottom:9px;}
+  .m-cover h1 .sub-t{font-size:16.5px; margin-top:4px;}
+  .m-cover-bar{margin-bottom:10px;}
+  .m-cover-desc{font-size:13.5px; line-height:1.58;}
+  .m-cover-meta{gap:10px 14px; padding-top:11px;}
+  .m-cm-v{font-size:13px;}
+  .m-cover-panel{padding:14px 16px 14px;}
+  .m-cp-grid{gap:10px 14px;}
+  .m-cp-v{font-size:20px;}
+  .m-cp-d{font-size:11.5px;}
+  .m-status{padding-bottom:7px;}
+  .m-status-v{font-size:25px;}
+  .m-callout{padding:10px 12px;}
+  .m-callout p{font-size:13.5px; line-height:1.56;}
+  .m-callout.note{padding:8px 11px;}
+  .m-callout.note p{font-size:12.5px; line-height:1.48;}
+  .m-kpi{padding:10px 8px 10px 0;}
+  .m-kpi-v{font-size:24px;}
+  .m-kpi-d{font-size:11.5px;}
+  .m-hb-row{padding:8px 0;}
+  .m-hb-row.hl{padding:8px 8px 8px 9px;}
+  .m-hb-name{font-size:13.5px;}
+  .m-hb-track{height:11px;}
+  .m-grp li{font-size:13px; padding:4.5px 0;}
+  table.m-tbl{font-size:12.5px;}
+  table.m-tbl tbody td{padding:6px 3px;}
+  .m-card{padding:9px 0;}
+  .m-card.hl{padding:10px 10px 10px 11px;}
+  .m-card-t{font-size:14px;}
+  .m-kv{font-size:13px; line-height:1.46;}
+  .m-cards.compact .m-card{padding:5.5px 0;}
+  .m-cards.compact .m-card.hl{padding:6px 8px 6px 9px;}
+  .m-cards.compact .m-card-t{font-size:13px;}
+  .m-cards.compact .m-meta-line{font-size:11px; margin:1.5px 0 3px;}
+  .m-cards.compact .m-kv{font-size:12px; line-height:1.36;}
+  .m-cards.compact .m-card-p{font-size:12px; line-height:1.36;}
+  .m-dec-item{padding:12px 0;}
+  .m-dec-item.hl{padding:12px 11px 12px 12px;}
+  .m-dec-q{font-size:15px; margin-bottom:6px;}
+  .m-dec-d{font-size:13px; line-height:1.55;}
+  .m-plan-row{padding:8.5px 0;}
+  .m-plan-row.hl{padding:8.5px 9px 8.5px 10px;}
+  .m-plan-t{font-size:13.5px;}
+  .m-plan.compact .m-plan-row{padding:4.5px 0;}
+  .m-plan.compact .m-plan-row.hl{padding:5px 7px 5px 8px;}
+  .m-plan.compact .m-plan-t{font-size:12.5px;}
+  .m-plan.compact .m-plan-sub{font-size:11px;}
+  .m-tl-step{padding:5.5px 4px; font-size:12.5px;}
+  .m-block{padding:9px 0;}
+  .m-block p{font-size:13px; line-height:1.52;}
+  .m-gloss-row{padding:6.5px 0; font-size:12.5px;}
+}
+
+/* ==================================================================
+   2. LANDSCAPE & DESKTOP REPORT (.l-report)
+   ================================================================== */
+.l-report{background:#EDF1F5; min-height:100vh; padding-bottom:36px;}
+.l-topbar{
+  position:sticky; top:0; z-index:30;
+  background:#FFFFFF; border-bottom:1.5px solid var(--navy);
+  display:flex; align-items:center; justify-content:space-between; gap:12px;
+  padding:0 20px; height:44px;
+}
+.l-tb-title{font-size:12.5px; font-weight:700; color:var(--navy); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+.l-tb-tabs{display:flex; align-items:stretch; height:100%; gap:4px;}
+.l-tb-tabs button{
+  appearance:none; background:transparent; border:none; border-bottom:2.5px solid transparent;
+  padding:0 12px; font-family:var(--font-sans); font-size:12px; font-weight:600; color:var(--muted);
+  cursor:pointer; white-space:nowrap;
+}
+.l-tb-tabs button:hover{color:var(--navy);}
+.l-tb-tabs button.active{color:var(--cobalt); border-bottom-color:var(--cobalt); font-weight:700;}
+.l-tb-ctrl{display:flex; align-items:center; gap:6px; flex-shrink:0;}
+.l-tb-ctrl button{
+  appearance:none; background:#FFFFFF; color:var(--navy); border:1px solid var(--rule);
+  padding:4px 10px; font-family:var(--font-sans); font-size:12px; font-weight:600; cursor:pointer;
+}
+.l-tb-ctrl button:hover{border-color:var(--navy);}
+.l-tb-ctrl button:disabled{opacity:.35; cursor:default;}
+.l-tb-cnt{font-size:12px; color:var(--muted); min-width:34px; text-align:center;}
+.l-tb-cnt b{color:var(--navy);}
+
+.l-wrap{max-width:1040px; margin:20px auto 0; padding:0 20px; display:flex; flex-direction:column; gap:20px;}
+
+/* Each Report Sheet in Landscape & Desktop */
+.l-report .page{
+  background:#FFFFFF; border:1px solid var(--rule);
+  padding:28px 34px 24px;
+  display:flex; flex-direction:column;
+  scroll-margin-top:54px;
+}
+
+/* Exact PC A4 visual language scoped under .l-report */
+.l-report .mast-top{height:3px; background:var(--navy);}
+.l-report .mast-meta{
+    display:flex; justify-content:space-between; align-items:baseline;
+    padding:6px 0 0; font-size:7.8pt; color:var(--muted); letter-spacing:.04em;
+  }
+.l-report .mast-meta .doc-type{font-weight:700; color:var(--navy); letter-spacing:.14em;}
+.l-report .mast-meta .sep{color:var(--rule); margin:0 7px;}
+.l-report h1.title{
+    font-family:var(--font-serif);
+    font-size:21pt; line-height:1.3; margin:10px 0 4px;
+    color:var(--navy); font-weight:700; letter-spacing:.01em;
+  }
+.l-report .subtitle{color:var(--muted); font-size:9pt; font-weight:400; margin:0 0 10px;}
+.l-report .mast-rule{border:0; border-top:1px solid var(--navy); margin:0 0 14px;}
+.l-report .run-head{
+    display:flex; justify-content:space-between; align-items:baseline;
+    border-top:2px solid var(--navy); border-bottom:0.75px solid var(--rule);
+    padding:5px 0; font-size:7.8pt; color:var(--muted); letter-spacing:.04em;
+    margin-bottom:14px;
+  }
+.l-report .run-head .doc-type{font-weight:700; color:var(--navy); letter-spacing:.14em;}
+.l-report .run-head .sep{color:var(--rule); margin:0 7px;}
+.l-report .conclusion{
+    border-left:3px solid var(--cobalt); background:var(--surface);
+    padding:9px 14px 10px; margin:0 0 15px;
+  }
+.l-report .conclusion .label{
+    font-size:7.6pt; font-weight:700; color:var(--cobalt);
+    letter-spacing:.16em; text-transform:uppercase;
+  }
+.l-report .conclusion p{
+    margin:3px 0 0; font-size:9.6pt; line-height:1.6;
+    font-weight:400; color:var(--ink);
+  }
+.l-report .conclusion p strong{color:var(--navy); font-weight:700;}
+.l-report .conclusion p .key{color:var(--cobalt); font-weight:700;}
+.l-report .kpi-head{display:flex; justify-content:space-between; align-items:baseline; margin:0 0 4px;}
+.l-report .kpi-head .kh-t{font-size:8pt; font-weight:700; color:var(--navy); letter-spacing:.08em;}
+.l-report .kpi-head .kh-u{font-size:7.5pt; color:var(--muted);}
+.l-report .kpi-strip{
+    display:grid; grid-template-columns:repeat(4,1fr);
+    border-top:1.5px solid var(--navy); border-bottom:1px solid var(--rule);
+    margin:0 0 16px;
+  }
+.l-report .kpi-cell{padding:8px 11px 9px; border-right:0.75px solid var(--rule);}
+.l-report .kpi-cell:first-child{padding-left:0;}
+.l-report .kpi-cell:last-child{border-right:none; padding-right:0;}
+.l-report .kpi-lbl{font-size:7.5pt; color:var(--muted); margin-bottom:2px;}
+.l-report .kpi-val{font-size:21pt; font-weight:500; color:var(--navy); line-height:1.1; letter-spacing:-.02em;}
+.l-report .kpi-val.accent{color:var(--cobalt); font-weight:600;}
+.l-report .kpi-unit{font-size:8.5pt; font-weight:400; color:var(--muted); margin-left:2px;}
+.l-report .kpi-delta{font-size:7.6pt; margin-top:2px; color:var(--muted);}
+.l-report .kpi-delta.warn{color:var(--crimson); font-weight:600;}
+.l-report .kpi-delta.key{color:var(--cobalt); font-weight:600;}
+.l-report section{margin-bottom:14px;}
+.l-report h2.action{
+    font-size:11.5pt; line-height:1.35; font-weight:700; color:var(--navy);
+    margin:0 0 8px; padding-bottom:4px; border-bottom:1px solid var(--rule);
+    position:relative;
+  }
+.l-report h2.action::after{
+    content:""; position:absolute; left:0; bottom:-1px; width:34px; height:2px; background:var(--navy);
+  }
+.l-report h2.action .no{
+    color:var(--cobalt); font-weight:700; margin-right:7px; font-variant-numeric:tabular-nums;
+  }
+.l-report .decision-box{
+    display:grid; grid-template-columns:1fr 38mm; gap:12px;
+    border-left:3px solid var(--cobalt); background:var(--surface);
+    padding:9px 13px; margin:0 0 12px;
+  }
+.l-report .db-lbl{font-size:7.5pt; font-weight:700; color:var(--cobalt); letter-spacing:.12em; margin-bottom:2px;}
+.l-report .db-q{font-size:9.6pt; font-weight:700; color:var(--navy); margin:0 0 3px; line-height:1.45;}
+.l-report .db-sub{font-size:8.2pt; font-weight:400; color:var(--ink); margin:0; line-height:1.52;}
+.l-report .db-right{
+    border-left:0.75px solid var(--rule); padding-left:11px;
+    display:flex; flex-direction:column; justify-content:center;
+  }
+.l-report .db-dl-lbl{font-size:7.3pt; color:var(--muted);}
+.l-report .db-dl-val{font-size:12pt; font-weight:700; color:var(--navy); margin:1px 0 4px;}
+.l-report .db-rev{font-size:7.6pt; color:var(--muted);}
+.l-report table.bt{width:100%; border-collapse:collapse; table-layout:fixed; margin:0 0 5px;}
+.l-report table.bt thead th{
+    font-size:8pt; font-weight:700; color:var(--navy); text-align:left;
+    padding:6px 6px; border-top:1.5px solid var(--navy); border-bottom:1px solid var(--navy);
+    background:#FFFFFF;
+  }
+.l-report table.bt tbody td{
+    font-size:8.3pt; font-weight:400; color:var(--ink);
+    padding:6.5px 6px; border-bottom:0.5px solid var(--row); vertical-align:middle; line-height:1.45;
+  }
+.l-report table.bt tbody tr:last-child td{border-bottom:1.5px solid var(--navy);}
+.l-report table.bt tbody tr.rec td{background:var(--rec);}
+.l-report table.bt tbody tr.rec td:first-child{border-left:3px solid var(--cobalt); padding-left:5px;}
+.l-report table.bt .c{text-align:center;}
+.l-report table.bt .r{text-align:right;}
+.l-report table.bt .opt-rec{color:var(--cobalt); font-weight:700;}
+.l-report table.bt .opt-name{color:var(--navy); font-weight:500;}
+.l-report table.bt .warn{color:var(--crimson); font-weight:700;}
+.l-report table.bt .muted{color:var(--muted);}
+.l-report .mini-bar-wrap{display:flex; align-items:center; gap:5px;}
+.l-report .mini-track{position:relative; flex:1; height:7px; background:#EEF2F5;}
+.l-report .mini-fill{height:100%; background:var(--ctx);}
+.l-report .mini-fill.rec{background:var(--cobalt);}
+.l-report .mini-target{position:absolute; top:-2px; bottom:-2px; left:66.7%; width:1px; border-left:1px dashed var(--navy);}
+.l-report .mini-num{width:38px; white-space:nowrap; text-align:right; font-weight:500; color:var(--navy); font-size:8.2pt;}
+.l-report .mini-num.rec{color:var(--cobalt); font-weight:700;}
+.l-report .note{font-size:7.5pt; color:var(--muted); margin:3px 0 0; line-height:1.5;}
+.l-report .cols-3{
+    display:grid; grid-template-columns:repeat(3,1fr); gap:14px;
+    margin-top:12px;
+  }
+.l-report .col-box{border-top:1.2px solid var(--navy); padding-top:6px;}
+.l-report .col-box.accent{border-top-color:var(--cobalt);}
+.l-report .col-no{font-size:7.2pt; font-weight:700; color:var(--cobalt); letter-spacing:.1em; margin-bottom:2px;}
+.l-report .col-h{font-size:8.8pt; font-weight:700; color:var(--navy); margin:0 0 4px; line-height:1.35;}
+.l-report .col-p{font-size:8.1pt; font-weight:400; color:var(--ink); margin:0; line-height:1.58;}
+.l-report .ex-title{font-size:9.2pt; font-weight:700; color:var(--navy); margin:0 0 1px;}
+.l-report .ex-sub{font-size:7.6pt; font-weight:400; color:var(--muted); margin:0 0 6px;}
+.l-report .ex-src{font-size:7.4pt; color:var(--muted); margin-top:4px;}
+.l-report .split-62-38{display:grid; grid-template-columns:minmax(0,1.58fr) minmax(0,1fr); gap:16px; align-items:start;}
+.l-report .tk-list{border-top:1.2px solid var(--navy); padding-top:4px;}
+.l-report .tk-item{
+    display:grid; grid-template-columns:18px 1fr; gap:5px;
+    padding:7px 0; border-bottom:0.5px solid var(--rule);
+  }
+.l-report .tk-item:last-child{border-bottom:none;}
+.l-report .tk-no{font-size:8pt; font-weight:700; color:var(--cobalt); padding-top:1px;}
+.l-report .tk-t{font-size:8.6pt; font-weight:700; color:var(--navy); margin:0 0 2px; line-height:1.38;}
+.l-report .tk-d{font-size:8pt; font-weight:400; color:var(--ink); margin:0; line-height:1.52;}
+.l-report .footer{
+    margin-top:auto;
+    border-top:0.5px solid var(--rule);
+    padding-top:5px;
+    display:flex; justify-content:space-between; align-items:baseline;
+    font-size:7.5pt; color:var(--muted);
+  }
+.l-report .footer .pg{color:var(--navy); font-weight:500;}
+.l-report body{word-break:auto-phrase; line-break:strict;}
+.l-report .nw{white-space:nowrap;}
+.l-report .sp{flex:1 1 0; min-height:0;}
+.l-report .sp.s2{flex-grow:2;}
+.l-report .warn{color:var(--crimson); font-weight:700;}
+.l-report .key{color:var(--cobalt); font-weight:700;}
+.l-report .muted{color:var(--muted);}
+.l-report .strong-n{color:var(--navy); font-weight:700;}
+.l-report table.bt td.nw, .l-report table.bt td .nw{white-space:nowrap;}
+.l-report table.bt tbody td{vertical-align:top;}
+.l-report table.bt tbody td.mid{vertical-align:middle;}
+.l-report table.bt .name{color:var(--navy); font-weight:500;}
+.l-report table.bt tr.hl td{background:var(--rec);}
+.l-report table.bt tr.hl td:first-child{border-left:3px solid var(--cobalt); padding-left:5px;}
+.l-report .status-row{display:grid; grid-template-columns:minmax(0,1fr) 40mm; gap:14px; border-left:3px solid var(--cobalt); background:var(--surface); padding:9px 14px 10px; margin:0 0 14px;}
+.l-report .status-row .label{font-size:7.6pt; font-weight:700; color:var(--cobalt); letter-spacing:.16em;}
+.l-report .status-row p{margin:3px 0 0; font-size:9.6pt; line-height:1.6; color:var(--ink);}
+.l-report .status-row p strong{color:var(--navy); font-weight:700;}
+.l-report .status-side{border-left:0.75px solid var(--rule); padding-left:12px; display:flex; flex-direction:column; justify-content:center;}
+.l-report .status-side .sl{font-size:7.3pt; color:var(--muted);}
+.l-report .status-side .sv{font-size:17pt; font-weight:700; color:var(--navy); line-height:1.2; margin:1px 0 2px;}
+.l-report .status-side .sv.warn{color:var(--crimson);}
+.l-report .status-side .sd{font-size:7.5pt; color:var(--muted); line-height:1.45;}
+.l-report .tri{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:14px;}
+.l-report .tri .col{border-top:1.5px solid var(--navy); padding-top:6px;}
+.l-report .tri .col.accent{border-top-color:var(--cobalt);}
+.l-report .tri .th{display:flex; justify-content:space-between; align-items:baseline; margin-bottom:4px;}
+.l-report .tri .tt{font-size:9pt; font-weight:700; color:var(--navy);}
+.l-report .tri .col.accent .tt{color:var(--cobalt);}
+.l-report .tri .tc{font-size:8pt; color:var(--muted);}
+.l-report .tri .tc b{font-size:12pt; font-weight:600; color:var(--navy); margin-right:2px;}
+.l-report .tri ul{list-style:none; margin:0; padding:0;}
+.l-report .tri li{font-size:8.1pt; line-height:1.45; padding:4px 0; border-bottom:0.5px solid var(--row); display:grid; grid-template-columns:minmax(0,1fr) auto; gap:6px;}
+.l-report .tri li:last-child{border-bottom:none;}
+.l-report .tri li .m{color:var(--muted); font-size:7.5pt; white-space:nowrap;}
+.l-report .sub-h{font-size:8.6pt; font-weight:700; color:var(--navy); margin:0 0 4px; padding-bottom:3px; border-bottom:0.75px solid var(--rule);}
+.l-report .sub-h .n{color:var(--cobalt); margin-right:6px;}
+.l-report .asks{border-top:1.5px solid var(--navy);}
+.l-report .ask{display:grid; grid-template-columns:22px minmax(0,1fr) 34mm; gap:8px; padding:8px 0; border-bottom:0.5px solid var(--row);}
+.l-report .ask:last-child{border-bottom:1.5px solid var(--navy);}
+.l-report .ask.hl{background:var(--rec); border-left:3px solid var(--cobalt); padding-left:6px;}
+.l-report .ask .an{font-size:8.5pt; font-weight:700; color:var(--cobalt); padding-top:1px;}
+.l-report .ask .aq{font-size:9pt; font-weight:700; color:var(--navy); margin:0 0 2px; line-height:1.45;}
+.l-report .ask .ad{font-size:8pt; color:var(--ink); margin:0; line-height:1.5;}
+.l-report .ask .ar{border-left:0.75px solid var(--rule); padding-left:10px; font-size:7.6pt; color:var(--muted); line-height:1.5;}
+.l-report .ask .ar b{display:block; font-size:9.5pt; color:var(--navy); font-weight:700; margin:1px 0 2px;}
+.l-report .two{display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:16px; align-items:start;}
+.l-report .two.w62{grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);}
+.l-report svg.chart{display:block; width:100%; height:auto;}
+.l-report .legend{display:flex; flex-wrap:wrap; gap:3px 14px; font-size:7.5pt; color:var(--muted); margin-top:4px;}
+.l-report .legend span{display:inline-flex; align-items:center; gap:5px;}
+.l-report .legend i{display:inline-block; width:10px; height:8px;}
+.l-report .legend i.ln{width:0; height:11px; border-left:1.2px dashed var(--navy); }
+.l-report .tl-keys{display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); border-top:1px solid var(--navy); border-bottom:0.5px solid var(--rule); margin-top:6px;}
+.l-report .tl-keys div{padding:5px 8px 6px; border-right:0.5px solid var(--rule); font-size:7.8pt; line-height:1.45; color:var(--ink);}
+.l-report .tl-keys div:first-child{padding-left:0;}
+.l-report .tl-keys div:last-child{border-right:none;}
+.l-report .tl-keys b{display:inline-block; color:#FFFFFF; background:var(--cobalt); font-size:7.2pt; width:13px; height:13px; line-height:13px; text-align:center; margin-right:5px;}
+.l-report .tl-keys span{display:block; font-weight:700; color:var(--navy); font-size:8.4pt; margin:1px 0 1px 18px;}
+.l-report .tl-keys div{position:relative;}
+
+/* Responsive screen typography & layout overrides for Landscape & Desktop */
+.l-report .page{
+  width:100% !important; min-height:0 !important; height:auto !important;
+  margin:0 !important; background:#FFFFFF !important;
+  border:1px solid var(--rule); box-shadow:none !important;
+  padding:26px 32px 22px !important;
+  display:flex; flex-direction:column; gap:10px;
+  scroll-margin-top:52px;
+  font-size:10.5pt; line-height:1.6;
+}
+.l-report .page-foot{
+  margin-top:14px !important; padding-top:7px !important;
+  position:static !important;
+}
+.l-report .mast-title{font-size:21pt !important;}
+.l-report .st-bar{align-items:center;}
+.l-report .kpi-val{font-size:19pt;}
+.l-report table.data-tbl, .l-report table.tbl{width:100%;}
+.l-report .two{gap:18px;}
+
+/* Phone Landscape (width ~640-960px, short height ~360-450px): full width, compact chrome */
+@media screen and (max-width:960px) and (orientation:landscape){
+  .l-report{background:#FFFFFF; padding-bottom:16px;}
+  .l-topbar{height:36px; padding:0 12px;}
+  .l-tb-title{font-size:11.5px;}
+  .l-tb-tabs button{padding:0 8px; font-size:11px;}
+  .l-tb-ctrl button{padding:2px 8px; font-size:11px;}
+  .l-wrap{max-width:100%; margin:0; padding:0; gap:0;}
+  .l-report .page{border:none; border-bottom:4px solid var(--row); padding:14px 18px 16px; scroll-margin-top:38px;}
+  .l-report .page{border:none !important; border-bottom:5px solid var(--row) !important; padding:14px 18px 16px !important; scroll-margin-top:38px; font-size:9.2pt;}
+  .l-report .mast-title{font-size:16.5pt !important;}
+  .l-report .kpi-val{font-size:15.5pt !important;}
+  .l-report .ask{grid-template-columns:18px minmax(0,1fr) 140px; gap:10px;}
+}
+
+/* Print as A4 */
+@media print{
+  @page{size:A4 portrait; margin:12mm 14mm;}
+  .m-deck, .l-topbar{display:none !important;}
+  .l-report{display:block !important; background:#FFFFFF !important; padding:0 !important;}
+  .l-wrap{max-width:100% !important; margin:0 !important; padding:0 !important; gap:0 !important;}
+  .l-report .page{border:none !important; padding:0 !important; page-break-after:always; break-after:page;}
+  .l-report .page:last-child{page-break-after:auto; break-after:auto;}
+}
+/* v3: 1ページ目の結論 */
+.nb{white-space:nowrap;}
+.status-row:has(.concl-t){grid-template-columns:minmax(0,1fr) 36mm; align-items:start;}
+.status-row:has(.concl-t) > div:first-child{display:contents;}
+.status-row .label{grid-column:1 / -1;}
+.status-row .concl-t{grid-column:1 / -1; margin:3px 0 7px; font-size:15pt; line-height:1.4; font-weight:700; color:var(--navy); word-break:auto-phrase; line-break:strict;}
+.status-row .concl-pts{grid-column:1; list-style:none; margin:0; padding:6px 0 0; border-top:0.75px solid var(--rule);}
+.status-row .concl-pts li{position:relative; padding-left:11px; margin:0 0 2px; font-size:9.3pt; line-height:1.5; color:var(--ink); word-break:auto-phrase; line-break:strict;}
+.status-row .concl-pts li:last-child{margin-bottom:0;}
+.status-row .concl-pts li::before{content:""; position:absolute; left:0; top:.7em; width:5px; height:1.5px; background:var(--cobalt-soft);}
+.status-row .concl-pts li strong{color:var(--navy); font-weight:700;}
+.status-row:has(.concl-t) .status-side{grid-column:2; grid-row:3; align-self:stretch; padding-top:6px; border-top:0.75px solid transparent;}</style>
+</head>
+<body>
+<div class="m-deck" id="m-deck">
+  <div class="m-top-bar"><div class="m-top-bar-fill" id="m-top-fill"></div></div>
+  <div class="m-track" id="m-track">
+    
+<!-- 1 表紙 -->
+<section class="m-page m-cover" data-title="表紙">
+  <div class="m-cover-top">
+    <div class="m-cover-rule"></div>
+    <div class="m-cover-mid">
+      <div class="m-cover-hero">
+        <div class="m-cover-kicker"><b>WEEKLY ENGINEERING</b><span class="sep">|</span>定期報告（週次）</div>
+        <h1>業務システム<br>週次エンジニアレポート<span class="sub-t">第51週｜2026年12月14日〜12月20日</span></h1>
+        <div class="m-cover-bar"></div>
+        <div class="m-concl">
+          <div class="m-concl-k">結論</div>
+          <p class="m-concl-t"><span class="nb">今週のシステムは</span><span class="nb">安定しています。</span><span class="nb">利用者に影響した</span><span class="nb">障害2件は、</span><span class="nb">どちらも解消済みです。</span></p>
+          <ul class="m-concl-pts">
+          <li><span class="nb">障害・不具合は3件。</span><span class="nb">残る1件は</span><span class="nb">利用者に影響しない</span><span class="nb">軽微なもの。</span></li>
+          <li><span class="nb">判断してほしいことは</span><span class="nb">1件</span><span class="nb">（監視アラートの</span><span class="nb">通知条件の見直し、</span><span class="nb">12月25日まで）。</span></li>
+          </ul>
+        </div>
+      </div>
+      <div class="m-cover-meta">
+        <div><div class="m-cm-k">対象システム</div><div class="m-cm-v">受注・在庫・請求の社内業務システム</div></div>
+        <div><div class="m-cm-k">報告先</div><div class="m-cm-v">部門長・システム責任者</div></div>
+        <div><div class="m-cm-k">報告日</div><div class="m-cm-v num">2026年12月21日</div></div>
+        <div><div class="m-cm-k">報告元</div><div class="m-cm-v">システム運用・開発チーム</div></div>
+      </div>
+    </div>
+  </div>
+  <aside class="m-cover-panel">
+    <div class="m-cp-head">WEEKLY SNAPSHOT｜今週の要点</div>
+    <div class="m-cp-grid">
+      <div class="m-cp-item hi">
+        <div class="m-cp-k">システム状況</div>
+        <div class="m-cp-v">安定</div>
+        <div class="m-cp-d">影響のあった障害は解消済み</div>
+      </div>
+      <div class="m-cp-item">
+        <div class="m-cp-k">障害・不具合</div>
+        <div class="m-cp-v num">3<span class="u">件</span></div>
+        <div class="m-cp-d">重大1・中1・低1（前週2件）</div>
+      </div>
+      <div class="m-cp-item">
+        <div class="m-cp-k">解消済み</div>
+        <div class="m-cp-v num">2<span class="u">/ 3 件</span></div>
+        <div class="m-cp-d">利用者影響のあった2件は解消</div>
+      </div>
+      <div class="m-cp-item">
+        <div class="m-cp-k">本番リリース</div>
+        <div class="m-cp-v num">2<span class="u">回</span></div>
+        <div class="m-cp-d">いずれも予定どおり完了</div>
+      </div>
+    </div>
+  </aside>
+  <div class="m-src">※本資料の数値・名称・日程はフォーマット確認用のサンプルデータです。</div>
+  <nav class="m-nav" aria-label="ページ送り"></nav>
+</section>
+
+<!-- 2 今週の要点 -->
+<section class="m-page" data-title="今週の要点">
+  <div class="m-head">
+    <div class="m-kicker">WEEKLY SUMMARY<span class="sep">|</span>今週の要点</div>
+    <h2 class="m-at">利用者に影響した障害2件は解消済みで、ご判断いただきたいことは1件です</h2>
+    <div class="m-div"></div>
+  </div>
+  <div class="m-body spaced">
+    <div class="m-status">
+      <div><div class="m-status-k">今週のシステム状況</div><div class="m-status-v">安定</div></div>
+      <div class="m-status-d">凡例：安定／注意／要対応<br>影響のあった障害は解消済み</div>
+    </div>
+    <div class="m-callout">
+      <div class="m-callout-lbl">SUMMARY｜要点</div>
+      <p>今週の障害・不具合は<strong>3件</strong>で、うち利用者影響のあった2件は<span class="key">解消済み</span>です。最大のものは12/15の決済結果反映遅延（重大・約40分）で、同日中に修正版を公開し翌営業日に再発なしを確認。ご判断いただきたいことは<strong>1件</strong>（夜間低アラートの通知見直し、12/25まで）です。</p>
+    </div>
+    <div>
+      <div class="m-sec-h"><b>今週の主要指標</b><span class="num">12/14〜12/20</span></div>
+      <div class="m-kpi-grid">
+        <div class="m-kpi">
+          <div class="m-kpi-k">障害・不具合の発生</div>
+          <div class="m-kpi-v num">3<span class="u">件</span></div>
+          <div class="m-kpi-d">重大1・中1・低1（前週2件）</div>
+        </div>
+        <div class="m-kpi">
+          <div class="m-kpi-k">解消済み</div>
+          <div class="m-kpi-v num">2<span class="u">/ 3 件</span></div>
+          <div class="m-kpi-d key">影響のあった2件は解消</div>
+        </div>
+        <div class="m-kpi">
+          <div class="m-kpi-k">対応継続（持ち越し）</div>
+          <div class="m-kpi-v num">1<span class="u">件</span></div>
+          <div class="m-kpi-d">低（ログの重複出力）</div>
+        </div>
+        <div class="m-kpi">
+          <div class="m-kpi-k">本番リリース</div>
+          <div class="m-kpi-v num">2<span class="u">回</span></div>
+          <div class="m-kpi-d">いずれも予定どおり完了</div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="m-src">出所：監視ツール・課題管理ツール・リリース記録｜※サンプルデータ</div>
+  <nav class="m-nav" aria-label="ページ送り"></nav>
+</section>
+
+<!-- 3 障害・不具合と対応 -->
+<section class="m-page" data-title="障害・不具合と対応">
+  <div class="m-head">
+    <div class="m-kicker">INCIDENTS<span class="sep">|</span>01 障害・不具合と対応</div>
+    <h2 class="m-at">利用者影響のあった2件は解消済み、残る1件は軽微なものです</h2>
+    <div class="m-div"></div>
+  </div>
+  <div class="m-body">
+    <div class="m-cards">
+      <div class="m-card hl">
+        <div class="m-card-top">
+          <h3 class="m-card-t">決済結果の反映遅延</h3>
+          <span class="m-tag warn">重大｜解消</span>
+        </div>
+        <div class="m-meta-line num">発生：12/15 10:20〜11:00</div>
+        <dl class="m-kv">
+          <dt>影響</dt><dd>注文約120件が最大40分間「入金待ち」表示（受注業務は継続）</dd>
+          <dt>原因</dt><dd>外部決済の応答遅延時に結果の再取得が行われなかった</dd>
+          <dt>対応</dt><dd>再取得処理を追加（12/16リリース）。12/17再発なし確認</dd>
+        </dl>
+      </div>
+      <div class="m-card">
+        <div class="m-card-top">
+          <h3 class="m-card-t">管理画面の検索が0件になる</h3>
+          <span class="m-tag">中｜解消</span>
+        </div>
+        <div class="m-meta-line num">発生：12/17 14:05</div>
+        <dl class="m-kv">
+          <dt>影響</dt><dd>社内オペレーターが特定条件の組合せで検索不可（約2時間）</dd>
+          <dt>原因</dt><dd>検索条件の組合せ処理の不具合</dd>
+          <dt>対応</dt><dd>修正を12/19のリリースに含めて公開</dd>
+        </dl>
+      </div>
+      <div class="m-card">
+        <div class="m-card-top">
+          <h3 class="m-card-t">ログの重複出力</h3>
+          <span class="m-tag muted">低｜対応中</span>
+        </div>
+        <div class="m-meta-line num">発生：12/18 09:30</div>
+        <dl class="m-kv">
+          <dt>影響</dt><dd>利用者影響なし。監視アラートが重複通知される</dd>
+          <dt>対応</dt><dd>設定重複を暫定対応済み。恒久対応は12/25予定</dd>
+        </dl>
+      </div>
+    </div>
+  </div>
+  <div class="m-src">出所：課題管理ツール・監視ツール｜※サンプルデータ</div>
+  <nav class="m-nav" aria-label="ページ送り"></nav>
+</section>
+
+<!-- 4 ご判断いただきたいこと -->
+<section class="m-page" data-title="ご判断いただきたいこと">
+  <div class="m-head">
+    <div class="m-kicker">DECISION REQUESTED<span class="sep">|</span>02 ご判断いただきたいこと</div>
+    <h2 class="m-at">監視アラートの通知条件を見直すかどうか、12月25日までにご判断ください</h2>
+    <div class="m-div"></div>
+  </div>
+  <div class="m-body">
+    <div class="m-dec">
+      <div class="m-dec-item hl">
+        <div class="m-dec-bar"><b>YES / NO｜可逆</b><span class="dl">判断期限：12月25日</span></div>
+        <p class="m-dec-q">夜間（22時〜翌7時）の「低」アラートを、即時通知から翌朝のまとめ通知へ変更してよいですか？</p>
+        <p class="m-dec-d">今週、夜間の低アラートが1人あたり週12件通知され、対応が必要だったものはありませんでした。「重大」「中」は引き続き夜間も即時通知します。変更後1か月で効果を確認し、必要なら元に戻せます。<br><span class="muted">判断者：システム責任者</span></p>
+      </div>
+    </div>
+    <div class="m-blocks">
+      <div class="m-block">
+        <div class="m-block-k">01｜影響<span>影響のあった障害はすべて解消</span></div>
+        <p>重大1件・中1件はいずれも修正版を公開済みで、解消後の再発はありません。</p>
+      </div>
+      <div class="m-block">
+        <div class="m-block-k">02｜改善<span>改善3件・リリース2回</span></div>
+        <p>リリース準備の自動化など改善を3件実施しました（詳細は8ページ目）。</p>
+      </div>
+      <div class="m-block">
+        <div class="m-block-k">03｜持ち越し<span>持ち越しは3件</span></div>
+        <p>ログ重複の恒久対応、監視通知の判断、年末の変更凍結準備を翌週へ持ち越します。</p>
+      </div>
+    </div>
+  </div>
+  <div class="m-src">出所：監視ツール・課題管理ツール｜※サンプルデータ</div>
+  <nav class="m-nav" aria-label="ページ送り"></nav>
+</section>
+
+<!-- 5 重大障害の経過（モバイル最適化タイムラインSVG付き！） -->
+<section class="m-page" data-title="重大障害の経過">
+  <div class="m-head">
+    <div class="m-kicker">MAJOR INCIDENT<span class="sep">|</span>03 重大障害の経過</div>
+    <h2 class="m-at">重大障害の影響は約40分で、修正版の公開後に再発はありません</h2>
+    <div class="m-div"></div>
+  </div>
+  <div class="m-body">
+    <div>
+      <svg class="m-svg" viewBox="0 0 354 84" role="img" aria-label="重大障害の時系列 10時〜12時"><text x="124.0" y="14" font-size="9.5" font-weight="700" fill="#051C2C" text-anchor="middle">利用者影響 約40分（10:20〜11:00）</text><line x1="71.0" y1="19" x2="177.0" y2="19" stroke="#051C2C" stroke-width="1.2"/><rect x="71.0" y="35" width="106.0" height="22" fill="#051C2C"/><line x1="18" y1="46" x2="336" y2="46" stroke="#9AA7B4" stroke-width="1.1"/><line x1="18.0" y1="57" x2="18.0" y2="62" stroke="#9AA7B4" stroke-width="0.9"/><text x="18.0" y="74" font-size="9" fill="#5F6C7B" text-anchor="middle">10:00</text><line x1="97.5" y1="57" x2="97.5" y2="62" stroke="#9AA7B4" stroke-width="0.9"/><text x="97.5" y="74" font-size="9" fill="#5F6C7B" text-anchor="middle">10:30</text><line x1="177.0" y1="57" x2="177.0" y2="62" stroke="#9AA7B4" stroke-width="0.9"/><text x="177.0" y="74" font-size="9" fill="#5F6C7B" text-anchor="middle">11:00</text><line x1="256.5" y1="57" x2="256.5" y2="62" stroke="#9AA7B4" stroke-width="0.9"/><text x="256.5" y="74" font-size="9" fill="#5F6C7B" text-anchor="middle">11:30</text><line x1="336.0" y1="57" x2="336.0" y2="62" stroke="#9AA7B4" stroke-width="0.9"/><text x="336.0" y="74" font-size="9" fill="#5F6C7B" text-anchor="middle">12:00</text><circle cx="31.2" cy="46" r="8" fill="#FFFFFF" stroke="#003A70" stroke-width="1.6"/><text x="31.2" y="49.3" font-size="9.5" font-weight="700" fill="#003A70" text-anchor="middle">1</text><circle cx="71.0" cy="46" r="8" fill="#FFFFFF" stroke="#003A70" stroke-width="1.6"/><text x="71.0" y="49.3" font-size="9.5" font-weight="700" fill="#003A70" text-anchor="middle">2</text><circle cx="110.8" cy="46" r="8" fill="#FFFFFF" stroke="#003A70" stroke-width="1.6"/><text x="110.8" y="49.3" font-size="9.5" font-weight="700" fill="#003A70" text-anchor="middle">3</text><circle cx="177.0" cy="46" r="8" fill="#FFFFFF" stroke="#003A70" stroke-width="1.6"/><text x="177.0" y="49.3" font-size="9.5" font-weight="700" fill="#003A70" text-anchor="middle">4</text><circle cx="283.0" cy="46" r="8" fill="#FFFFFF" stroke="#003A70" stroke-width="1.6"/><text x="283.0" y="49.3" font-size="9.5" font-weight="700" fill="#003A70" text-anchor="middle">5</text></svg>
+    </div>
+    <div class="m-tl-list">
+      <div class="m-tl-step"><span class="m-tl-n">1</span><span class="m-tl-t num">10:05</span><span class="m-tl-d">外部サービスの応答遅延が始まる</span></div>
+      <div class="m-tl-step imp"><span class="m-tl-n">2</span><span class="m-tl-t num">10:20</span><span class="m-tl-d">反映遅延を検知（監視アラート）</span></div>
+      <div class="m-tl-step imp"><span class="m-tl-n">3</span><span class="m-tl-t num">10:35</span><span class="m-tl-d">原因を特定し、暫定対応を開始</span></div>
+      <div class="m-tl-step imp"><span class="m-tl-n">4</span><span class="m-tl-t num">11:00</span><span class="m-tl-d">反映が正常に戻り、影響終了</span></div>
+      <div class="m-tl-step"><span class="m-tl-n">5</span><span class="m-tl-t num">11:40</span><span class="m-tl-d">影響注文の状態確認（12/16修正・12/17再発なし）</span></div>
+    </div>
+    <div class="m-blocks">
+      <div class="m-block">
+        <div class="m-block-k">原因<span>なぜ起きたか</span></div>
+        <p>外部決済の応答遅延時に結果を取り直す処理がなく、決済済みの注文も画面上は「入金待ち」のまま残りました。</p>
+      </div>
+      <div class="m-block">
+        <div class="m-block-k">再発防止<span>同じことを繰り返さないために</span></div>
+        <p>応答遅延時に自動で結果を取り直す処理を追加（12/16）。外部サービスの応答時間も監視項目に追加しました。</p>
+      </div>
+    </div>
+  </div>
+  <div class="m-src">出所：監視ツール・障害対応記録（12/15）｜※サンプルデータ</div>
+  <nav class="m-nav" aria-label="ページ送り"></nav>
+</section>
+
+<!-- 6 障害・不具合の推移 -->
+<section class="m-page" data-title="障害・不具合の推移">
+  <div class="m-head">
+    <div class="m-kicker">TREND<span class="sep">|</span>04 週別の障害件数</div>
+    <h2 class="m-at">障害・不具合は直近6週で週2〜3件の範囲で、今週は重大が1件発生しました</h2>
+    <div class="m-div"></div>
+  </div>
+  <div class="m-body">
+    <div>
+      <div class="m-hb-legend" style="margin-bottom:4px;">
+        <span><i class="bar w"></i>重大</span>
+        <span><i class="bar" style="background:#5C7D9E"></i>中</span>
+        <span><i class="bar" style="background:#C8D0D8"></i>低</span>
+      </div>
+      <svg class="m-svg" viewBox="0 0 354 196" role="img" aria-label="週別の障害・不具合件数"><line x1="26" y1="166.0" x2="340" y2="166.0" stroke="#9AA7B4" stroke-width="0.8"/><text x="20" y="169.5" font-size="9.5" fill="#5F6C7B" text-anchor="end">0</text><line x1="26" y1="130.0" x2="340" y2="130.0" stroke="#E8EDF1" stroke-width="0.8"/><text x="20" y="133.5" font-size="9.5" fill="#5F6C7B" text-anchor="end">1</text><line x1="26" y1="94.0" x2="340" y2="94.0" stroke="#E8EDF1" stroke-width="0.8"/><text x="20" y="97.5" font-size="9.5" fill="#5F6C7B" text-anchor="end">2</text><line x1="26" y1="58.0" x2="340" y2="58.0" stroke="#E8EDF1" stroke-width="0.8"/><text x="20" y="61.5" font-size="9.5" fill="#5F6C7B" text-anchor="end">3</text><line x1="26" y1="22.0" x2="340" y2="22.0" stroke="#E8EDF1" stroke-width="0.8"/><text x="20" y="25.5" font-size="9.5" fill="#5F6C7B" text-anchor="end">4</text><rect x="38.2" y="130.0" width="28" height="36.0" fill="#C8D0D8"/><text x="52.2" y="151.8" font-size="10" font-weight="700" fill="#2C353D" text-anchor="middle">1</text><rect x="38.2" y="94.0" width="28" height="36.0" fill="#5C7D9E"/><text x="52.2" y="115.8" font-size="10" font-weight="700" fill="#FFFFFF" text-anchor="middle">1</text><text x="52.2" y="88.0" font-size="11" font-weight="700" fill="#051C2C" text-anchor="middle">2</text><text x="52.2" y="183.0" font-size="9.5" font-weight="400" fill="#5F6C7B" text-anchor="middle">第46週</text><rect x="90.5" y="130.0" width="28" height="36.0" fill="#C8D0D8"/><text x="104.5" y="151.8" font-size="10" font-weight="700" fill="#2C353D" text-anchor="middle">1</text><rect x="90.5" y="58.0" width="28" height="72.0" fill="#5C7D9E"/><text x="104.5" y="97.8" font-size="10" font-weight="700" fill="#FFFFFF" text-anchor="middle">2</text><text x="104.5" y="52.0" font-size="11" font-weight="700" fill="#051C2C" text-anchor="middle">3</text><text x="104.5" y="183.0" font-size="9.5" font-weight="400" fill="#5F6C7B" text-anchor="middle">第47週</text><rect x="142.8" y="130.0" width="28" height="36.0" fill="#C8D0D8"/><text x="156.8" y="151.8" font-size="10" font-weight="700" fill="#2C353D" text-anchor="middle">1</text><rect x="142.8" y="94.0" width="28" height="36.0" fill="#5C7D9E"/><text x="156.8" y="115.8" font-size="10" font-weight="700" fill="#FFFFFF" text-anchor="middle">1</text><rect x="142.8" y="58.0" width="28" height="36.0" fill="#051C2C"/><text x="156.8" y="79.8" font-size="10" font-weight="700" fill="#FFFFFF" text-anchor="middle">1</text><text x="156.8" y="52.0" font-size="11" font-weight="700" fill="#051C2C" text-anchor="middle">3</text><text x="156.8" y="183.0" font-size="9.5" font-weight="400" fill="#5F6C7B" text-anchor="middle">第48週</text><rect x="195.2" y="130.0" width="28" height="36.0" fill="#C8D0D8"/><text x="209.2" y="151.8" font-size="10" font-weight="700" fill="#2C353D" text-anchor="middle">1</text><rect x="195.2" y="94.0" width="28" height="36.0" fill="#5C7D9E"/><text x="209.2" y="115.8" font-size="10" font-weight="700" fill="#FFFFFF" text-anchor="middle">1</text><text x="209.2" y="88.0" font-size="11" font-weight="700" fill="#051C2C" text-anchor="middle">2</text><text x="209.2" y="183.0" font-size="9.5" font-weight="400" fill="#5F6C7B" text-anchor="middle">第49週</text><rect x="247.5" y="130.0" width="28" height="36.0" fill="#C8D0D8"/><text x="261.5" y="151.8" font-size="10" font-weight="700" fill="#2C353D" text-anchor="middle">1</text><rect x="247.5" y="94.0" width="28" height="36.0" fill="#5C7D9E"/><text x="261.5" y="115.8" font-size="10" font-weight="700" fill="#FFFFFF" text-anchor="middle">1</text><text x="261.5" y="88.0" font-size="11" font-weight="700" fill="#051C2C" text-anchor="middle">2</text><text x="261.5" y="183.0" font-size="9.5" font-weight="400" fill="#5F6C7B" text-anchor="middle">第50週</text><rect x="299.8" y="130.0" width="28" height="36.0" fill="#C8D0D8"/><text x="313.8" y="151.8" font-size="10" font-weight="700" fill="#2C353D" text-anchor="middle">1</text><rect x="299.8" y="94.0" width="28" height="36.0" fill="#5C7D9E"/><text x="313.8" y="115.8" font-size="10" font-weight="700" fill="#FFFFFF" text-anchor="middle">1</text><rect x="299.8" y="58.0" width="28" height="36.0" fill="#051C2C"/><text x="313.8" y="79.8" font-size="10" font-weight="700" fill="#FFFFFF" text-anchor="middle">1</text><text x="313.8" y="52.0" font-size="11" font-weight="700" fill="#003A70" text-anchor="middle">3</text><text x="313.8" y="183.0" font-size="9.5" font-weight="700" fill="#003A70" text-anchor="middle">第51週</text></svg>
+    </div>
+    <div class="m-blocks">
+      <div class="m-block">
+        <div class="m-block-k">01｜件数は週2〜3件で推移</div>
+        <p>直近6週の合計は15件で、大きな増加傾向はありません。</p>
+      </div>
+      <div class="m-block">
+        <div class="m-block-k">02｜重大は6週で2件</div>
+        <p>第48週と今週（第51週）。いずれも外部サービスとの連携部分で発生しています。</p>
+      </div>
+      <div class="m-block">
+        <div class="m-block-k">03｜外部連携の監視を強化</div>
+        <p>今週の再発防止として、外部サービスの応答時間を監視項目に追加しました。</p>
+      </div>
+    </div>
+  </div>
+  <div class="m-src">出所：課題管理ツール（重大度別の登録件数）｜※サンプルデータ</div>
+  <nav class="m-nav" aria-label="ページ送り"></nav>
+</section>
+
+<!-- 7 稼働と定常運用 -->
+<section class="m-page" data-title="稼働と定常運用">
+  <div class="m-head">
+    <div class="m-kicker">OPERATIONS<span class="sep">|</span>05 稼働と定常運用</div>
+    <h2 class="m-at">システムの稼働は安定しており、定常運用の作業も予定どおり完了しました</h2>
+    <div class="m-div"></div>
+  </div>
+  <div class="m-body spaced-2">
+    <div class="m-kpi-grid">
+      <div class="m-kpi">
+        <div class="m-kpi-k">サービス稼働率</div>
+        <div class="m-kpi-v num">99.9<span class="u">%</span></div>
+        <div class="m-kpi-d">目標 99.5%以上</div>
+      </div>
+      <div class="m-kpi">
+        <div class="m-kpi-k">利用者影響の停止時間</div>
+        <div class="m-kpi-v num">0<span class="u">分</span></div>
+        <div class="m-kpi-d">遅延はあったが停止なし</div>
+      </div>
+      <div class="m-kpi">
+        <div class="m-kpi-k">問い合わせ件数</div>
+        <div class="m-kpi-v num">14<span class="u">件</span></div>
+        <div class="m-kpi-d">前週比 +3件（障害関連5件）</div>
+      </div>
+      <div class="m-kpi">
+        <div class="m-kpi-k">バックアップ成功率</div>
+        <div class="m-kpi-v num">100<span class="u">%</span></div>
+        <div class="m-kpi-d num">7日 / 7日</div>
+      </div>
+    </div>
+    <div>
+      <div class="m-sec-h"><b>今週の定常運用作業</b><span>すべて完了</span></div>
+      <div class="m-plan">
+        <div class="m-plan-row">
+          <div class="m-plan-top"><span class="m-plan-t">バックアップの復元テスト</span><span class="m-plan-r num">12/16・完了</span></div>
+          <div class="m-plan-sub">前日分のデータを復元し、件数・内容が一致することを確認</div>
+        </div>
+        <div class="m-plan-row">
+          <div class="m-plan-top"><span class="m-plan-t">証明書・ドメインの期限確認</span><span class="m-plan-r num">12/18・完了</span></div>
+          <div class="m-plan-sub">今後90日以内に期限を迎えるものはなし</div>
+        </div>
+        <div class="m-plan-row">
+          <div class="m-plan-top"><span class="m-plan-t">脆弱性修正の適用（月次）</span><span class="m-plan-r num">12/19・完了</span></div>
+          <div class="m-plan-sub">対象3件を適用し、適用後の動作確認で問題なし</div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="m-src">出所：監視ツール・運用記録｜※サンプルデータ</div>
+  <nav class="m-nav" aria-label="ページ送り"></nav>
+</section>
+
+<!-- 8 改善とリリース（余白の分断を解消） -->
+<section class="m-page" data-title="改善とリリース">
+  <div class="m-head">
+    <div class="m-kicker">IMPROVEMENTS &amp; RELEASES<span class="sep">|</span>06 改善とリリース</div>
+    <h2 class="m-at">今週は改善を3件実施し、リリースを2回予定どおり行いました</h2>
+    <div class="m-div"></div>
+  </div>
+  <div class="m-body spaced-2">
+    <div>
+      <div class="m-sec-h"><b>図表 4：今週の改善</b><span>3件</span></div>
+      <div class="m-plan">
+        <div class="m-plan-row">
+          <div class="m-plan-top"><span class="m-plan-t">リリース前チェックの自動化</span></div>
+          <div class="m-plan-sub">効果：<b>リリース準備の作業時間を約60分から約25分に短縮</b></div>
+        </div>
+        <div class="m-plan-row">
+          <div class="m-plan-top"><span class="m-plan-t">管理画面のエラーメッセージ改善</span></div>
+          <div class="m-plan-sub">効果：<b>原因と対処が分かる文言に変更し、問い合わせ削減見込み</b></div>
+        </div>
+        <div class="m-plan-row">
+          <div class="m-plan-top"><span class="m-plan-t">夜間バッチの再実行手順を手順書に追記</span></div>
+          <div class="m-plan-sub">効果：<b>担当者以外でも夜間に再実行できるようになった</b></div>
+        </div>
+      </div>
+    </div>
+    <div>
+      <div class="m-sec-h"><b>図表 5：今週のリリース・変更</b><span>本番反映</span></div>
+      <table class="m-tbl">
+        <thead><tr><th>日付</th><th>版</th><th>主な内容</th><th class="r">結果</th></tr></thead>
+        <tbody>
+          <tr><td class="num">12/16</td><td class="sn">v1.8.2</td><td>決済結果の自動再取得（重大障害の修正）</td><td class="r">正常</td></tr>
+          <tr><td class="num">12/19</td><td class="sn">v1.8.3</td><td>検索不具合の修正、エラー改善、ログ暫定対応</td><td class="r">正常</td></tr>
+          <tr><td class="num">12/19</td><td class="sn">基盤</td><td>脆弱性修正の適用（月次）</td><td class="r">正常</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <div class="m-src">出所：リリース記録・課題管理ツール｜※サンプルデータ</div>
+  <nav class="m-nav" aria-label="ページ送り"></nav>
+</section>
+
+<!-- 9 持ち越し項目と来週の予定（統合） -->
+<section class="m-page" data-title="持ち越しと来週の予定">
+  <div class="m-head">
+    <div class="m-kicker">CARRYOVER &amp; NEXT WEEK<span class="sep">|</span>07・08 持ち越しと来週の予定</div>
+    <h2 class="m-at">持ち越し3件の完了と年末の変更凍結準備を来週進めます</h2>
+    <div class="m-div"></div>
+  </div>
+  <div class="m-body">
+    <div>
+      <div class="m-sec-h"><b>翌週へ持ち越す項目</b><span>3件・期限と担当確定</span></div>
+      <div class="m-cards compact">
+        <div class="m-card">
+          <div class="m-card-top"><h3 class="m-card-t">1. ログ重複出力の恒久対応</h3><span class="m-tag muted">不具合</span></div>
+          <div class="m-meta-line">担当：運用担当<span class="sep">|</span>期限：12/25<span class="sep">|</span>暫定対応済み・出力設定を整理予定</div>
+        </div>
+        <div class="m-card hl">
+          <div class="m-card-top"><h3 class="m-card-t">2. 夜間アラートの通知条件の見直し</h3><span class="m-tag key">判断待ち</span></div>
+          <div class="m-meta-line">担当：システム責任者<span class="sep">|</span>期限：12/25<span class="sep">|</span>4ページ目参照・承認翌日に変更</div>
+        </div>
+        <div class="m-card">
+          <div class="m-card-top"><h3 class="m-card-t">3. 年末年始の変更凍結の準備</h3><span class="m-tag muted">運用</span></div>
+          <div class="m-meta-line">担当：運用リード<span class="sep">|</span>期限：12/26<span class="sep">|</span>凍結期間（12/29〜1/3）連絡体制確認中</div>
+        </div>
+      </div>
+    </div>
+    <div>
+      <div class="m-sec-h"><b>来週の予定（12/21〜12/27）</b><span>5件</span></div>
+      <div class="m-plan compact">
+        <div class="m-plan-row hl">
+          <div class="m-plan-top"><span class="m-plan-t">1. ログ重複出力の恒久対応</span><span class="m-plan-r num">12/25・運用担当</span></div>
+          <div class="m-plan-sub">目安：<b>重複通知が発生しないこと</b></div>
+        </div>
+        <div class="m-plan-row">
+          <div class="m-plan-top"><span class="m-plan-t">2. 判断後の監視通知設定の変更（承認時）</span><span class="m-plan-r num">12/26・運用担当</span></div>
+          <div class="m-plan-sub">目安：<b>設定変更と動作確認</b></div>
+        </div>
+        <div class="m-plan-row">
+          <div class="m-plan-top"><span class="m-plan-t">3. 年末年始の変更凍結期間の連絡体制を確定</span><span class="m-plan-r num">12/26・運用リード</span></div>
+          <div class="m-plan-sub">目安：<b>連絡先一覧を関係者へ共有</b></div>
+        </div>
+        <div class="m-plan-row">
+          <div class="m-plan-top"><span class="m-plan-t">4. 外部サービスの応答時間の監視しきい値調整</span><span class="m-plan-r num">12/24・開発担当</span></div>
+          <div class="m-plan-sub">目安：<b>試験通知で検知を確認</b></div>
+        </div>
+        <div class="m-plan-row">
+          <div class="m-plan-top"><span class="m-plan-t">5. 第52週 週次エンジニアレポート</span><span class="m-plan-r num">12/28・運用リード</span></div>
+          <div class="m-plan-sub">目安：<b>持ち越し項目の結果を報告</b></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="m-src">出所：課題管理ツール・運用計画｜※サンプルデータ</div>
+  <nav class="m-nav" aria-label="ページ送り"></nav>
+</section>
+
+<!-- 11 判定基準 -->
+<section class="m-page" data-title="判定基準">
+  <div class="m-head">
+    <div class="m-kicker">CRITERIA<span class="sep">|</span>判定基準</div>
+    <h2 class="m-at">重大度・状態・システム状況は、それぞれ3段階の基準で判定します</h2>
+    <div class="m-div"></div>
+  </div>
+  <div class="m-body spaced-2">
+    <div class="m-blocks tall">
+      <div class="m-block">
+        <div class="m-block-k">01｜重大度の基準<span>重大／中／低</span></div>
+        <div class="m-crit-list">
+          <div class="m-crit-row"><b>重大</b><span>主要業務が止まる、または多数の利用者に影響。</span></div>
+          <div class="m-crit-row"><b>中</b><span>一部の機能・利用者に影響。</span></div>
+          <div class="m-crit-row"><b>低</b><span>利用者への影響なし。</span></div>
+        </div>
+      </div>
+      <div class="m-block">
+        <div class="m-block-k">02｜状態の基準<span>解消／対応中／様子見</span></div>
+        <div class="m-crit-list">
+          <div class="m-crit-row"><b>解消</b><span>修正を反映し再発がないことを確認。</span></div>
+          <div class="m-crit-row"><b>対応中</b><span>修正または恒久対応が未完了。</span></div>
+          <div class="m-crit-row"><b>様子見</b><span>原因調査中。</span></div>
+        </div>
+      </div>
+      <div class="m-block">
+        <div class="m-block-k">03｜システム状況の基準<span>安定／注意／要対応</span></div>
+        <div class="m-crit-list">
+          <div class="m-crit-row"><b>安定</b><span>影響のあった障害は解消済み。</span></div>
+          <div class="m-crit-row"><b>注意</b><span>影響が続いている、または再発の恐れがある。</span></div>
+          <div class="m-crit-row"><b>要対応</b><span>判断や支援が急がれる。</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="m-src">出所：システム運用・開発チーム｜※サンプルデータ</div>
+  <nav class="m-nav" aria-label="ページ送り"></nav>
+</section>
+
+  </div>
+</div>
+<div class="l-report" id="l-report">
+  <header class="l-topbar" role="navigation" aria-label="ページ切替">
+    <div class="l-tb-title">週次エンジニアレポート（第51週）</div>
+    <div class="l-tb-tabs"><button type="button" class="active">1. 要点・障害</button><button type="button" class="">2. 経過・推移</button><button type="button" class="">3. 改善・予定</button></div>
+    <div class="l-tb-ctrl">
+      <button type="button" id="l-prev" aria-label="前のページ">‹</button>
+      <span class="l-tb-cnt num" id="l-cnt"><b>1</b>/3</span>
+      <button type="button" id="l-next" aria-label="次のページ">›</button>
+    </div>
+  </header>
+  <main class="l-wrap">
+    
+<!-- ============================================================ PAGE 1 -->
+<article id="p1" class="page">
+  <header>
+    <div class="mast-top"></div>
+    <div class="mast-meta">
+      <div><span class="doc-type">WEEKLY ENGINEERING REPORT</span><span class="sep">|</span>週次エンジニアレポート<span class="sep">|</span>定期報告（週次）</div>
+      <div class="num">2026年12月21日<span class="sep">|</span>システム運用・開発チーム</div>
+    </div>
+    <h1 class="title">業務システム 週次エンジニアレポート<br><span style="font-size:15pt;">2026年12月14日〜12月20日（第51週）</span></h1>
+    <p class="subtitle">対象システム：受注・在庫・請求の社内業務システム｜報告先：部門長・システム責任者｜対象期間：月曜〜日曜</p>
+    <hr class="mast-rule">
+  </header>
+
+  <div class="status-row">
+    <div>
+      <div class="label">WEEKLY SUMMARY｜今週の要点</div>
+      <p class="concl-t"><span class="nb">結論：</span><span class="nb">今週のシステムは</span><span class="nb">安定しています。</span><span class="nb">利用者に影響した</span><span class="nb">障害2件は、</span><span class="nb">どちらも解消済みです。</span></p>
+      <ul class="concl-pts">
+        <li>今週発生した障害・不具合は<span class="key">3件で、うち利用者に影響したものは2件、いずれも解消済み</span>です。</li>
+        <li>最も影響が大きかったのは12月15日の決済結果の反映遅延（重大度：重大）で、一部の注文が最大40分間「入金待ち」のまま表示されました。</li>
+        <li>同日中に修正版を公開し、翌営業日に再発がないことを確認しています。</li>
+        <li><strong>ご判断いただきたいことは1件</strong>（監視アラートの通知条件の見直し、12月25日まで）です。</li>
+      </ul>
+    </div>
+    <div class="status-side">
+      <div class="sl">今週のシステム状況</div>
+      <div class="sv">安定</div>
+      <div class="sd">影響のあった障害は解消済み<br>凡例：安定／注意／要対応</div>
+    </div>
+  </div>
+
+  <div class="kpi-head">
+    <span class="kh-t">今週の主要指標</span>
+    <span class="kh-u">2026年12月14日〜12月20日（監視・課題管理ツール集計）</span>
+  </div>
+  <div class="kpi-strip">
+    <div class="kpi-cell">
+      <div class="kpi-lbl">障害・不具合の発生</div>
+      <div><span class="kpi-val">3</span><span class="kpi-unit">件</span></div>
+      <div class="kpi-delta">重大1・中1・低1（前週 2件）</div>
+    </div>
+    <div class="kpi-cell">
+      <div class="kpi-lbl">解消済み</div>
+      <div><span class="kpi-val accent">2</span><span class="kpi-unit">/ 3 件</span></div>
+      <div class="kpi-delta key">利用者影響のあった2件は解消</div>
+    </div>
+    <div class="kpi-cell">
+      <div class="kpi-lbl">対応継続（翌週へ持ち越し）</div>
+      <div><span class="kpi-val">1</span><span class="kpi-unit">件</span></div>
+      <div class="kpi-delta">低（ログの重複出力）</div>
+    </div>
+    <div class="kpi-cell">
+      <div class="kpi-lbl">本番リリース</div>
+      <div><span class="kpi-val">2</span><span class="kpi-unit">回</span></div>
+      <div class="kpi-delta">いずれも予定どおり完了</div>
+    </div>
+  </div>
+
+  <section>
+    <h2 class="action"><span class="no">01</span>利用者への影響があった2件は解消済みで、残る1件は利用者に影響しない軽微なものです</h2>
+    <div class="ex-title">図表 1：今週の障害・不具合と対応状況</div>
+    <div class="ex-sub">重大度：重大＝主要業務が止まる、または多数の利用者に影響／中＝一部の機能・利用者に影響／低＝利用者への影響なし。</div>
+    <table class="bt">
+      <colgroup><col style="width:7%"><col style="width:21%"><col style="width:22%"><col style="width:19%"><col style="width:21%"><col style="width:10%"></colgroup>
+      <thead><tr><th class="c">重大度</th><th>事象（発生日時）</th><th>影響</th><th>原因</th><th>対応</th><th class="c">状態</th></tr></thead>
+      <tbody>
+        <tr class="hl"><td class="c warn">重大</td><td class="name">決済結果の反映遅延<br><span class="muted num" style="font-size:7.6pt;">12/15 10:20〜11:00</span></td><td>一部の注文（約120件）が最大40分間「入金待ち」と表示。受注業務は継続</td><td>外部決済サービスの応答遅延時に、結果の再取得が行われなかった</td><td>再取得処理を追加（12/16 リリース）。12/17に再発なしを確認</td><td class="c strong-n">解消</td></tr>
+        <tr><td class="c">中</td><td class="name">管理画面の検索が0件になる<br><span class="muted num" style="font-size:7.6pt;">12/17 14:05</span></td><td>社内オペレーターが特定条件の組み合わせで検索できない（約2時間）</td><td>検索条件の組み合わせ処理の不具合</td><td>修正を12/19のリリースに含めて公開</td><td class="c strong-n">解消</td></tr>
+        <tr><td class="c muted">低</td><td class="name">ログの重複出力<br><span class="muted num" style="font-size:7.6pt;">12/18 09:30</span></td><td>利用者への影響なし。監視アラートが重複して通知される</td><td>ログ出力設定の重複</td><td>暫定対応済み。恒久対応は12/25予定</td><td class="c">対応中</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <div class="sp"></div>
+
+  <section style="margin-bottom:6px;">
+    <h2 class="action"><span class="no">02</span>監視アラートの通知条件を見直すかどうか、12月25日までにご判断ください</h2>
+    <div class="decision-box">
+      <div>
+        <div class="db-lbl">DECISION REQUESTED｜ご判断いただきたいこと</div>
+        <p class="db-q">夜間（22時〜翌7時）の「低」のアラートを、即時通知から翌朝のまとめ通知へ変更してよいですか？（Yes / No）</p>
+        <p class="db-sub">今週、夜間の低アラートが1人あたり週12件通知され、そのうち対応が必要だったものはありませんでした。「重大」「中」は引き続き夜間も即時通知します。変更後1か月で効果を確認し、必要なら元に戻せます。</p>
+      </div>
+      <div class="db-right">
+        <div class="db-dl-lbl">判断期限</div>
+        <div class="db-dl-val num">12月25日</div>
+        <div class="db-rev">判断者：システム責任者<br>性質：可逆</div>
+      </div>
+    </div>
+    <div class="cols-3" style="margin-top:4px;">
+      <div class="col-box accent">
+        <div class="col-no">01｜影響</div>
+        <h3 class="col-h">影響のあった障害はすべて解消</h3>
+        <p class="col-p">重大1件・中1件はいずれも修正版を公開済みで、解消後の再発はありません。</p>
+      </div>
+      <div class="col-box">
+        <div class="col-no">02｜改善</div>
+        <h3 class="col-h">改善3件・リリース2回</h3>
+        <p class="col-p">リリース準備の自動化など改善を3件実施しました。詳細は3ページ目に記載しています。</p>
+      </div>
+      <div class="col-box">
+        <div class="col-no">03｜持ち越し</div>
+        <h3 class="col-h">持ち越しは3件</h3>
+        <p class="col-p">ログ重複の恒久対応、監視通知の判断、年末の変更凍結準備を翌週へ持ち越します。</p>
+      </div>
+    </div>
+  </section>
+
+  <footer class="footer">
+    <span>出所：監視ツール・課題管理ツール・リリース記録｜※サンプルデータ（フォーマット確認用。実案件の数値ではありません）</span>
+    <span class="pg num">1 / 3</span>
+  </footer>
+</article>
+
+<!-- ============================================================ PAGE 2 -->
+<article id="p2" class="page">
+  <header class="run-head">
+    <div><span class="doc-type">WEEKLY ENGINEERING REPORT</span><span class="sep">|</span>業務システム 週次エンジニアレポート（第51週）</div>
+    <div class="num">2026年12月21日</div>
+  </header>
+
+  <section>
+    <h2 class="action"><span class="no">03</span>重大障害の影響は約40分で、修正版の公開後に再発はありません</h2>
+    <div class="ex-title">図表 2：重大障害（決済結果の反映遅延）の経過と影響</div>
+    <div class="ex-sub">12月15日 10:00〜12:00。横軸は時刻。利用者への影響があった時間帯を濃紺で示します。番号は下の経過に対応します。</div>
+    <svg class="chart" viewBox="0 0 680 88" role="img" aria-label="重大障害の経過"><text x="246.7" y="24" font-size="9.5" font-weight="700" fill="#051C2C" text-anchor="middle">利用者影響 約40分（10:20〜11:00）</text><line x1="143.3" y1="28" x2="350.0" y2="28" stroke="#051C2C" stroke-width="1"/><rect x="143.3" y="33" width="206.7" height="22" fill="#051C2C"/><line x1="40" y1="44" x2="660" y2="44" stroke="#9AA7B4" stroke-width="1"/><line x1="40.0" y1="55" x2="40.0" y2="60" stroke="#9AA7B4" stroke-width="0.8"/><text x="40.0" y="72" font-size="9" fill="#5F6C7B" text-anchor="middle">10:00</text><line x1="117.5" y1="55" x2="117.5" y2="60" stroke="#9AA7B4" stroke-width="0.8"/><text x="117.5" y="72" font-size="9" fill="#5F6C7B" text-anchor="middle">10:15</text><line x1="195.0" y1="55" x2="195.0" y2="60" stroke="#9AA7B4" stroke-width="0.8"/><text x="195.0" y="72" font-size="9" fill="#5F6C7B" text-anchor="middle">10:30</text><line x1="272.5" y1="55" x2="272.5" y2="60" stroke="#9AA7B4" stroke-width="0.8"/><text x="272.5" y="72" font-size="9" fill="#5F6C7B" text-anchor="middle">10:45</text><line x1="350.0" y1="55" x2="350.0" y2="60" stroke="#9AA7B4" stroke-width="0.8"/><text x="350.0" y="72" font-size="9" fill="#5F6C7B" text-anchor="middle">11:00</text><line x1="427.5" y1="55" x2="427.5" y2="60" stroke="#9AA7B4" stroke-width="0.8"/><text x="427.5" y="72" font-size="9" fill="#5F6C7B" text-anchor="middle">11:15</text><line x1="505.0" y1="55" x2="505.0" y2="60" stroke="#9AA7B4" stroke-width="0.8"/><text x="505.0" y="72" font-size="9" fill="#5F6C7B" text-anchor="middle">11:30</text><line x1="582.5" y1="55" x2="582.5" y2="60" stroke="#9AA7B4" stroke-width="0.8"/><text x="582.5" y="72" font-size="9" fill="#5F6C7B" text-anchor="middle">11:45</text><line x1="660.0" y1="55" x2="660.0" y2="60" stroke="#9AA7B4" stroke-width="0.8"/><text x="660.0" y="72" font-size="9" fill="#5F6C7B" text-anchor="middle">12:00</text><circle cx="65.8" cy="44" r="7.5" fill="#FFFFFF" stroke="#003A70" stroke-width="1.4"/><text x="65.8" y="47.3" font-size="9" font-weight="700" fill="#003A70" text-anchor="middle">1</text><circle cx="143.3" cy="44" r="7.5" fill="#FFFFFF" stroke="#003A70" stroke-width="1.4"/><text x="143.3" y="47.3" font-size="9" font-weight="700" fill="#003A70" text-anchor="middle">2</text><circle cx="220.8" cy="44" r="7.5" fill="#FFFFFF" stroke="#003A70" stroke-width="1.4"/><text x="220.8" y="47.3" font-size="9" font-weight="700" fill="#003A70" text-anchor="middle">3</text><circle cx="350.0" cy="44" r="7.5" fill="#FFFFFF" stroke="#003A70" stroke-width="1.4"/><text x="350.0" y="47.3" font-size="9" font-weight="700" fill="#003A70" text-anchor="middle">4</text><circle cx="556.7" cy="44" r="7.5" fill="#FFFFFF" stroke="#003A70" stroke-width="1.4"/><text x="556.7" y="47.3" font-size="9" font-weight="700" fill="#003A70" text-anchor="middle">5</text></svg>
+    <div class="tl-keys">
+      <div><b class="num">1</b><span class="num">10:05</span>外部サービスの応答遅延が始まる</div>
+      <div><b class="num">2</b><span class="num">10:20</span>反映遅延を検知（監視アラート）</div>
+      <div><b class="num">3</b><span class="num">10:35</span>原因を特定し、暫定対応を開始</div>
+      <div><b class="num">4</b><span class="num">11:00</span>反映が正常に戻り、影響終了</div>
+      <div><b class="num">5</b><span class="num">11:40</span>影響を受けた注文の状態を確認</div>
+    </div>
+    <p class="note">翌日以降：12/16 再取得処理を追加してリリース／12/17 再発がないことを確認。</p>
+    <div class="two" style="margin-top:8px;">
+      <div>
+        <div class="sub-h"><span class="n">原因</span>なぜ起きたか</div>
+        <p style="font-size:8.1pt; margin:0; line-height:1.58;">外部決済サービスの応答が遅くなった際、システムが結果を待ち続け、あとから結果を取り直す処理がありませんでした。そのため、決済が済んだ注文も画面上は「入金待ち」のまま残りました。</p>
+      </div>
+      <div>
+        <div class="sub-h"><span class="n">再発防止</span>同じことを繰り返さないために</div>
+        <p style="font-size:8.1pt; margin:0; line-height:1.58;">応答が一定時間を超えた場合に結果を自動で取り直す処理を追加しました（12/16）。あわせて、外部サービスの応答時間を監視項目に加え、遅れを早く検知できるようにしました。</p>
+      </div>
+    </div>
+  </section>
+
+  <div class="sp"></div>
+
+  <section>
+    <h2 class="action"><span class="no">04</span>障害・不具合は直近6週で週2〜3件の範囲で、今週は重大が1件発生しました</h2>
+    <div class="two w62">
+      <div>
+        <div class="ex-title">図表 3：週別の障害・不具合件数（重大度別）</div>
+        <div class="ex-sub">単位：件。直近6週（第46週〜第51週）。</div>
+        <svg class="chart" viewBox="0 0 420 200" role="img" aria-label="週別の障害件数"><line x1="34" y1="170.0" x2="414" y2="170.0" stroke="#9AA7B4" stroke-width="0.8"/><text x="28" y="173.0" font-size="9" fill="#5F6C7B" text-anchor="end">0</text><line x1="34" y1="133.0" x2="414" y2="133.0" stroke="#E8EDF1" stroke-width="0.8"/><text x="28" y="136.0" font-size="9" fill="#5F6C7B" text-anchor="end">1</text><line x1="34" y1="96.0" x2="414" y2="96.0" stroke="#E8EDF1" stroke-width="0.8"/><text x="28" y="99.0" font-size="9" fill="#5F6C7B" text-anchor="end">2</text><line x1="34" y1="59.0" x2="414" y2="59.0" stroke="#E8EDF1" stroke-width="0.8"/><text x="28" y="62.0" font-size="9" fill="#5F6C7B" text-anchor="end">3</text><line x1="34" y1="22.0" x2="414" y2="22.0" stroke="#E8EDF1" stroke-width="0.8"/><text x="28" y="25.0" font-size="9" fill="#5F6C7B" text-anchor="end">4</text><rect x="50.7" y="133.0" width="30" height="37.0" fill="#C8D0D8"/><text x="65.7" y="155.0" font-size="9" font-weight="700" fill="#2C353D" text-anchor="middle">1</text><rect x="50.7" y="96.0" width="30" height="37.0" fill="#5C7D9E"/><text x="65.7" y="118.0" font-size="9" font-weight="700" fill="#FFFFFF" text-anchor="middle">1</text><text x="65.7" y="91.0" font-size="10" font-weight="700" fill="#051C2C" text-anchor="middle">2</text><text x="65.7" y="185" font-size="9.3" fill="#2C353D" font-weight="400" text-anchor="middle">第46週</text><rect x="114.0" y="133.0" width="30" height="37.0" fill="#C8D0D8"/><text x="129.0" y="155.0" font-size="9" font-weight="700" fill="#2C353D" text-anchor="middle">1</text><rect x="114.0" y="59.0" width="30" height="74.0" fill="#5C7D9E"/><text x="129.0" y="99.5" font-size="9" font-weight="700" fill="#FFFFFF" text-anchor="middle">2</text><text x="129.0" y="54.0" font-size="10" font-weight="700" fill="#051C2C" text-anchor="middle">3</text><text x="129.0" y="185" font-size="9.3" fill="#2C353D" font-weight="400" text-anchor="middle">第47週</text><rect x="177.3" y="133.0" width="30" height="37.0" fill="#C8D0D8"/><text x="192.3" y="155.0" font-size="9" font-weight="700" fill="#2C353D" text-anchor="middle">1</text><rect x="177.3" y="96.0" width="30" height="37.0" fill="#5C7D9E"/><text x="192.3" y="118.0" font-size="9" font-weight="700" fill="#FFFFFF" text-anchor="middle">1</text><rect x="177.3" y="59.0" width="30" height="37.0" fill="#051C2C"/><text x="192.3" y="81.0" font-size="9" font-weight="700" fill="#FFFFFF" text-anchor="middle">1</text><text x="192.3" y="54.0" font-size="10" font-weight="700" fill="#051C2C" text-anchor="middle">3</text><text x="192.3" y="185" font-size="9.3" fill="#2C353D" font-weight="400" text-anchor="middle">第48週</text><rect x="240.7" y="133.0" width="30" height="37.0" fill="#C8D0D8"/><text x="255.7" y="155.0" font-size="9" font-weight="700" fill="#2C353D" text-anchor="middle">1</text><rect x="240.7" y="96.0" width="30" height="37.0" fill="#5C7D9E"/><text x="255.7" y="118.0" font-size="9" font-weight="700" fill="#FFFFFF" text-anchor="middle">1</text><text x="255.7" y="91.0" font-size="10" font-weight="700" fill="#051C2C" text-anchor="middle">2</text><text x="255.7" y="185" font-size="9.3" fill="#2C353D" font-weight="400" text-anchor="middle">第49週</text><rect x="304.0" y="133.0" width="30" height="37.0" fill="#C8D0D8"/><text x="319.0" y="155.0" font-size="9" font-weight="700" fill="#2C353D" text-anchor="middle">1</text><rect x="304.0" y="96.0" width="30" height="37.0" fill="#5C7D9E"/><text x="319.0" y="118.0" font-size="9" font-weight="700" fill="#FFFFFF" text-anchor="middle">1</text><text x="319.0" y="91.0" font-size="10" font-weight="700" fill="#051C2C" text-anchor="middle">2</text><text x="319.0" y="185" font-size="9.3" fill="#2C353D" font-weight="400" text-anchor="middle">第50週</text><rect x="367.3" y="133.0" width="30" height="37.0" fill="#C8D0D8"/><text x="382.3" y="155.0" font-size="9" font-weight="700" fill="#2C353D" text-anchor="middle">1</text><rect x="367.3" y="96.0" width="30" height="37.0" fill="#5C7D9E"/><text x="382.3" y="118.0" font-size="9" font-weight="700" fill="#FFFFFF" text-anchor="middle">1</text><rect x="367.3" y="59.0" width="30" height="37.0" fill="#051C2C"/><text x="382.3" y="81.0" font-size="9" font-weight="700" fill="#FFFFFF" text-anchor="middle">1</text><text x="382.3" y="54.0" font-size="10" font-weight="700" fill="#003A70" text-anchor="middle">3</text><text x="382.3" y="185" font-size="9.3" fill="#003A70" font-weight="700" text-anchor="middle">第51週（今週）</text></svg>
+        <div class="legend">
+          <span><i style="background:#051C2C"></i>重大</span>
+          <span><i style="background:#5C7D9E"></i>中</span>
+          <span><i style="background:#C8D0D8"></i>低</span>
+        </div>
+        <div class="ex-src">出所：課題管理ツール（重大度別の登録件数）</div>
+      </div>
+      <div class="tk-list">
+        <div class="tk-item"><div class="tk-no">01</div><div><p class="tk-t">件数は週2〜3件で推移</p><p class="tk-d">直近6週の合計は15件で、大きな増加傾向はありません。</p></div></div>
+        <div class="tk-item"><div class="tk-no">02</div><div><p class="tk-t">重大は6週で2件</p><p class="tk-d">第48週と今週（第51週）。いずれも外部サービスとの連携部分で発生しています。</p></div></div>
+        <div class="tk-item"><div class="tk-no">03</div><div><p class="tk-t">外部連携の監視を強化</p><p class="tk-d">今週の再発防止として、外部サービスの応答時間を監視項目に追加しました。</p></div></div>
+      </div>
+    </div>
+  </section>
+
+  <div class="sp"></div>
+
+  <section style="margin-bottom:6px;">
+    <h2 class="action"><span class="no">05</span>システムの稼働は安定しており、定常運用の作業も予定どおり完了しました</h2>
+    <div class="kpi-strip" style="margin-bottom:10px;">
+      <div class="kpi-cell"><div class="kpi-lbl">サービス稼働率</div><div><span class="kpi-val">99.9</span><span class="kpi-unit">%</span></div><div class="kpi-delta">目標99.5%以上</div></div>
+      <div class="kpi-cell"><div class="kpi-lbl">利用者影響のあった停止時間</div><div><span class="kpi-val">0</span><span class="kpi-unit">分</span></div><div class="kpi-delta">遅延はあったが停止なし</div></div>
+      <div class="kpi-cell"><div class="kpi-lbl">問い合わせ件数</div><div><span class="kpi-val">14</span><span class="kpi-unit">件</span></div><div class="kpi-delta">前週比 +3件（障害関連 5件）</div></div>
+      <div class="kpi-cell"><div class="kpi-lbl">バックアップ成功率</div><div><span class="kpi-val">100</span><span class="kpi-unit">%</span></div><div class="kpi-delta">7日／7日</div></div>
+    </div>
+    <table class="bt">
+      <colgroup><col style="width:26%"><col style="width:14%"><col style="width:44%"><col style="width:16%"></colgroup>
+      <thead><tr><th>定常運用の作業</th><th class="c">実施日</th><th>結果</th><th class="c">状態</th></tr></thead>
+      <tbody>
+        <tr><td class="name">バックアップの復元テスト</td><td class="c num">12/16</td><td>前日分のデータを復元し、件数・内容が一致することを確認</td><td class="c">完了</td></tr>
+        <tr><td class="name">証明書・ドメインの期限確認</td><td class="c num">12/18</td><td>今後90日以内に期限を迎えるものはなし</td><td class="c">完了</td></tr>
+        <tr><td class="name">脆弱性修正の適用（月次）</td><td class="c num">12/19</td><td>対象3件を適用し、適用後の動作確認で問題なし</td><td class="c">完了</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <footer class="footer">
+    <span>出所：監視ツール・課題管理ツール・運用記録｜※サンプルデータ（フォーマット確認用。実案件の数値ではありません）</span>
+    <span class="pg num">2 / 3</span>
+  </footer>
+</article>
+
+<!-- ============================================================ PAGE 3 -->
+<article id="p3" class="page">
+  <header class="run-head">
+    <div><span class="doc-type">WEEKLY ENGINEERING REPORT</span><span class="sep">|</span>業務システム 週次エンジニアレポート（第51週）</div>
+    <div class="num">2026年12月21日</div>
+  </header>
+
+  <section>
+    <h2 class="action"><span class="no">06</span>今週は改善を3件実施し、リリースを2回予定どおり行いました</h2>
+    <div class="two">
+      <div>
+        <div class="ex-title">図表 4：今週の改善</div>
+        <div class="ex-sub">性能・運用・使いやすさの改善。</div>
+        <table class="bt">
+          <colgroup><col style="width:40%"><col style="width:60%"></colgroup>
+          <thead><tr><th>改善内容</th><th>効果</th></tr></thead>
+          <tbody>
+            <tr><td class="name">リリース前チェックの自動化</td><td>リリース準備の作業時間を約60分から約25分に短縮</td></tr>
+            <tr><td class="name">管理画面のエラーメッセージ改善</td><td>原因と対処が分かる文言に変更し、問い合わせを減らせる見込み</td></tr>
+            <tr><td class="name">夜間バッチの再実行手順を手順書に追記</td><td>担当者以外でも夜間に再実行できるようになった</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div>
+        <div class="ex-title">図表 5：今週のリリース・変更</div>
+        <div class="ex-sub">本番環境への反映。</div>
+        <table class="bt">
+          <colgroup><col style="width:16%"><col style="width:18%"><col style="width:50%"><col style="width:16%"></colgroup>
+          <thead><tr><th class="c">日付</th><th>版</th><th>主な内容</th><th class="c">結果</th></tr></thead>
+          <tbody>
+            <tr><td class="c num">12/16</td><td class="num">v1.8.2</td><td>決済結果の自動再取得（重大障害の修正）</td><td class="c">正常</td></tr>
+            <tr><td class="c num">12/19</td><td class="num">v1.8.3</td><td>検索不具合の修正、エラーメッセージ改善、ログ重複の暫定対応</td><td class="c">正常</td></tr>
+            <tr><td class="c num">12/19</td><td class="muted">基盤</td><td>脆弱性修正の適用（月次）</td><td class="c">正常</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <div class="sp"></div>
+
+  <section>
+    <h2 class="action"><span class="no">07</span>翌週へ持ち越す項目は3件で、いずれも期限と担当を決めています</h2>
+    <table class="bt">
+      <colgroup><col style="width:5%"><col style="width:33%"><col style="width:12%"><col style="width:27%"><col style="width:13%"><col style="width:10%"></colgroup>
+      <thead><tr><th class="c">#</th><th>持ち越し項目</th><th class="c">区分</th><th>現状</th><th>担当</th><th class="c">期限</th></tr></thead>
+      <tbody>
+        <tr><td class="c num">1</td><td class="name">ログ重複出力の恒久対応</td><td class="c">不具合</td><td>暫定対応済み。設定の整理を実施予定</td><td>運用担当</td><td class="c num">12/25</td></tr>
+        <tr class="hl"><td class="c num">2</td><td class="name">夜間アラートの通知条件の見直し</td><td class="c">判断待ち</td><td>システム責任者の判断待ち（1ページ目参照）</td><td>システム責任者</td><td class="c num">12/25</td></tr>
+        <tr><td class="c num">3</td><td class="name">年末年始の変更凍結の準備</td><td class="c">運用</td><td>凍結期間（12/29〜1/3）の連絡体制を確認中</td><td>運用リード</td><td class="c num">12/26</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <div class="sp"></div>
+
+  <section>
+    <h2 class="action"><span class="no">08</span>来週（12月21日〜12月27日）は、持ち越し項目の完了と年末の変更凍結準備を進めます</h2>
+    <table class="bt">
+      <colgroup><col style="width:5%"><col style="width:40%"><col style="width:16%"><col style="width:12%"><col style="width:27%"></colgroup>
+      <thead><tr><th class="c">#</th><th>予定している作業</th><th>担当</th><th class="c">期限</th><th>完了の目安</th></tr></thead>
+      <tbody>
+        <tr class="hl"><td class="c num">1</td><td class="name">ログ重複出力の恒久対応</td><td>運用担当</td><td class="c num">12/25</td><td>重複通知が発生しないこと</td></tr>
+        <tr><td class="c num">2</td><td class="name">判断後の監視通知設定の変更（承認された場合）</td><td>運用担当</td><td class="c num">12/26</td><td>設定変更と動作確認</td></tr>
+        <tr><td class="c num">3</td><td class="name">年末年始の変更凍結期間の連絡体制を確定</td><td>運用リード</td><td class="c num">12/26</td><td>連絡先一覧を関係者へ共有</td></tr>
+        <tr><td class="c num">4</td><td class="name">外部サービスの応答時間の監視しきい値を調整</td><td>開発担当</td><td class="c num">12/24</td><td>試験通知で検知を確認</td></tr>
+        <tr><td class="c num">5</td><td class="name">第52週 週次エンジニアレポート</td><td>運用リード</td><td class="c num">12/28</td><td>持ち越し項目の結果を報告</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <div class="sp"></div>
+
+  <section style="margin-bottom:6px;">
+    <div class="cols-3" style="margin-top:0;">
+      <div class="col-box accent">
+        <div class="col-no">01｜重大度の基準</div>
+        <h3 class="col-h">重大／中／低</h3>
+        <p class="col-p">重大：主要業務が止まる、または多数の利用者に影響。中：一部の機能・利用者に影響。低：利用者への影響なし。</p>
+      </div>
+      <div class="col-box">
+        <div class="col-no">02｜状態の基準</div>
+        <h3 class="col-h">解消／対応中／様子見</h3>
+        <p class="col-p">解消：修正を反映し再発がないことを確認。対応中：修正または恒久対応が未完了。様子見：原因調査中。</p>
+      </div>
+      <div class="col-box">
+        <div class="col-no">03｜システム状況の基準</div>
+        <h3 class="col-h">安定／注意／要対応</h3>
+        <p class="col-p">安定：影響のあった障害は解消済み。注意：影響が続いている、または再発の恐れがある。要対応：判断や支援が急がれる。</p>
+      </div>
+    </div>
+  </section>
+
+  <footer class="footer">
+    <span>出所：課題管理ツール・リリース記録・運用記録｜※サンプルデータ（フォーマット確認用。実案件の数値ではありません）</span>
+    <span class="pg num">3 / 3</span>
+  </footer>
+</article>
+
+  </main>
+</div>
+<script>
+(function(){
+  /* ===== Portrait Mobile Carousel ===== */
+  var vp = document.getElementById('m-deck');
+  var track = document.getElementById('m-track');
+  var topFill = document.getElementById('m-top-fill');
+  var pages = Array.prototype.slice.call(track.querySelectorAll('.m-page'));
+  var total = pages.length;
+  var cur = 0;
+
+  // Build bottom nav bars
+  pages.forEach(function(pg, idx){
+    var nav = pg.querySelector('.m-nav');
+    if(!nav) return;
+    nav.innerHTML =
+      '<button type="button" class="m-prev" aria-label="前のページ"'+(idx===0?' disabled':'')+'>‹ 前へ</button>' +
+      '<div class="m-nav-mid"><div class="m-nav-cnt num"><b>'+(idx+1)+'</b> / '+total+'</div>' +
+      '<div class="m-nav-track"><div class="m-nav-fill" style="width:'+((idx+1)/total*100)+'%"></div></div></div>' +
+      '<button type="button" class="m-next primary" aria-label="次のページ"'+(idx===total-1?' disabled':'')+'>次へ ›</button>';
+    var bp = nav.querySelector('.m-prev');
+    var bn = nav.querySelector('.m-next');
+    if(bp) bp.addEventListener('click', function(){ showM(cur - 1); });
+    if(bn) bn.addEventListener('click', function(){ showM(cur + 1); });
+  });
+
+  function isMobileMode(){
+    return window.matchMedia('(max-width:767px) and (orientation:portrait)').matches;
+  }
+
+  function renderM(dx){
+    var w = vp.clientWidth || window.innerWidth;
+    track.style.transform = 'translate3d(' + (-cur * w + (dx || 0)) + 'px,0,0)';
+    if(topFill) topFill.style.width = ((cur + 1) / total * 100) + '%';
+  }
+
+  function showM(n, skipHash){
+    cur = Math.max(0, Math.min(total - 1, n));
+    track.classList.remove('dragging');
+    renderM(0);
+    if(pages[cur]){
+      var mb = pages[cur].querySelector('.m-body');
+      if(mb) mb.scrollTop = 0;
+    }
+    if(!skipHash && isMobileMode()){
+      try{ history.replaceState(null, '', '#' + (cur + 1)); }catch(e){}
+    }
+  }
+
+  // Pointer / touch swipe
+  var active = false, pid = null, sx = 0, sy = 0, st = 0, horiz = null, moved = false, suppressClick = false;
+  function onStart(x, y, id){
+    active = true; pid = id; sx = x; sy = y; st = Date.now(); horiz = null; moved = false;
+  }
+  function onMove(x, y, e){
+    if(!active) return;
+    var dx = x - sx, dy = y - sy;
+    if(horiz === null && (Math.abs(dx) > 8 || Math.abs(dy) > 8)){
+      horiz = Math.abs(dx) > Math.abs(dy) * 1.15;
+      if(horiz) track.classList.add('dragging');
+    }
+    if(horiz){
+      moved = true;
+      if(e && e.cancelable) e.preventDefault();
+      var resist = (cur === 0 && dx > 0) || (cur === total - 1 && dx < 0) ? 0.3 : 1;
+      renderM(dx * resist);
+    }
+  }
+  function onEnd(x, y){
+    if(!active) return;
+    active = false;
+    track.classList.remove('dragging');
+    var dx = x - sx, dt = Date.now() - st;
+    if(horiz){
+      var w = vp.clientWidth || window.innerWidth;
+      var th = Math.min(60, w * 0.18);
+      var flick = dt < 300 && Math.abs(dx) > 28;
+      if(dx < -th || (flick && dx < 0)) showM(cur + 1);
+      else if(dx > th || (flick && dx > 0)) showM(cur - 1);
+      else renderM(0);
+      suppressClick = true; setTimeout(function(){ suppressClick = false; }, 320);
+    } else if(!moved){
+      var r = vp.getBoundingClientRect();
+      var rx = (x - r.left) / r.width;
+      var onNav = (y - r.top) > r.height - 76;
+      if(!onNav){
+        if(rx > 0.84) showM(cur + 1);
+        else if(rx < 0.16) showM(cur - 1);
+      }
+    }
+    horiz = null;
+  }
+
+  vp.addEventListener('click', function(e){ if(suppressClick){ e.stopPropagation(); e.preventDefault(); } }, true);
+  if(window.PointerEvent){
+    vp.addEventListener('pointerdown', function(e){ if(e.pointerType==='mouse' && e.button!==0) return; onStart(e.clientX, e.clientY, e.pointerId); });
+    vp.addEventListener('pointermove', function(e){ if(e.pointerId===pid) onMove(e.clientX, e.clientY, e); });
+    vp.addEventListener('pointerup', function(e){ if(e.pointerId===pid) onEnd(e.clientX, e.clientY); });
+    vp.addEventListener('pointercancel', function(){ active=false; track.classList.remove('dragging'); renderM(0); });
+  } else {
+    vp.addEventListener('touchstart', function(e){ var t=e.changedTouches[0]; onStart(t.clientX, t.clientY, t.identifier); }, {passive:true});
+    vp.addEventListener('touchmove', function(e){ var t=e.changedTouches[0]; onMove(t.clientX, t.clientY, e); }, {passive:false});
+    vp.addEventListener('touchend', function(e){ var t=e.changedTouches[0]; onEnd(t.clientX, t.clientY); });
+  }
+
+  /* ===== Landscape & Desktop Navigation ===== */
+  var lPages = Array.prototype.slice.call(document.querySelectorAll('.l-report .page'));
+  var lTabs = Array.prototype.slice.call(document.querySelectorAll('.l-tb-tabs button'));
+  var lPrev = document.getElementById('l-prev');
+  var lNext = document.getElementById('l-next');
+  var lCnt = document.getElementById('l-cnt');
+  var lCur = 0;
+
+  function setLActive(idx){
+    lCur = Math.max(0, Math.min(lPages.length - 1, idx));
+    lTabs.forEach(function(b, i){ b.classList.toggle('active', i === lCur); });
+    if(lPrev) lPrev.disabled = (lCur === 0);
+    if(lNext) lNext.disabled = (lCur === lPages.length - 1);
+    if(lCnt) lCnt.innerHTML = '<b>' + (lCur + 1) + '</b>/' + lPages.length;
+  }
+
+  function jumpL(idx, smooth){
+    idx = Math.max(0, Math.min(lPages.length - 1, idx));
+    setLActive(idx);
+    if(lPages[idx]){
+      lPages[idx].scrollIntoView({behavior: smooth ? 'smooth' : 'auto', block: 'start'});
+    }
+    try{ history.replaceState(null, '', '#p' + (idx + 1)); }catch(e){}
+  }
+
+  lTabs.forEach(function(btn, i){
+    btn.addEventListener('click', function(){ jumpL(i, true); });
+  });
+  if(lPrev) lPrev.addEventListener('click', function(){ jumpL(lCur - 1, true); });
+  if(lNext) lNext.addEventListener('click', function(){ jumpL(lCur + 1, true); });
+
+  if('IntersectionObserver' in window){
+    var io = new IntersectionObserver(function(entries){
+      if(isMobileMode()) return;
+      entries.forEach(function(en){
+        if(en.isIntersecting){
+          var idx = lPages.indexOf(en.target);
+          if(idx >= 0) setLActive(idx);
+        }
+      });
+    }, {rootMargin: '-20% 0px -65% 0px', threshold: 0});
+    lPages.forEach(function(p){ io.observe(p); });
+  }
+
+  /* ===== Keyboard & Hash & Resize ===== */
+  window.addEventListener('keydown', function(e){
+    if(isMobileMode()){
+      if(e.key==='ArrowRight' || e.key==='PageDown') showM(cur + 1);
+      else if(e.key==='ArrowLeft' || e.key==='PageUp') showM(cur - 1);
+      else if(e.key==='Home') showM(0);
+      else if(e.key==='End') showM(total - 1);
+    } else {
+      if(e.key==='ArrowRight' && e.altKey) jumpL(lCur + 1, true);
+      else if(e.key==='ArrowLeft' && e.altKey) jumpL(lCur - 1, true);
+    }
+  });
+
+  function applyHash(){
+    var raw = (location.hash || '').replace('#', '');
+    if(raw.startsWith('p')){
+      var pn = parseInt(raw.slice(1), 10);
+      if(!isNaN(pn) && !isMobileMode()) jumpL(pn - 1, false);
+    } else {
+      var n = parseInt(raw, 10);
+      if(!isNaN(n)){
+        if(isMobileMode()) showM(n - 1, true);
+        else if(n >= 1 && n <= lPages.length) jumpL(n - 1, false);
+      }
+    }
+  }
+
+  window.addEventListener('resize', function(){ if(isMobileMode()) renderM(0); });
+  window.addEventListener('hashchange', applyHash);
+  setLActive(0);
+  showM(0, true);
+  applyHash();
+})();
+</script>
+</body>
+</html>

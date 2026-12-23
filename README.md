@@ -13,6 +13,7 @@ v2 では、構成・文章・図解の選び方（情報設計）に加えて�
 | `templates/executive-report-a4.html` | A4 レポート（HTML / PDF）の完成デザインテンプレート。マストヘッド、結論の帯、KPI ストリップ 4 列、判断ブロック＋Booktabs スタイルの選択肢比較表、寸法線付き SVG の Before / After シェブロン図、グレーアウト強調の横棒グラフ、ウォーターフォール、リスク表、次アクション表を収録（3 ページ） |
 | `templates/executive-deck-16x9.html` | 16:9（1280×720）スライドの完成デザインテンプレート。表紙、エグゼクティブサマリー（KPI ストリップ 3 列）、選択肢比較、SVG 業務フロー Before / After、グレーアウト強調グラフ＋要点、ロードマップ＆次アクションの 6 枚。← → キーで移動でき、印刷で 1 スライド 1 ページの PDF になります |
 | `templates/executive-report-mobile.html` | 携帯を縦に持ったまま横スワイプで読む版（全18ページ）。1画面を縦向きの1ページにし、下の「前へ」「次へ」、左右端のタップ、矢印キーでも送れる。現在位置は細い進捗バーと「n / 18」で示す |
+| `templates/engineer/` | エンジニア定期報告の2種類（開発進捗レポート、週次エンジニアレポート）。それぞれパソコン用 A4、携帯縦向き・横スワイプ、横向き 16:9 スライドの3つの形。横向きは `executive-deck-16x9.html` の型のまま中身だけを差し替えたもの。作り方は `SKILL.md` のセクション 8 |
 | `templates/stakeholder-context.md` | 上司・経営層ごとの「相手プロファイル」1ページテンプレート |
 | `templates/custom-instructions-compact.md` | ChatGPT Custom Instructions 向けの短縮版（1,500字以内） |
 
@@ -29,6 +30,7 @@ v4（2026-12-23）では、表紙を左 64% 白地 × 右 36% 濃紺の 2 分割
 | `examples/executive-deck-16x9.pdf` | v4 の 16:9 スライド見本（6 枚） |
 | `examples/executive-report-a4.pdf` | v4 の A4 レポート見本（3 ページ） |
 | `examples/previews/` | 各スライド・各ページの PNG |
+| `examples/engineer/` | エンジニア定期報告2種類の A4 PDF と横向き 16:9 PDF。`examples/engineer/previews/` に見本の PNG |
 
 ## 4つのモード
 

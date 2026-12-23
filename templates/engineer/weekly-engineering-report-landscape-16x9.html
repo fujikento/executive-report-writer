@@ -1,0 +1,851 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>業務システム 週次エンジニアレポート（第51週） — 横向きスライド 16:9（サンプル）</title>
+<!--
+  Executive Report Writer — 16:9 スライドテンプレート v4（戦略コンサル王道・McKinsey/BCG型）
+  - 操作：← → キー、Space、クリックで送り。URL 末尾の #番号 で開始スライドを指定可能。
+  - PDF 化（1 スライド 1 ページ）：
+    google-chrome --headless --no-sandbox --no-pdf-header-footer --print-to-pdf=deck.pdf executive-deck-16x9.html
+  - デザイン規約： ./design-system.md
+-->
+<style>
+  :root{
+    --navy:#051C2C;
+    --cobalt:#003A70;
+    --cobalt-soft:#5C7D9E;
+    --ink:#2C353D;
+    --muted:#5F6C7B;
+    --rule:#D5DCE2;
+    --row:#E8EDF1;
+    --surface:#F5F7FA;
+    --rec:#EDF2F7;
+    --ctx:#C8D0D8;
+    --ctx-light:#E4E9EE;
+    --step-fill:#F4F6F9;
+    --step-line:#9AA7B4;
+    --crimson:#8C1D18;
+    --font-serif:"IBM Plex Serif","Georgia","Hiragino Mincho ProN","Yu Mincho","Noto Serif CJK JP",serif;
+    --font-sans:"IBM Plex Sans","Inter","Hiragino Sans","Yu Gothic","Noto Sans CJK JP",system-ui,sans-serif;
+  }
+  *{box-sizing:border-box; border-radius:0 !important;}
+  html,body{margin:0;padding:0;height:100%;}
+  body{
+    font-family:var(--font-sans);
+    background:#1E252B;
+    color:var(--ink);
+    font-weight:400;
+    font-feature-settings:"palt" 1;
+    -webkit-font-smoothing:antialiased;
+    overflow:hidden;
+  }
+  .num, table, .kpi-val, svg text{
+    font-variant-numeric:tabular-nums;
+    font-feature-settings:"tnum" 1,"palt" 1;
+  }
+
+  .stage{position:fixed; inset:0; display:flex; align-items:center; justify-content:center;}
+  .slide{
+    position:absolute; width:1280px; height:720px; background:#FFFFFF; overflow:hidden;
+    padding:36px 56px 50px; display:none; flex-direction:column;
+    transform-origin:center center;
+  }
+  .slide.active{display:flex;}
+
+  /* ---- スライドヘッダー ---- */
+  .s-head{flex:0 0 auto;}
+  .kicker{
+    font-size:10.5px; font-weight:500; letter-spacing:.18em; color:var(--muted);
+    margin:0 0 7px; text-transform:uppercase;
+  }
+  .kicker .k-sep{color:var(--rule); margin:0 10px;}
+  h2.at{
+    font-size:24px; line-height:1.32; font-weight:700; color:var(--navy);
+    margin:0 0 12px; letter-spacing:.005em;
+  }
+  .divider{position:relative; height:1px; background:var(--rule); margin:0 0 20px;}
+  .divider::before{content:""; position:absolute; left:0; top:-1px; width:52px; height:2px; background:var(--navy);}
+
+  /* ---- ワークスペース（縦いっぱいを使う） ---- */
+  .s-body{flex:1 1 auto; display:flex; flex-direction:column; min-height:0;}
+
+  /* ---- フッター ---- */
+  .foot{
+    position:absolute; left:56px; right:56px; bottom:16px;
+    display:flex; justify-content:space-between; align-items:baseline;
+    font-size:10.5px; font-weight:400; color:var(--muted);
+    border-top:0.5px solid var(--rule); padding-top:7px;
+  }
+  .foot .pg{font-weight:500; color:var(--navy);}
+
+  /* ========================================================
+     SLIDE 1: 表紙（非対称 64% 白 × 36% 濃紺スナップショット）
+     ======================================================== */
+  .slide.cover{padding:0; flex-direction:row;}
+  .cover-main{
+    width:64%; height:100%; background:#FFFFFF;
+    padding:44px 56px 40px 64px;
+    display:flex; flex-direction:column; justify-content:space-between;
+    position:relative;
+  }
+  .cover-top-rule{position:absolute; top:0; left:0; right:0; height:4px; background:var(--navy);}
+  .cover-kicker{
+    font-size:11px; font-weight:500; letter-spacing:.2em; color:var(--muted);
+    text-transform:uppercase; padding-top:6px;
+  }
+  .cover-kicker b{color:var(--navy); font-weight:700;}
+  .cover-kicker .sep{color:var(--rule); margin:0 12px;}
+
+  .cover-hero{margin:auto 0; padding:10px 0 18px;}
+  .cover-hero h1{
+    font-family:var(--font-serif);
+    font-size:46px; line-height:1.28; font-weight:700; color:var(--navy);
+    margin:0 0 22px; letter-spacing:.01em;
+  }
+  .cover-accent{width:64px; height:3px; background:var(--cobalt); margin:0 0 22px;}
+  .cover-sub{
+    font-size:16.5px; line-height:1.68; font-weight:400; color:var(--ink);
+    margin:0; max-width:640px;
+  }
+
+  .cover-meta{
+    display:grid; grid-template-columns:repeat(4,1fr); gap:16px;
+    border-top:1px solid var(--navy); padding-top:14px;
+  }
+  .cover-meta .cm-label{font-size:10px; letter-spacing:.12em; color:var(--muted); text-transform:uppercase; margin-bottom:4px;}
+  .cover-meta .cm-val{font-size:13px; font-weight:400; color:var(--navy);}
+  .cover-note{font-size:10px; color:var(--muted); margin-top:14px;}
+
+  .cover-panel{
+    width:36%; height:100%; background:var(--navy); color:#FFFFFF;
+    padding:48px 44px 40px;
+    display:flex; flex-direction:column; justify-content:space-between;
+    border-left:3px solid var(--cobalt);
+  }
+  .cp-head{
+    font-size:10.5px; letter-spacing:.2em; color:#9FB0C0; text-transform:uppercase;
+    border-bottom:1px solid rgba(255,255,255,.18); padding-bottom:12px;
+  }
+  .cp-list{display:flex; flex-direction:column; margin:auto 0;}
+  .cp-item{
+    padding:20px 0; border-bottom:1px solid rgba(255,255,255,.14);
+  }
+  .cp-item:last-child{border-bottom:none;}
+  .cp-k{font-size:11px; color:#9FB0C0; letter-spacing:.06em; margin-bottom:6px;}
+  .cp-v{font-size:28px; font-weight:500; color:#FFFFFF; line-height:1.2; letter-spacing:-.01em;}
+  .cp-v .unit{font-size:13px; font-weight:400; color:#C4D1DC; margin-left:4px;}
+  .cp-d{font-size:12px; color:#B4C3D0; margin-top:5px; line-height:1.45;}
+  .cp-foot{
+    font-size:10.5px; color:#8FA2B3; border-top:1px solid rgba(255,255,255,.18);
+    padding-top:12px; display:flex; justify-content:space-between;
+  }
+
+  /* ========================================================
+     共通コンポーネント（KPI / Exhibit / Takeaway / Booktabs）
+     ======================================================== */
+  .kpi-strip{
+    display:grid; grid-template-columns:repeat(4,1fr);
+    border-top:1.5px solid var(--navy); border-bottom:1px solid var(--rule);
+    margin-bottom:20px; flex:0 0 auto;
+  }
+  .kpi-cell{padding:11px 16px 12px; border-right:1px solid var(--rule);}
+  .kpi-cell:first-child{padding-left:0;}
+  .kpi-cell:last-child{border-right:none; padding-right:0;}
+  .kpi-lbl{font-size:11px; color:var(--muted); margin-bottom:4px;}
+  .kpi-row{display:flex; align-items:baseline; gap:8px;}
+  .kpi-val{font-size:34px; font-weight:500; color:var(--navy); line-height:1.08; letter-spacing:-.02em;}
+  .kpi-val.accent{color:var(--cobalt); font-weight:600;}
+  .kpi-unit{font-size:13px; font-weight:400; color:var(--muted);}
+  .kpi-delta{font-size:11.5px; margin-top:4px; color:var(--muted);}
+  .kpi-delta.warn{color:var(--crimson); font-weight:500;}
+  .kpi-delta.key{color:var(--cobalt); font-weight:500;}
+
+  .split-65-35{
+    display:grid; grid-template-columns:minmax(0,1.78fr) minmax(0,1fr); gap:32px;
+    flex:1 1 auto; min-height:0; align-items:stretch;
+  }
+  .split-62-38{
+    display:grid; grid-template-columns:minmax(0,1.58fr) minmax(0,1fr); gap:32px;
+    flex:1 1 auto; min-height:0; align-items:stretch;
+  }
+
+  .exhibit{display:flex; flex-direction:column; min-height:0;}
+  .ex-title{font-size:13.5px; font-weight:700; color:var(--navy); margin:0 0 2px;}
+  .ex-sub{font-size:11px; font-weight:400; color:var(--muted); margin:0 0 10px;}
+  .ex-canvas{flex:1 1 auto; display:flex; flex-direction:column; justify-content:center; min-height:0;}
+  .ex-src{font-size:10px; color:var(--muted); margin-top:8px;}
+
+  /* 右カラム：3 Takeaways（高さを活かした構造化インサイト） */
+  .takeaways{
+    display:flex; flex-direction:column; justify-content:space-between;
+    border-top:1.5px solid var(--navy); padding-top:12px;
+  }
+  .tk-head{
+    font-size:11px; font-weight:700; letter-spacing:.14em; color:var(--navy);
+    text-transform:uppercase; margin:0 0 8px;
+  }
+  .tk-list{flex:1 1 auto; display:flex; flex-direction:column; justify-content:space-around;}
+  .tk-item{
+    display:grid; grid-template-columns:28px 1fr; gap:8px;
+    padding:12px 0; border-bottom:0.5px solid var(--rule);
+  }
+  .tk-item:last-child{border-bottom:none;}
+  .tk-no{font-size:12px; font-weight:700; color:var(--cobalt); padding-top:2px;}
+  .tk-title{font-size:13.5px; font-weight:700; color:var(--navy); margin:0 0 4px; line-height:1.4;}
+  .tk-desc{font-size:12.5px; font-weight:400; color:var(--ink); margin:0; line-height:1.58;}
+
+  .decision-strip{
+    border-left:3px solid var(--cobalt); background:var(--surface);
+    padding:11px 14px; margin-top:10px;
+  }
+  .ds-lbl{font-size:10px; font-weight:700; letter-spacing:.14em; color:var(--cobalt); margin-bottom:4px;}
+  .ds-body{font-size:12.5px; font-weight:400; color:var(--navy); line-height:1.52; margin:0;}
+  .ds-body b{font-weight:700;}
+
+  /* ---- Booktabs テーブル ---- */
+  table.bt{width:100%; border-collapse:collapse; table-layout:fixed;}
+  table.bt thead th{
+    font-size:11.5px; font-weight:700; color:var(--navy); text-align:left;
+    padding:9px 10px; border-top:1.5px solid var(--navy); border-bottom:1px solid var(--navy);
+    background:#FFFFFF;
+  }
+  table.bt tbody td{
+    font-size:12.5px; font-weight:400; color:var(--ink);
+    padding:11px 10px; border-bottom:0.5px solid var(--row); vertical-align:middle; line-height:1.48;
+  }
+  table.bt tbody tr:last-child td{border-bottom:1.5px solid var(--navy);}
+  table.bt tbody tr.rec td{background:var(--rec);}
+  table.bt tbody tr.rec td:first-child{border-left:3px solid var(--cobalt); padding-left:9px;}
+  table.bt .r{text-align:right;}
+  table.bt .c{text-align:center;}
+  table.bt .opt-rec{color:var(--cobalt); font-weight:700;}
+  table.bt .opt-name{color:var(--navy); font-weight:500;}
+  table.bt .warn{color:var(--crimson); font-weight:700;}
+  table.bt .muted{color:var(--muted);}
+
+  /* スライド3 下部3カラム */
+  .cols-3{
+    display:grid; grid-template-columns:repeat(3,1fr); gap:28px;
+    border-top:1px solid var(--rule); padding-top:18px; margin-top:20px;
+    flex:1 1 auto;
+  }
+  .col-box{border-top:1.5px solid var(--navy); padding-top:10px;}
+  .col-box.accent{border-top-color:var(--cobalt);}
+  .col-no{font-size:10.5px; font-weight:700; color:var(--cobalt); letter-spacing:.12em; margin-bottom:4px;}
+  .col-h{font-size:14px; font-weight:700; color:var(--navy); margin:0 0 8px; line-height:1.4;}
+  .col-p{font-size:12.5px; font-weight:400; color:var(--ink); margin:0; line-height:1.65;}
+
+  /* インライン所要日数バー（スライド3表内） */
+  .mini-bar-wrap{display:flex; align-items:center; gap:8px;}
+  .mini-track{position:relative; flex:1; height:10px; background:#F0F3F6;}
+  .mini-fill{height:100%; background:var(--ctx);}
+  .mini-fill.rec{background:var(--cobalt);}
+  .mini-target{position:absolute; top:-3px; bottom:-3px; left:66.7%; width:1px; border-left:1px dashed var(--navy);}
+  .mini-num{width:42px; text-align:right; font-weight:500; color:var(--navy); font-size:12.5px;}
+  .mini-num.rec{color:var(--cobalt); font-weight:700;}
+
+  /* スライド3 下部2カラム（左：ポジショニング図表 / 右：推奨理由・撤退基準） */
+  .s3-lower{
+    display:grid; grid-template-columns:minmax(0,1.12fr) minmax(0,1fr); gap:30px;
+    border-top:1px solid var(--rule); padding-top:14px; margin-top:14px;
+    flex:1 1 auto; min-height:0; align-items:stretch;
+  }
+  .s3-rationale{
+    display:flex; flex-direction:column; justify-content:space-between;
+    border-top:1.5px solid var(--navy); padding-top:10px;
+  }
+  .s3-r-head{
+    font-size:10.5px; font-weight:700; letter-spacing:.14em; color:var(--navy);
+    text-transform:uppercase; margin:0 0 6px;
+  }
+  .s3-r-list{
+    flex:1 1 auto; display:flex; flex-direction:column; justify-content:space-between;
+  }
+  .s3-r-item{
+    padding:8px 0 9px; border-bottom:0.5px solid var(--rule);
+  }
+  .s3-r-item:last-child{border-bottom:none; padding-bottom:0;}
+  .s3-r-top{display:flex; align-items:baseline; justify-content:space-between; gap:10px; margin-bottom:3px;}
+  .s3-r-title{font-size:13px; font-weight:700; color:var(--navy); margin:0;}
+  .s3-r-tag{font-size:10.5px; font-weight:700; color:var(--cobalt); white-space:nowrap;}
+  .s3-r-tag.muted{color:var(--muted); font-weight:500;}
+  .s3-r-tag.warn{color:var(--crimson);}
+  .s3-r-desc{font-size:12px; font-weight:400; color:var(--ink); margin:0; line-height:1.54;}
+
+  /* スライド4 コンパクト工程別内訳テーブル */
+  table.bt-sm{width:100%; border-collapse:collapse; table-layout:fixed;}
+  table.bt-sm thead th{
+    font-size:10.5px; font-weight:700; color:var(--navy); text-align:left;
+    padding:4px 7px; border-top:1.2px solid var(--navy); border-bottom:0.9px solid var(--navy);
+    background:#FFFFFF;
+  }
+  table.bt-sm tbody td{
+    font-size:11px; font-weight:400; color:var(--ink);
+    padding:4.2px 7px; border-bottom:0.5px solid var(--row); vertical-align:middle; line-height:1.35;
+  }
+  table.bt-sm tbody tr.rec td{background:var(--rec);}
+  table.bt-sm tbody tr.rec td:first-child{border-left:3px solid var(--cobalt); padding-left:6px;}
+  table.bt-sm tbody tr.total td{
+    border-top:1px solid var(--navy); border-bottom:1.5px solid var(--navy);
+    font-weight:700; color:var(--navy); background:#FFFFFF;
+  }
+  table.bt-sm .r{text-align:right;}
+  table.bt-sm .c{text-align:center;}
+  table.bt-sm .opt-rec{color:var(--cobalt); font-weight:700;}
+  table.bt-sm .muted{color:var(--muted);}
+
+  /* ナビヒント */
+  .nav-hint{
+    position:fixed; right:16px; bottom:12px; font-size:11px; color:rgba(255,255,255,.55);
+    pointer-events:none;
+  }
+
+  /* 印刷（1 スライド = 1 ページ 1280×720） */
+  @page{ size:1280px 720px; margin:0; }
+  @media print{
+    html,body{background:#FFFFFF; height:auto; overflow:visible;}
+    .stage{position:static; display:block;}
+    .slide{
+      position:relative !important; display:flex !important;
+      transform:none !important; break-after:page; page-break-after:always;
+      width:1280px; height:720px;
+    }
+    .slide:last-child{break-after:auto; page-break-after:auto;}
+    .nav-hint{display:none;}
+    *{ -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+  }
+</style>
+</head>
+<body>
+<div class="stage">
+
+<section class="slide cover active">
+  <div class="cover-main">
+    <div class="cover-top-rule"></div>
+    <div class="cover-kicker">
+      <b>WEEKLY ENGINEERING REPORT</b><span class="sep">|</span>週次エンジニアレポート　定期報告（週次）
+    </div>
+
+    <div class="cover-hero">
+      <h1>業務システム<br>週次エンジニアレポート</h1>
+      <div class="cover-accent"></div>
+      <p class="cover-sub">
+        今週のシステムは安定しています。利用者に影響した障害2件は、どちらも解消済みです。
+      </p>
+    </div>
+
+    <div>
+      <div class="cover-meta">
+        <div>
+          <div class="cm-label">報告元</div>
+          <div class="cm-val">システム運用・開発チーム</div>
+        </div>
+        <div>
+          <div class="cm-label">報告先</div>
+          <div class="cm-val">部門長・システム責任者</div>
+        </div>
+        <div>
+          <div class="cm-label">報告日</div>
+          <div class="cm-val num">2026年12月21日</div>
+        </div>
+        <div>
+          <div class="cm-label">対象期間</div>
+          <div class="cm-val num"><span style="white-space:nowrap">12月14日〜12月20日</span><br>（第51週）</div>
+        </div>
+      </div>
+      <div class="cover-note">※本資料の数値・日程はフォーマット確認用のサンプルデータです。実案件の数値ではありません。</div>
+    </div>
+  </div>
+
+  <aside class="cover-panel">
+    <div class="cp-head">WEEKLY SNAPSHOT</div>
+    <div class="cp-list">
+      <div class="cp-item">
+        <div class="cp-k">今週のシステム状況</div>
+        <div class="cp-v">安定</div>
+        <div class="cp-d">影響のあった障害は解消済み（安定／注意／要対応）</div>
+      </div>
+      <div class="cp-item">
+        <div class="cp-k">障害・不具合の発生</div>
+        <div class="cp-v num">3<span class="unit">件</span></div>
+        <div class="cp-d">重大1・中1・低1（前週 2件）</div>
+      </div>
+      <div class="cp-item">
+        <div class="cp-k">解消済み</div>
+        <div class="cp-v num">2 <span class="unit">/ 3 件</span></div>
+        <div class="cp-d">利用者影響のあった2件は解消</div>
+      </div>
+      <div class="cp-item">
+        <div class="cp-k">本番リリース</div>
+        <div class="cp-v num">2<span class="unit">回</span></div>
+        <div class="cp-d">いずれも予定どおり完了</div>
+      </div>
+    </div>
+    <div class="cp-foot">
+      <span>CONFIDENTIAL</span>
+      <span class="num">1 / 6</span>
+    </div>
+  </aside>
+</section>
+
+<section class="slide">
+  <div class="s-head">
+    <div class="kicker">WEEKLY SUMMARY<span class="k-sep">|</span>今週の要点</div>
+    <h2 class="at">今週のシステムは安定しています。利用者に影響した障害2件は、どちらも解消済みです</h2>
+    <div class="divider"></div>
+  </div>
+
+  <div class="s-body">
+    <div class="kpi-strip">
+      <div class="kpi-cell">
+        <div class="kpi-lbl">障害・不具合の発生</div>
+        <div class="kpi-row"><span class="kpi-val">3</span><span class="kpi-unit">件</span></div>
+        <div class="kpi-delta">重大1・中1・低1（前週 2件）</div>
+      </div>
+      <div class="kpi-cell">
+        <div class="kpi-lbl">解消済み</div>
+        <div class="kpi-row"><span class="kpi-val accent">2</span><span class="kpi-unit">/ 3 件</span></div>
+        <div class="kpi-delta key">利用者影響のあった2件は解消</div>
+      </div>
+      <div class="kpi-cell">
+        <div class="kpi-lbl">対応継続（翌週へ持ち越し）</div>
+        <div class="kpi-row"><span class="kpi-val">1</span><span class="kpi-unit">件</span></div>
+        <div class="kpi-delta">低（ログの重複出力）</div>
+      </div>
+      <div class="kpi-cell">
+        <div class="kpi-lbl">本番リリース</div>
+        <div class="kpi-row"><span class="kpi-val">2</span><span class="kpi-unit">回</span></div>
+        <div class="kpi-delta">いずれも予定どおり完了</div>
+      </div>
+    </div>
+
+    <div class="exhibit" style="flex:0 0 auto;">
+      <div class="ex-title">図表 1：今週の障害・不具合と対応状況</div>
+      <div class="ex-sub">重大度：重大＝主要業務が止まる、または多数の利用者に影響／中＝一部の機能・利用者に影響／低＝利用者への影響なし。</div>
+      <table class="bt-sm">
+        <colgroup>
+          <col style="width:7%"><col style="width:19%"><col style="width:25%"><col style="width:21%"><col style="width:21%"><col style="width:7%">
+        </colgroup>
+        <thead>
+          <tr><th>重大度</th><th>事象（発生日時）</th><th>影響</th><th>原因</th><th>対応</th><th class="c">状態</th></tr>
+        </thead>
+        <tbody>
+          <tr class="rec">
+            <td class="warn">重大</td>
+            <td class="opt-rec">決済結果の反映遅延<br><span class="num" style="font-weight:400;">12/15 10:20〜11:00</span></td>
+            <td>一部の注文（約120件）が最大40分間「入金待ち」と表示。受注業務は継続</td>
+            <td>外部決済サービスの応答遅延時に、結果の再取得が行われなかった</td>
+            <td>再取得処理を追加（12/16 リリース）。12/17に再発なしを確認</td>
+            <td class="c">解消</td>
+          </tr>
+          <tr>
+            <td>中</td>
+            <td class="opt-name">管理画面の検索が0件になる<br><span class="num muted" style="font-weight:400;">12/17 14:05</span></td>
+            <td>社内オペレーターが特定条件の組み合わせで検索できない（約2時間）</td>
+            <td>検索条件の組み合わせ処理の不具合</td>
+            <td>修正を12/19のリリースに含めて公開</td>
+            <td class="c">解消</td>
+          </tr>
+          <tr>
+            <td class="muted">低</td>
+            <td class="opt-name">ログの重複出力<br><span class="num muted" style="font-weight:400;">12/18 09:30</span></td>
+            <td>利用者への影響なし。監視アラートが重複して通知される</td>
+            <td>ログ出力設定の重複</td>
+            <td>暫定対応済み。恒久対応は12/25予定</td>
+            <td class="c">対応中</td>
+          </tr>
+        </tbody>
+      </table>
+      <div class="ex-src" style="margin-top:5px;">出所：監視ツール・課題管理ツール・リリース記録</div>
+    </div>
+
+    <div class="s3-lower" style="margin-top:10px; padding-top:10px;">
+      <div class="decision-strip" style="align-self:start; margin-top:0;">
+        <div class="ds-lbl">DECISION REQUESTED｜ご判断いただきたいこと</div>
+        <p class="ds-body"><b>夜間（22時〜翌7時）の「低」のアラートを、即時通知から翌朝のまとめ通知へ変更してよいですか？<span style="white-space:nowrap">（Yes / No）</span></b><br>今週、夜間の低アラートは1人あたり週12件で、対応が必要だったものはありませんでした。「重大」「中」は夜間も即時通知を続けます。変更後1か月で効果を確認し、元に戻せます。<br>判断期限：<b>2026年12月25日</b>　判断者：システム責任者　性質：可逆</p>
+      </div>
+      <div class="s3-rationale">
+        <div class="s3-r-head">KEY TAKEAWAYS</div>
+        <div class="s3-r-list">
+          <div class="s3-r-item">
+            <div class="s3-r-top"><p class="s3-r-title">01｜影響のあった障害はすべて解消</p></div>
+            <p class="s3-r-desc">重大1件・中1件はいずれも修正版を公開済みで、解消後の再発はありません。</p>
+          </div>
+          <div class="s3-r-item">
+            <div class="s3-r-top"><p class="s3-r-title">02｜改善3件・リリース2回</p></div>
+            <p class="s3-r-desc">リリース準備の自動化など改善を3件実施しました。詳細は5枚目に記載しています。</p>
+          </div>
+          <div class="s3-r-item">
+            <div class="s3-r-top"><p class="s3-r-title">03｜持ち越しは3件</p></div>
+            <p class="s3-r-desc">ログ重複の恒久対応、監視通知の判断、年末の変更凍結準備を翌週へ持ち越します。</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="foot">
+    <span>業務システム 週次エンジニアレポート（第51週）｜※サンプルデータ（フォーマット確認用。実案件の数値ではありません）</span>
+    <span class="pg num">2 / 6</span>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="s-head">
+    <div class="kicker">MAJOR INCIDENT<span class="k-sep">|</span>重大障害の経過</div>
+    <h2 class="at">重大障害の影響は約40分で、修正版の公開後に再発はありません</h2>
+    <div class="divider"></div>
+  </div>
+
+  <div class="s-body" style="justify-content:space-between;">
+    <div class="exhibit" style="flex:0 0 auto;">
+      <div class="ex-title">図表 2：重大障害（決済結果の反映遅延）の経過と影響</div>
+      <div class="ex-sub">12月15日 10:00〜12:00。横軸は時刻。利用者への影響があった時間帯を濃紺で示します。番号は下の経過に対応します。</div>
+      <svg viewBox="0 0 1190 150" width="100%" style="display:block;">
+<text x="406.7" y="22" text-anchor="middle" font-size="12" font-weight="700" fill="#051C2C">利用者影響 約40分（10:20〜11:00）</text>
+<rect x="218.3" y="34" width="376.7" height="34" fill="#051C2C"/>
+<line x1="30" y1="51" x2="1160" y2="51" stroke="#9AA7B4" stroke-width="1.2"/>
+<rect x="218.3" y="34" width="376.7" height="34" fill="#051C2C"/>
+<circle cx="77.1" cy="51" r="11" fill="#FFFFFF" stroke="#003A70" stroke-width="1.6"/>
+<text x="77.1" y="55" text-anchor="middle" font-size="11.5" font-weight="700" fill="#003A70">1</text>
+<circle cx="218.3" cy="51" r="11" fill="#FFFFFF" stroke="#003A70" stroke-width="1.6"/>
+<text x="218.3" y="55" text-anchor="middle" font-size="11.5" font-weight="700" fill="#003A70">2</text>
+<circle cx="359.6" cy="51" r="11" fill="#FFFFFF" stroke="#003A70" stroke-width="1.6"/>
+<text x="359.6" y="55" text-anchor="middle" font-size="11.5" font-weight="700" fill="#003A70">3</text>
+<circle cx="595.0" cy="51" r="11" fill="#FFFFFF" stroke="#003A70" stroke-width="1.6"/>
+<text x="595.0" y="55" text-anchor="middle" font-size="11.5" font-weight="700" fill="#003A70">4</text>
+<circle cx="971.7" cy="51" r="11" fill="#FFFFFF" stroke="#003A70" stroke-width="1.6"/>
+<text x="971.7" y="55" text-anchor="middle" font-size="11.5" font-weight="700" fill="#003A70">5</text>
+<line x1="30.0" y1="68" x2="30.0" y2="74" stroke="#9AA7B4" stroke-width="1"/>
+<text x="30.0" y="90" text-anchor="middle" font-size="11" fill="#5F6C7B">10:00</text>
+<line x1="171.2" y1="68" x2="171.2" y2="74" stroke="#9AA7B4" stroke-width="1"/>
+<text x="171.2" y="90" text-anchor="middle" font-size="11" fill="#5F6C7B">10:15</text>
+<line x1="312.5" y1="68" x2="312.5" y2="74" stroke="#9AA7B4" stroke-width="1"/>
+<text x="312.5" y="90" text-anchor="middle" font-size="11" fill="#5F6C7B">10:30</text>
+<line x1="453.8" y1="68" x2="453.8" y2="74" stroke="#9AA7B4" stroke-width="1"/>
+<text x="453.8" y="90" text-anchor="middle" font-size="11" fill="#5F6C7B">10:45</text>
+<line x1="595.0" y1="68" x2="595.0" y2="74" stroke="#9AA7B4" stroke-width="1"/>
+<text x="595.0" y="90" text-anchor="middle" font-size="11" fill="#5F6C7B">11:00</text>
+<line x1="736.2" y1="68" x2="736.2" y2="74" stroke="#9AA7B4" stroke-width="1"/>
+<text x="736.2" y="90" text-anchor="middle" font-size="11" fill="#5F6C7B">11:15</text>
+<line x1="877.5" y1="68" x2="877.5" y2="74" stroke="#9AA7B4" stroke-width="1"/>
+<text x="877.5" y="90" text-anchor="middle" font-size="11" fill="#5F6C7B">11:30</text>
+<line x1="1018.8" y1="68" x2="1018.8" y2="74" stroke="#9AA7B4" stroke-width="1"/>
+<text x="1018.8" y="90" text-anchor="middle" font-size="11" fill="#5F6C7B">11:45</text>
+<line x1="1160.0" y1="68" x2="1160.0" y2="74" stroke="#9AA7B4" stroke-width="1"/>
+<text x="1160.0" y="90" text-anchor="middle" font-size="11" fill="#5F6C7B">12:00</text>
+<g transform="translate(30,124)" font-size="10.5" fill="#5F6C7B">
+<rect x="0" y="-9" width="22" height="11" fill="#051C2C"/><text x="28" y="0">利用者への影響があった時間帯</text>
+<circle cx="230" cy="-3.5" r="7" fill="#FFFFFF" stroke="#003A70" stroke-width="1.4"/><text x="243" y="0">番号は下の経過に対応</text>
+</g></svg>
+    </div>
+
+    <div class="exhibit" style="flex:0 0 auto;">
+      <table class="bt-sm">
+        <colgroup><col style="width:6%"><col style="width:12%"><col style="width:82%"></colgroup>
+        <thead><tr><th>#</th><th>時刻</th><th>経過</th></tr></thead>
+        <tbody>
+          <tr><td class="num opt-rec">1</td><td class="num">10:05</td><td>外部サービスの応答遅延が始まる</td></tr>
+          <tr><td class="num opt-rec">2</td><td class="num">10:20</td><td>反映遅延を検知（監視アラート）</td></tr>
+          <tr><td class="num opt-rec">3</td><td class="num">10:35</td><td>原因を特定し、暫定対応を開始</td></tr>
+          <tr><td class="num opt-rec">4</td><td class="num">11:00</td><td>反映が正常に戻り、影響終了</td></tr>
+          <tr><td class="num opt-rec">5</td><td class="num">11:40</td><td>影響を受けた注文の状態を確認</td></tr>
+        </tbody>
+      </table>
+      <div class="ex-src" style="margin-top:5px;">翌日以降：12/16 再取得処理を追加してリリース／12/17 再発がないことを確認。</div>
+    </div>
+
+    <div style="display:grid; grid-template-columns:1fr 1fr; gap:32px; margin-top:4px;">
+      <div class="col-box">
+        <div class="col-no">CAUSE｜原因</div>
+        <p class="col-h">なぜ起きたか</p>
+        <p class="col-p">外部決済サービスの応答が遅くなった際、システムが結果を待ち続け、あとから結果を取り直す処理がありませんでした。そのため、決済が済んだ注文も画面上は「入金待ち」のまま残りました。</p>
+      </div>
+      <div class="col-box accent">
+        <div class="col-no">PREVENTION｜再発防止</div>
+        <p class="col-h">同じことを繰り返さないために</p>
+        <p class="col-p">応答が一定時間を超えた場合に結果を自動で取り直す処理を追加しました（12/16）。あわせて、外部サービスの応答時間を監視項目に加え、遅れを早く検知できるようにしました。</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="foot">
+    <span>業務システム 週次エンジニアレポート（第51週）｜※サンプルデータ（フォーマット確認用。実案件の数値ではありません）</span>
+    <span class="pg num">3 / 6</span>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="s-head">
+    <div class="kicker">TREND &amp; OPERATIONS<span class="k-sep">|</span>件数の推移と運用状況</div>
+    <h2 class="at">障害・不具合は直近6週で週2〜3件の範囲で、今週は重大が1件発生しました</h2>
+    <div class="divider"></div>
+  </div>
+
+  <div class="s-body">
+    <div class="split-62-38">
+      <div class="exhibit" style="justify-content:space-between;">
+        <div>
+          <div class="ex-title">図表 3：週別の障害・不具合件数（重大度別）</div>
+          <div class="ex-sub">単位：件。直近6週（第46週〜第51週）。</div>
+          <svg viewBox="0 0 740 240" width="100%" style="display:block;">
+<g stroke="#EEF2F5" stroke-width="1">
+<line x1="44" y1="156" x2="720" y2="156"/>
+<line x1="44" y1="116" x2="720" y2="116"/>
+<line x1="44" y1="76" x2="720" y2="76"/>
+<line x1="44" y1="36" x2="720" y2="36"/>
+</g>
+<g font-size="10.5" fill="#5F6C7B" text-anchor="end">
+<text x="36" y="200">0</text>
+<text x="36" y="160">1</text>
+<text x="36" y="120">2</text>
+<text x="36" y="80">3</text>
+<text x="36" y="40">4</text>
+</g>
+<text x="36" y="14" text-anchor="end" font-size="10.5" fill="#5F6C7B">件</text>
+<rect x="77.3" y="156" width="46" height="40" fill="#C8D0D8"/>
+<text x="100.3" y="180.0" text-anchor="middle" font-size="11.5" font-weight="700" fill="#2C353D">1</text>
+<rect x="77.3" y="116" width="46" height="40" fill="#5C7D9E"/>
+<text x="100.3" y="140.0" text-anchor="middle" font-size="11.5" font-weight="700" fill="#FFFFFF">1</text>
+<text x="100.3" y="108" text-anchor="middle" font-size="12.5" font-weight="700" fill="#051C2C">2</text>
+<text x="100.3" y="216" text-anchor="middle" font-size="11.5" font-weight="400" fill="#2C353D">第46週</text>
+<rect x="190.0" y="156" width="46" height="40" fill="#C8D0D8"/>
+<text x="213.0" y="180.0" text-anchor="middle" font-size="11.5" font-weight="700" fill="#2C353D">1</text>
+<rect x="190.0" y="76" width="46" height="80" fill="#5C7D9E"/>
+<text x="213.0" y="120.0" text-anchor="middle" font-size="11.5" font-weight="700" fill="#FFFFFF">2</text>
+<text x="213.0" y="68" text-anchor="middle" font-size="12.5" font-weight="700" fill="#051C2C">3</text>
+<text x="213.0" y="216" text-anchor="middle" font-size="11.5" font-weight="400" fill="#2C353D">第47週</text>
+<rect x="302.7" y="156" width="46" height="40" fill="#C8D0D8"/>
+<text x="325.7" y="180.0" text-anchor="middle" font-size="11.5" font-weight="700" fill="#2C353D">1</text>
+<rect x="302.7" y="116" width="46" height="40" fill="#5C7D9E"/>
+<text x="325.7" y="140.0" text-anchor="middle" font-size="11.5" font-weight="700" fill="#FFFFFF">1</text>
+<rect x="302.7" y="76" width="46" height="40" fill="#051C2C"/>
+<text x="325.7" y="100.0" text-anchor="middle" font-size="11.5" font-weight="700" fill="#FFFFFF">1</text>
+<text x="325.7" y="68" text-anchor="middle" font-size="12.5" font-weight="700" fill="#051C2C">3</text>
+<text x="325.7" y="216" text-anchor="middle" font-size="11.5" font-weight="400" fill="#2C353D">第48週</text>
+<rect x="415.3" y="156" width="46" height="40" fill="#C8D0D8"/>
+<text x="438.3" y="180.0" text-anchor="middle" font-size="11.5" font-weight="700" fill="#2C353D">1</text>
+<rect x="415.3" y="116" width="46" height="40" fill="#5C7D9E"/>
+<text x="438.3" y="140.0" text-anchor="middle" font-size="11.5" font-weight="700" fill="#FFFFFF">1</text>
+<text x="438.3" y="108" text-anchor="middle" font-size="12.5" font-weight="700" fill="#051C2C">2</text>
+<text x="438.3" y="216" text-anchor="middle" font-size="11.5" font-weight="400" fill="#2C353D">第49週</text>
+<rect x="528.0" y="156" width="46" height="40" fill="#C8D0D8"/>
+<text x="551.0" y="180.0" text-anchor="middle" font-size="11.5" font-weight="700" fill="#2C353D">1</text>
+<rect x="528.0" y="116" width="46" height="40" fill="#5C7D9E"/>
+<text x="551.0" y="140.0" text-anchor="middle" font-size="11.5" font-weight="700" fill="#FFFFFF">1</text>
+<text x="551.0" y="108" text-anchor="middle" font-size="12.5" font-weight="700" fill="#051C2C">2</text>
+<text x="551.0" y="216" text-anchor="middle" font-size="11.5" font-weight="400" fill="#2C353D">第50週</text>
+<rect x="640.7" y="156" width="46" height="40" fill="#C8D0D8"/>
+<text x="663.7" y="180.0" text-anchor="middle" font-size="11.5" font-weight="700" fill="#2C353D">1</text>
+<rect x="640.7" y="116" width="46" height="40" fill="#5C7D9E"/>
+<text x="663.7" y="140.0" text-anchor="middle" font-size="11.5" font-weight="700" fill="#FFFFFF">1</text>
+<rect x="640.7" y="76" width="46" height="40" fill="#051C2C"/>
+<text x="663.7" y="100.0" text-anchor="middle" font-size="11.5" font-weight="700" fill="#FFFFFF">1</text>
+<text x="663.7" y="68" text-anchor="middle" font-size="12.5" font-weight="700" fill="#003A70">3</text>
+<text x="663.7" y="216" text-anchor="middle" font-size="11.5" font-weight="700" fill="#003A70">第51週（今週）</text>
+<line x1="44" y1="196" x2="720" y2="196" stroke="#9AA7B4" stroke-width="1"/>
+<g transform="translate(44,232)" font-size="10.5" fill="#5F6C7B">
+<rect x="0" y="-9" width="11" height="11" fill="#051C2C"/><text x="16" y="0">重大</text>
+<rect x="64" y="-9" width="11" height="11" fill="#5C7D9E"/><text x="80" y="0">中</text>
+<rect x="116" y="-9" width="11" height="11" fill="#C8D0D8"/><text x="132" y="0">低</text>
+</g></svg>
+          <div class="ex-src">出所：課題管理ツール（重大度別の登録件数）</div>
+        </div>
+        <div style="border-top:1px solid var(--rule); padding-top:10px;">
+          <div class="ex-title">システムの稼働と定常運用</div>
+          <div class="kpi-strip" style="margin:6px 0 8px;">
+            <div class="kpi-cell"><div class="kpi-lbl">サービス稼働率</div><div class="kpi-row"><span class="kpi-val" style="font-size:26px;">99.9</span><span class="kpi-unit">%</span></div><div class="kpi-delta">目標99.5%以上</div></div>
+            <div class="kpi-cell"><div class="kpi-lbl">利用者影響のあった停止時間</div><div class="kpi-row"><span class="kpi-val" style="font-size:26px;">0</span><span class="kpi-unit">分</span></div><div class="kpi-delta">遅延はあったが停止なし</div></div>
+            <div class="kpi-cell"><div class="kpi-lbl">問い合わせ件数</div><div class="kpi-row"><span class="kpi-val" style="font-size:26px;">14</span><span class="kpi-unit">件</span></div><div class="kpi-delta">前週比 +3件（障害関連 5件）</div></div>
+            <div class="kpi-cell"><div class="kpi-lbl">バックアップ成功率</div><div class="kpi-row"><span class="kpi-val" style="font-size:26px;">100</span><span class="kpi-unit">%</span></div><div class="kpi-delta">7日／7日</div></div>
+          </div>
+          <table class="bt-sm">
+            <colgroup><col style="width:34%"><col style="width:12%"><col style="width:44%"><col style="width:10%"></colgroup>
+            <thead><tr><th>定常運用の作業</th><th>実施日</th><th>結果</th><th>状態</th></tr></thead>
+            <tbody>
+              <tr><td>バックアップの復元テスト</td><td class="num">12/16</td><td>前日分のデータを復元し、件数・内容が一致することを確認</td><td>完了</td></tr>
+              <tr><td>証明書・ドメインの期限確認</td><td class="num">12/18</td><td>今後90日以内に期限を迎えるものはなし</td><td>完了</td></tr>
+              <tr><td>脆弱性修正の適用（月次）</td><td class="num">12/19</td><td>対象3件を適用し、適用後の動作確認で問題なし</td><td>完了</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="takeaways">
+        <div>
+          <div class="tk-head">KEY TAKEAWAYS</div>
+          <div class="tk-list">
+            <div class="tk-item">
+              <div class="tk-no">01</div>
+              <div>
+                <p class="tk-title">件数は週2〜3件で推移</p>
+                <p class="tk-desc">直近6週の合計は15件で、大きな増加傾向はありません。</p>
+              </div>
+            </div>
+            <div class="tk-item">
+              <div class="tk-no">02</div>
+              <div>
+                <p class="tk-title">重大は6週で2件</p>
+                <p class="tk-desc">第48週と今週（第51週）。いずれも外部サービスとの連携部分で発生しています。</p>
+              </div>
+            </div>
+            <div class="tk-item">
+              <div class="tk-no">03</div>
+              <div>
+                <p class="tk-title">外部連携の監視を強化</p>
+                <p class="tk-desc">今週の再発防止として、外部サービスの応答時間を監視項目に追加しました。</p>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="decision-strip">
+          <div class="ds-lbl">OPERATIONS｜運用状況</div>
+          <p class="ds-body">システムの稼働は<b>安定</b>しており、定常運用の作業も<b>予定どおり完了</b>しました。</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="foot">
+    <span>業務システム 週次エンジニアレポート（第51週）｜※サンプルデータ（フォーマット確認用。実案件の数値ではありません）</span>
+    <span class="pg num">4 / 6</span>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="s-head">
+    <div class="kicker">IMPROVEMENTS &amp; RELEASES<span class="k-sep">|</span>改善とリリース</div>
+    <h2 class="at">今週は改善を3件実施し、リリースを2回予定どおり行いました</h2>
+    <div class="divider"></div>
+  </div>
+
+  <div class="s-body" style="justify-content:space-evenly;">
+    <div style="display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.15fr); gap:32px;">
+      <div class="exhibit">
+        <div class="ex-title">図表 4：今週の改善</div>
+        <div class="ex-sub">性能・運用・使いやすさの改善。</div>
+        <table class="bt">
+          <colgroup><col style="width:42%"><col style="width:58%"></colgroup>
+          <thead><tr><th>改善内容</th><th>効果</th></tr></thead>
+          <tbody>
+            <tr><td class="opt-name">リリース前チェックの自動化</td><td>リリース準備の作業時間を約60分から約25分に短縮</td></tr>
+            <tr><td class="opt-name">管理画面のエラーメッセージ改善</td><td>原因と対処が分かる文言に変更し、問い合わせを減らせる見込み</td></tr>
+            <tr><td class="opt-name">夜間バッチの再実行手順を手順書に追記</td><td>担当者以外でも夜間に再実行できるようになった</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="exhibit">
+        <div class="ex-title">図表 5：今週のリリース・変更</div>
+        <div class="ex-sub">本番環境への反映。</div>
+        <table class="bt">
+          <colgroup><col style="width:13%"><col style="width:13%"><col style="width:60%"><col style="width:14%"></colgroup>
+          <thead><tr><th>日付</th><th>版</th><th>主な内容</th><th>結果</th></tr></thead>
+          <tbody>
+            <tr><td class="num">12/16</td><td class="num">v1.8.2</td><td>決済結果の自動再取得（重大障害の修正）</td><td>正常</td></tr>
+            <tr><td class="num">12/19</td><td class="num">v1.8.3</td><td>検索不具合の修正、エラーメッセージ改善、ログ重複の暫定対応</td><td>正常</td></tr>
+            <tr><td class="num">12/19</td><td>基盤</td><td>脆弱性修正の適用（月次）</td><td>正常</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="exhibit" style="flex:0 0 auto;">
+      <div class="ex-title">翌週へ持ち越す項目は3件で、いずれも期限と担当を決めています</div>
+      <table class="bt" style="margin-top:6px;">
+        <colgroup><col style="width:5%"><col style="width:30%"><col style="width:12%"><col style="width:33%"><col style="width:12%"><col style="width:8%"></colgroup>
+        <thead><tr><th>#</th><th>持ち越し項目</th><th>区分</th><th>現状</th><th>担当</th><th>期限</th></tr></thead>
+        <tbody>
+          <tr><td class="num">1</td><td>ログ重複出力の恒久対応</td><td>不具合</td><td>暫定対応済み。設定の整理を実施予定</td><td>運用担当</td><td class="num">12/25</td></tr>
+          <tr class="rec"><td class="num">2</td><td class="opt-rec">夜間アラートの通知条件の見直し</td><td>判断待ち</td><td>システム責任者の判断待ち（2枚目参照）</td><td>システム責任者</td><td class="num">12/25</td></tr>
+          <tr><td class="num">3</td><td>年末年始の変更凍結の準備</td><td>運用</td><td>凍結期間（12/29〜1/3）の連絡体制を確認中</td><td>運用リード</td><td class="num">12/26</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="foot">
+    <span>業務システム 週次エンジニアレポート（第51週）｜※サンプルデータ（フォーマット確認用。実案件の数値ではありません）</span>
+    <span class="pg num">5 / 6</span>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="s-head">
+    <div class="kicker">NEXT WEEK &amp; CRITERIA<span class="k-sep">|</span>来週の予定と判定基準</div>
+    <h2 class="at">来週（12月21日〜12月27日）は、持ち越し項目の完了と年末の変更凍結準備を進めます</h2>
+    <div class="divider"></div>
+  </div>
+
+  <div class="s-body" style="justify-content:space-between;">
+    <div class="exhibit" style="flex:0 0 auto;">
+      <div class="ex-title">来週予定している作業</div>
+      <table class="bt" style="margin-top:6px;">
+        <colgroup><col style="width:5%"><col style="width:45%"><col style="width:16%"><col style="width:12%"><col style="width:22%"></colgroup>
+        <thead><tr><th>#</th><th>予定している作業</th><th>担当</th><th>期限</th><th>完了の目安</th></tr></thead>
+        <tbody>
+          <tr class="rec"><td class="num">1</td><td class="opt-rec">ログ重複出力の恒久対応</td><td>運用担当</td><td class="num">12/25</td><td>重複通知が発生しないこと</td></tr>
+          <tr><td class="num">2</td><td>判断後の監視通知設定の変更（承認された場合）</td><td>運用担当</td><td class="num">12/26</td><td>設定変更と動作確認</td></tr>
+          <tr><td class="num">3</td><td>年末年始の変更凍結期間の連絡体制を確定</td><td>運用リード</td><td class="num">12/26</td><td>連絡先一覧を関係者へ共有</td></tr>
+          <tr><td class="num">4</td><td>外部サービスの応答時間の監視しきい値を調整</td><td>開発担当</td><td class="num">12/24</td><td>試験通知で検知を確認</td></tr>
+          <tr><td class="num">5</td><td>第52週 週次エンジニアレポート</td><td>運用リード</td><td class="num">12/28</td><td>持ち越し項目の結果を報告</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="cols-3">
+      <div class="col-box">
+        <div class="col-no">01｜重大度の基準</div>
+        <p class="col-h">重大／中／低</p>
+        <p class="col-p">重大：主要業務が止まる、または多数の利用者に影響。中：一部の機能・利用者に影響。低：利用者への影響なし。</p>
+      </div>
+      <div class="col-box">
+        <div class="col-no">02｜状態の基準</div>
+        <p class="col-h">解消／対応中／様子見</p>
+        <p class="col-p">解消：修正を反映し再発がないことを確認。対応中：修正または恒久対応が未完了。様子見：原因調査中。</p>
+      </div>
+      <div class="col-box">
+        <div class="col-no">03｜システム状況の基準</div>
+        <p class="col-h">安定／注意／要対応</p>
+        <p class="col-p">安定：影響のあった障害は解消済み。注意：影響が続いている、または再発の恐れがある。要対応：判断や支援が急がれる。</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="foot">
+    <span>出所：課題管理ツール・リリース記録・運用記録｜業務システム 週次エンジニアレポート（第51週）｜※サンプルデータ（フォーマット確認用。実案件の数値ではありません）</span>
+    <span class="pg num">6 / 6</span>
+  </div>
+</section>
+
+</div>
+<div class="nav-hint">← → キーで移動</div>
+
+<script>
+(function(){
+  var slides = Array.prototype.slice.call(document.querySelectorAll('.slide'));
+  var i = 0;
+  function fit(){
+    var s = Math.min(window.innerWidth/1280, window.innerHeight/720);
+    slides.forEach(function(el){ el.style.transform = 'scale(' + s + ')'; });
+  }
+  function show(n){
+    i = Math.max(0, Math.min(slides.length-1, n));
+    slides.forEach(function(el, k){ el.classList.toggle('active', k === i); });
+    try { if (history.replaceState) history.replaceState(null, '', '#' + (i+1)); } catch (e) {}
+  }
+  window.addEventListener('resize', fit);
+  window.addEventListener('keydown', function(e){
+    if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'PageDown') { show(i+1); e.preventDefault(); }
+    if (e.key === 'ArrowLeft' || e.key === 'PageUp') { show(i-1); e.preventDefault(); }
+    if (e.key === 'Home') show(0);
+    if (e.key === 'End') show(slides.length-1);
+  });
+  window.addEventListener('click', function(e){ if (!e.target.closest('a')) show(i+1); });
+  var h = parseInt((location.hash || '').replace('#',''), 10);
+  fit(); show(isNaN(h) ? 0 : h-1);
+})();
+</script>
+</body>
+</html>
