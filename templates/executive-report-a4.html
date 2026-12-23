@@ -585,79 +585,125 @@
 </article>
 
 <!-- ============================================================
-     PAGE 3: ウォーターフォール内訳 ＋ リスクと可逆性 ＋ 実行計画
+     PAGE 3: ウォーターフォール内訳（拡大インセット付）＋ リスク ＋ 実行計画・管理基準
      ============================================================ -->
 <article class="page">
-  <header class="run-head">
+  <header class="run-head" style="margin-bottom:10px;">
     <div><span class="doc-type">DECISION MEMO</span><span class="sep">|</span>受注処理の承認フロー見直しについて</div>
     <div class="num">2026年12月21日</div>
   </header>
 
-  <section>
-    <h2 class="action"><span class="no">04</span>短縮効果1.6日のうち88%（1.4日）は承認待ち解消で、他工程の寄与は限定的です</h2>
+  <section style="margin-bottom:10px;">
+    <h2 class="action" style="margin-bottom:6px;"><span class="no">04</span>短縮効果1.6日のうち88%（1.4日）は承認待ち解消で、他工程の寄与は限定的です</h2>
     <div class="ex-title">図表 3：B案による所要日数短縮の内訳（ウォーターフォール）</div>
-    <div class="ex-sub">単位：日（0起点）。括弧内は総短縮幅1.6日に対する寄与率。微小施策（−0.1日）は実寸＋明示ラベルで可視化。</div>
+    <div class="ex-sub" style="margin-bottom:4px;">単位：日。左図は0起点の実寸表示、右枠は微小施策2件（各−0.1日）を判読可能にした拡大表示。</div>
 
-    <svg viewBox="0 0 680 228" width="100%" style="display:block;">
-      <!-- y0=186 (0日), scale=28px/日 => 5.2日 = 145.6px (y=40.4), 3.8日 = y=79.6, 3.7日 = y=82.4, 3.6日 = y=85.2 -->
-      <line x1="10" y1="186" x2="618" y2="186" stroke="#9AA7B4" stroke-width="1"/>
-      <!-- 目標 4.0日 (y = 186 - 112 = 74) -->
-      <line x1="10" y1="74" x2="618" y2="74" stroke="#D5DCE2" stroke-width="1" stroke-dasharray="3 3"/>
-      <text x="625" y="77" text-anchor="start" font-size="9.5" font-weight="500" fill="#5F6C7B">目標 4.0日</text>
+    <svg viewBox="0 0 680 194" width="100%" style="display:block;">
+      <!-- ====== 左側：0起点 実寸ウォーターフォール（x=0..442） ====== -->
+      <!-- y0=156 (0日), scale=22.5px/日 =>
+           5.2日: y=39.0, h=117.0
+           3.8日: y=70.5 (-1.4日: y=39.0..70.5, h=31.5)
+           3.7日: y=72.75 (-0.1日: 実寸h=2.25)
+           3.6日: y=75.0 (-0.1日: 実寸h=2.25)
+           B案見込み 3.6日: y=75.0..156, h=81.0
+           目標 4.0日: y=66.0 -->
+      <line x1="8" y1="156" x2="404" y2="156" stroke="#9AA7B4" stroke-width="1"/>
+      <line x1="8" y1="66.0" x2="404" y2="66.0" stroke="#D5DCE2" stroke-width="1" stroke-dasharray="3 3"/>
+      <text x="407" y="69" text-anchor="start" font-size="9" font-weight="500" fill="#5F6C7B">目標4.0</text>
 
       <!-- 1. 現行 5.2 -->
-      <rect x="24" y="40.4" width="76" height="145.6" fill="#051C2C"/>
-      <text x="62" y="32" text-anchor="middle" font-size="12" font-weight="700" fill="#051C2C">5.2</text>
-      <text x="62" y="203" text-anchor="middle" font-size="10.5" font-weight="500" fill="#2C353D">現行（A案）</text>
+      <rect x="14" y="39.0" width="54" height="117.0" fill="#051C2C"/>
+      <text x="41" y="31" text-anchor="middle" font-size="11.5" font-weight="700" fill="#051C2C">5.2</text>
+      <text x="41" y="172" text-anchor="middle" font-size="9.8" font-weight="500" fill="#2C353D">現行（A案）</text>
 
-      <!-- コネクタ 1->2 -->
-      <line x1="100" y1="40.4" x2="148" y2="40.4" stroke="#9AA7B4" stroke-width="0.9" stroke-dasharray="3 2"/>
+      <line x1="68" y1="39.0" x2="96" y2="39.0" stroke="#9AA7B4" stroke-width="0.9" stroke-dasharray="3 2"/>
 
       <!-- 2. 承認待ち解消 -1.4 -->
-      <rect x="148" y="40.4" width="76" height="39.2" fill="#003A70"/>
-      <text x="186" y="32" text-anchor="middle" font-size="12" font-weight="700" fill="#003A70">−1.4</text>
-      <text x="186" y="64" text-anchor="middle" font-size="10" font-weight="700" fill="#FFFFFF">88%</text>
-      <text x="186" y="203" text-anchor="middle" font-size="10.5" font-weight="700" fill="#003A70">承認待ち解消</text>
+      <rect x="96" y="39.0" width="54" height="31.5" fill="#003A70"/>
+      <text x="123" y="31" text-anchor="middle" font-size="11.5" font-weight="700" fill="#003A70">−1.4</text>
+      <text x="123" y="59" text-anchor="middle" font-size="9.8" font-weight="700" fill="#FFFFFF">88%</text>
+      <text x="123" y="172" text-anchor="middle" font-size="9.8" font-weight="700" fill="#003A70">承認待ち解消</text>
 
-      <!-- コネクタ 2->3 -->
-      <line x1="224" y1="79.6" x2="272" y2="79.6" stroke="#9AA7B4" stroke-width="0.9" stroke-dasharray="3 2"/>
+      <line x1="150" y1="70.5" x2="178" y2="70.5" stroke="#9AA7B4" stroke-width="0.9" stroke-dasharray="3 2"/>
+
+      <!-- 微小ステップ帯ハイライト枠 -->
+      <rect x="172" y="64.5" width="146" height="16.5" fill="#003A70" fill-opacity="0.06" stroke="#003A70" stroke-width="0.9" stroke-dasharray="2.5 2"/>
 
       <!-- 3. 登録自動化 -0.1 -->
-      <rect x="272" y="79.0" width="76" height="4.5" fill="#5C7D9E" stroke="#003A70" stroke-width="0.8"/>
-      <line x1="310" y1="79.0" x2="310" y2="55" stroke="#5C7D9E" stroke-width="1"/>
-      <text x="310" y="48" text-anchor="middle" font-size="11.5" font-weight="700" fill="#2C353D">−0.1</text>
-      <text x="310" y="35" text-anchor="middle" font-size="9.2" fill="#5F6C7B">（寄与6%）</text>
-      <text x="310" y="203" text-anchor="middle" font-size="10.5" fill="#2C353D">登録の自動化</text>
+      <rect x="178" y="70.5" width="54" height="2.3" fill="#5C7D9E" stroke="#003A70" stroke-width="0.7"/>
+      <text x="205" y="48" text-anchor="middle" font-size="10.2" font-weight="700" fill="#2C353D">−0.1</text>
+      <line x1="205" y1="52" x2="205" y2="69.5" stroke="#5C7D9E" stroke-width="0.9"/>
+      <text x="205" y="172" text-anchor="middle" font-size="9.8" fill="#2C353D">登録自動化</text>
 
-      <!-- コネクタ 3->4 -->
-      <line x1="348" y1="82.4" x2="396" y2="82.4" stroke="#9AA7B4" stroke-width="0.9" stroke-dasharray="3 2"/>
+      <line x1="232" y1="72.75" x2="260" y2="72.75" stroke="#9AA7B4" stroke-width="0.8" stroke-dasharray="2 2"/>
 
-      <!-- 4. 経理確認並行化 -0.1 -->
-      <rect x="396" y="81.8" width="76" height="4.5" fill="#5C7D9E" stroke="#003A70" stroke-width="0.8"/>
-      <line x1="434" y1="81.8" x2="434" y2="55" stroke="#5C7D9E" stroke-width="1"/>
-      <text x="434" y="48" text-anchor="middle" font-size="11.5" font-weight="700" fill="#2C353D">−0.1</text>
-      <text x="434" y="35" text-anchor="middle" font-size="9.2" fill="#5F6C7B">（寄与6%）</text>
-      <text x="434" y="203" text-anchor="middle" font-size="10.5" fill="#2C353D">経理確認の並行化</text>
+      <!-- 4. 経理並行化 -0.1 -->
+      <rect x="260" y="72.75" width="54" height="2.3" fill="#5C7D9E" stroke="#003A70" stroke-width="0.7"/>
+      <text x="287" y="48" text-anchor="middle" font-size="10.2" font-weight="700" fill="#2C353D">−0.1</text>
+      <line x1="287" y1="52" x2="287" y2="71.8" stroke="#5C7D9E" stroke-width="0.9"/>
+      <text x="287" y="172" text-anchor="middle" font-size="9.8" fill="#2C353D">経理並行化</text>
 
-      <!-- コネクタ 4->5 -->
-      <line x1="472" y1="85.2" x2="520" y2="85.2" stroke="#9AA7B4" stroke-width="0.9" stroke-dasharray="3 2"/>
+      <line x1="314" y1="75.0" x2="342" y2="75.0" stroke="#9AA7B4" stroke-width="0.9" stroke-dasharray="3 2"/>
 
       <!-- 5. B案見込み 3.6 -->
-      <rect x="520" y="85.2" width="76" height="100.8" fill="#051C2C"/>
-      <rect x="542" y="64" width="32" height="16" fill="#FFFFFF"/><text x="558" y="77" text-anchor="middle" font-size="12" font-weight="700" fill="#051C2C">3.6</text>
-      <text x="558" y="203" text-anchor="middle" font-size="10.5" font-weight="700" fill="#051C2C">B案見込み</text>
+      <rect x="342" y="75.0" width="54" height="81.0" fill="#051C2C"/>
+      <rect x="354" y="53" width="30" height="14" fill="#FFFFFF"/>
+      <text x="369" y="64" text-anchor="middle" font-size="11.5" font-weight="700" fill="#051C2C">3.6</text>
+      <text x="369" y="172" text-anchor="middle" font-size="9.8" font-weight="700" fill="#051C2C">B案見込み</text>
 
       <!-- コールアウト -->
-      <line x1="186" y1="90" x2="186" y2="124" stroke="#003A70" stroke-width="1"/>
-      <text x="195" y="112" font-size="10.5" font-weight="700" fill="#003A70">短縮1.6日のうち1.4日（88%）が承認待ちの解消</text>
-      <text x="195" y="126" font-size="9.5" fill="#5F6C7B">登録自動化・経理並行化の寄与は各0.1日（計12%）にとどまる</text>
+      <line x1="123" y1="77" x2="123" y2="108" stroke="#003A70" stroke-width="1"/>
+      <text x="131" y="96" font-size="9.8" font-weight="700" fill="#003A70">短縮1.6日のうち1.4日（88%）が承認待ち解消</text>
+      <text x="131" y="109" font-size="9" fill="#5F6C7B">微小施策2件（各−0.1日）の詳細は右枠に拡大表示</text>
+
+      <!-- 拡大枠への接続リーダー -->
+      <path d="M 310 64.5 L 310 24 L 454 24" fill="none" stroke="#003A70" stroke-width="1" stroke-dasharray="3 2"/>
+      <polygon points="450,21 457,24 450,27" fill="#003A70"/>
+
+      <!-- ====== 右側：拡大表示インセット（x=458..678, y=8..184） ====== -->
+      <rect x="458" y="8" width="220" height="176" fill="#F8FAFC" stroke="#003A70" stroke-width="1"/>
+      <rect x="458" y="8" width="220" height="31" fill="#EDF2F7"/>
+      <rect x="458" y="8" width="3" height="31" fill="#003A70"/>
+      <line x1="458" y1="39" x2="678" y2="39" stroke="#D5DCE2" stroke-width="0.8"/>
+      <text x="468" y="21.5" font-size="9.8" font-weight="700" fill="#051C2C">微小ステップ拡大（縮尺拡大）</text>
+      <text x="468" y="33.5" font-size="8.5" fill="#5F6C7B">3.8日→3.6日帯を抽出（実寸比 約14倍）</text>
+
+      <!-- インセット内グリッド：3.8(y=62), 3.7(y=94), 3.6(y=126) => 32px per 0.1日 -->
+      <g stroke="#E2E8EE" stroke-width="0.9">
+        <line x1="502" y1="62" x2="668" y2="62"/>
+        <line x1="502" y1="94" x2="668" y2="94"/>
+        <line x1="502" y1="126" x2="668" y2="126"/>
+      </g>
+      <line x1="502" y1="50" x2="502" y2="136" stroke="#9AA7B4" stroke-width="0.9"/>
+      <g font-size="8.8" fill="#5F6C7B" text-anchor="end">
+        <text x="497" y="65">3.8日</text>
+        <text x="497" y="97">3.7日</text>
+        <text x="497" y="129">3.6日</text>
+      </g>
+
+      <!-- 拡大バー1 -->
+      <rect x="514" y="62" width="60" height="32" fill="#5C7D9E" stroke="#003A70" stroke-width="1"/>
+      <text x="544" y="76" text-anchor="middle" font-size="10" font-weight="700" fill="#FFFFFF">−0.1日</text>
+      <text x="544" y="88" text-anchor="middle" font-size="8.5" fill="#EAF0F6">寄与 6%</text>
+      <text x="544" y="148" text-anchor="middle" font-size="9.2" font-weight="500" fill="#2C353D">登録自動化</text>
+
+      <line x1="574" y1="94" x2="594" y2="94" stroke="#003A70" stroke-width="0.9" stroke-dasharray="2.5 2"/>
+
+      <!-- 拡大バー2 -->
+      <rect x="594" y="94" width="60" height="32" fill="#5C7D9E" stroke="#003A70" stroke-width="1"/>
+      <text x="624" y="108" text-anchor="middle" font-size="10" font-weight="700" fill="#FFFFFF">−0.1日</text>
+      <text x="624" y="120" text-anchor="middle" font-size="8.5" fill="#EAF0F6">寄与 6%</text>
+      <text x="624" y="148" text-anchor="middle" font-size="9.2" font-weight="500" fill="#2C353D">経理並行化</text>
+
+      <line x1="468" y1="159" x2="668" y2="159" stroke="#E2E8EE" stroke-width="0.8"/>
+      <text x="468" y="174" font-size="8.4" fill="#5F6C7B">※縦軸0起点ではない拡大図（計−0.2日／12%）</text>
     </svg>
-    <div class="ex-src">出所：基幹システム集計、業務改革チーム試算</div>
+    <div class="ex-src" style="margin-top:2px;">出所：基幹システム集計、業務改革チーム試算</div>
   </section>
 
-  <section>
-    <h2 class="action"><span class="no">05</span>主なリスクは確認の抜け漏れで、週次監視と撤退基準により早期に検知します</h2>
-    <table class="bt">
+  <section style="margin-bottom:10px;">
+    <h2 class="action" style="margin-bottom:6px;"><span class="no">05</span>主なリスクは確認の抜け漏れで、週次監視と撤退基準により早期に検知します</h2>
+    <table class="bt" style="margin-bottom:0;">
       <colgroup>
         <col style="width:24%">
         <col style="width:8%">
@@ -667,116 +713,175 @@
       </colgroup>
       <thead>
         <tr>
-          <th>想定リスク</th>
-          <th class="c">影響度</th>
-          <th>対策・監視方法</th>
-          <th class="c">可逆性</th>
-          <th>担当・期限</th>
+          <th style="padding:5px 6px;">想定リスク</th>
+          <th class="c" style="padding:5px 6px;">影響度</th>
+          <th style="padding:5px 6px;">対策・監視方法</th>
+          <th class="c" style="padding:5px 6px;">可逆性</th>
+          <th style="padding:5px 6px;">担当・期限</th>
         </tr>
       </thead>
       <tbody>
         <tr>
-          <td class="opt-name">承認統合による確認漏れ</td>
-          <td class="c">中</td>
-          <td>差し戻し率を週次監視し、6.0%超過で直ちに現行運用へ戻す</td>
-          <td class="c">可逆</td>
-          <td>業務改革チーム・週次</td>
+          <td class="opt-name" style="padding:5px 6px;">承認統合による確認漏れ</td>
+          <td class="c" style="padding:5px 6px;">中</td>
+          <td style="padding:5px 6px;">差し戻し率を週次監視し、6.0%超過で直ちに現行運用へ戻す</td>
+          <td class="c" style="padding:5px 6px;">可逆</td>
+          <td style="padding:5px 6px;">業務改革チーム・週次</td>
         </tr>
         <tr>
-          <td class="opt-name">高額案件の承認権限不明確</td>
-          <td class="c">中</td>
-          <td>一定金額以上は従来どおり部長承認を必須とする</td>
-          <td class="c">可逆</td>
-          <td>経理部・試行開始前</td>
+          <td class="opt-name" style="padding:5px 6px;">高額案件の承認権限不明確</td>
+          <td class="c" style="padding:5px 6px;">中</td>
+          <td style="padding:5px 6px;">一定金額以上は従来どおり部長承認を必須とする</td>
+          <td class="c" style="padding:5px 6px;">可逆</td>
+          <td style="padding:5px 6px;">経理部・試行開始前</td>
         </tr>
         <tr>
-          <td class="opt-name">現場への周知不足による混乱</td>
-          <td class="c">低</td>
-          <td>試行開始前に全対象部門向け説明会を1回実施し、手順書を改訂</td>
-          <td class="c">可逆</td>
-          <td>各部門長・12月末</td>
+          <td class="opt-name" style="padding:5px 6px;">現場への周知不足による混乱</td>
+          <td class="c" style="padding:5px 6px;">低</td>
+          <td style="padding:5px 6px;">試行開始前に全対象部門向け説明会を1回実施し、手順書を改訂</td>
+          <td class="c" style="padding:5px 6px;">可逆</td>
+          <td style="padding:5px 6px;">各部門長・12月末</td>
         </tr>
       </tbody>
     </table>
   </section>
 
-  <section>
-    <h2 class="action"><span class="no">06</span>ご承認後、1月第1週から3か月間の試行を開始し、3月末に本採用を判断します</h2>
+  <section style="margin-bottom:0;">
+    <h2 class="action" style="margin-bottom:6px;"><span class="no">06</span>ご承認後、1月第1週から3か月間の試行を開始し、3月末に本採用を判断します</h2>
 
-    <!-- コンパクトなマイルストーン帯 -->
-    <svg viewBox="0 0 680 56" width="100%" style="display:block; margin-bottom:8px;">
-      <line x1="24" y1="18" x2="656" y2="18" stroke="#D5DCE2" stroke-width="1.2"/>
-      <line x1="24" y1="18" x2="148" y2="18" stroke="#003A70" stroke-width="2"/>
-      <!-- 5 マイルストーン -->
-      <polygon points="40,12 46,18 40,24 34,18" fill="#003A70"/>
-      <text x="40" y="38" text-anchor="middle" font-size="9.5" font-weight="700" fill="#003A70">12月25日</text>
-      <text x="40" y="50" text-anchor="middle" font-size="8.5" fill="#2C353D">試行可否判断</text>
+    <!-- 図表 4：フェーズ型実行ロードマップ（スリム版） -->
+    <div class="ex-title">図表 4：B案試行の実行ロードマップ（2026年12月〜2027年3月）</div>
+    <div class="ex-sub" style="margin-bottom:3px;">現在地はPhase 0（判断・準備）。◆は経営判断・評価ゲートを示す。</div>
+    <svg viewBox="0 0 680 108" width="100%" style="display:block; margin-bottom:7px;">
+      <!-- 月グリッド -->
+      <g font-size="9.2" font-weight="500" fill="#5F6C7B">
+        <text x="85" y="11" text-anchor="middle">2026年 12月</text>
+        <text x="255" y="11" text-anchor="middle">2027年 1月</text>
+        <text x="425" y="11" text-anchor="middle">2027年 2月</text>
+        <text x="595" y="11" text-anchor="middle">2027年 3月</text>
+      </g>
+      <line x1="0" y1="17" x2="680" y2="17" stroke="#051C2C" stroke-width="1"/>
+      <g stroke="#E8EDF1" stroke-width="0.9">
+        <line x1="170" y1="17" x2="170" y2="104"/>
+        <line x1="340" y1="17" x2="340" y2="104"/>
+        <line x1="510" y1="17" x2="510" y2="104"/>
+      </g>
 
-      <polygon points="184,13 189,18 184,23 179,18" fill="#051C2C"/>
-      <text x="184" y="38" text-anchor="middle" font-size="9.5" font-weight="700" fill="#051C2C">12月30日</text>
-      <text x="184" y="50" text-anchor="middle" font-size="8.5" fill="#5F6C7B">設定変更・周知</text>
+      <!-- Phase 0 -->
+      <text x="0" y="29" font-size="8.2" font-weight="700" fill="#003A70" letter-spacing="0.08em">NOW｜現在地</text>
+      <rect x="0" y="33" width="166" height="21" fill="#003A70"/>
+      <text x="9" y="47" font-size="9.5" font-weight="700" fill="#FFFFFF">Phase 0：判断・設定準備</text>
 
-      <polygon points="340,13 345,18 340,23 335,18" fill="#051C2C"/>
-      <text x="340" y="38" text-anchor="middle" font-size="9.5" font-weight="700" fill="#051C2C">1月第1週</text>
-      <text x="340" y="50" text-anchor="middle" font-size="8.5" fill="#5F6C7B">B案試行開始</text>
+      <!-- Phase 1 -->
+      <rect x="172" y="33" width="334" height="21" fill="#F4F6F9" stroke="#051C2C" stroke-width="0.9"/>
+      <rect x="172" y="33" width="3.5" height="21" fill="#051C2C"/>
+      <text x="184" y="47" font-size="9.5" font-weight="700" fill="#051C2C">Phase 1：試行運用・週次モニタリング（1〜2か月目）</text>
 
-      <polygon points="496,13 501,18 496,23 491,18" fill="#051C2C"/>
-      <text x="496" y="38" text-anchor="middle" font-size="9.5" font-weight="700" fill="#051C2C">2月末</text>
-      <text x="496" y="50" text-anchor="middle" font-size="8.5" fill="#5F6C7B">中間確認</text>
+      <!-- Phase 2 -->
+      <rect x="512" y="33" width="168" height="21" fill="#F4F6F9" stroke="#9AA7B4" stroke-width="0.9"/>
+      <text x="522" y="47" font-size="9.5" font-weight="500" fill="#2C353D">Phase 2：効果検証・本採用判断</text>
 
-      <polygon points="640,13 645,18 640,23 635,18" fill="#051C2C"/>
-      <text x="640" y="38" text-anchor="middle" font-size="9.5" font-weight="700" fill="#051C2C">3月末</text>
-      <text x="640" y="50" text-anchor="middle" font-size="8.5" fill="#5F6C7B">本採用判断</text>
+      <!-- マイルストーン基準線 -->
+      <line x1="0" y1="72" x2="680" y2="72" stroke="#D5DCE2" stroke-width="1"/>
+
+      <!-- M1: 12月25日 -->
+      <line x1="112" y1="54" x2="112" y2="67" stroke="#003A70" stroke-width="1" stroke-dasharray="2 2"/>
+      <polygon points="112,67 117,72 112,77 107,72" fill="#003A70"/>
+      <text x="112" y="90" text-anchor="middle" font-size="9.2" font-weight="700" fill="#003A70">12月25日</text>
+      <text x="112" y="101" text-anchor="middle" font-size="8.3" fill="#2C353D">試行可否の決裁</text>
+
+      <!-- M2: 1月第1週 -->
+      <line x1="194" y1="54" x2="194" y2="67" stroke="#9AA7B4" stroke-width="1" stroke-dasharray="2 2"/>
+      <polygon points="194,67.5 198.5,72 194,76.5 189.5,72" fill="#051C2C"/>
+      <text x="194" y="90" text-anchor="middle" font-size="9.2" font-weight="700" fill="#051C2C">1月第1週</text>
+      <text x="194" y="101" text-anchor="middle" font-size="8.3" fill="#5F6C7B">B案試行開始</text>
+
+      <!-- M3: 2月末 -->
+      <line x1="484" y1="54" x2="484" y2="67" stroke="#9AA7B4" stroke-width="1" stroke-dasharray="2 2"/>
+      <polygon points="484,67.5 488.5,72 484,76.5 479.5,72" fill="#051C2C"/>
+      <text x="484" y="90" text-anchor="middle" font-size="9.2" font-weight="700" fill="#051C2C">2月末</text>
+      <text x="484" y="101" text-anchor="middle" font-size="8.3" fill="#5F6C7B">中間確認（差し戻し率）</text>
+
+      <!-- M4: 3月末 -->
+      <line x1="646" y1="54" x2="646" y2="67" stroke="#051C2C" stroke-width="1" stroke-dasharray="2 2"/>
+      <polygon points="646,67 651,72 646,77 641,72" fill="#051C2C"/>
+      <text x="646" y="90" text-anchor="middle" font-size="9.2" font-weight="700" fill="#051C2C">3月末</text>
+      <text x="646" y="101" text-anchor="middle" font-size="8.3" fill="#2C353D">本採用／復帰判断</text>
     </svg>
 
-    <table class="bt">
+    <table class="bt" style="margin-bottom:8px;">
       <colgroup>
-        <col style="width:6%">
-        <col style="width:48%">
-        <col style="width:20%">
-        <col style="width:14%">
+        <col style="width:5%">
+        <col style="width:36%">
+        <col style="width:16%">
         <col style="width:12%">
+        <col style="width:21%">
+        <col style="width:10%">
       </colgroup>
       <thead>
         <tr>
-          <th>#</th>
-          <th>アクション</th>
-          <th>担当</th>
-          <th>期限</th>
-          <th>状態</th>
+          <th style="padding:4.5px 6px;">#</th>
+          <th style="padding:4.5px 6px;">アクション</th>
+          <th style="padding:4.5px 6px;">担当</th>
+          <th style="padding:4.5px 6px;">期限</th>
+          <th style="padding:4.5px 6px;">完了基準・ゲート</th>
+          <th style="padding:4.5px 6px;">状態</th>
         </tr>
       </thead>
       <tbody>
         <tr class="rec">
-          <td class="num">1</td>
-          <td class="opt-rec">B案の3か月試行可否をご判断いただく</td>
-          <td>経営会議</td>
-          <td class="num">12月25日</td>
-          <td class="warn">判断待ち</td>
+          <td class="num" style="padding:4.8px 6px;">1</td>
+          <td class="opt-rec" style="padding:4.8px 6px;">B案の3か月試行可否をご判断いただく</td>
+          <td style="padding:4.8px 6px;">経営会議</td>
+          <td class="num" style="padding:4.8px 6px;">12月25日</td>
+          <td style="padding:4.8px 6px;">試行承認（Yes / No）</td>
+          <td class="warn" style="padding:4.8px 6px;">判断待ち</td>
         </tr>
         <tr>
-          <td class="num">2</td>
-          <td>承認ルート設定変更・手順書改訂・説明会実施</td>
-          <td>業務改革チーム</td>
-          <td class="num">12月30日</td>
-          <td class="muted">未着手</td>
+          <td class="num" style="padding:4.8px 6px;">2</td>
+          <td style="padding:4.8px 6px;">承認ルート設定変更・手順書改訂・説明会</td>
+          <td style="padding:4.8px 6px;">業務改革チーム</td>
+          <td class="num" style="padding:4.8px 6px;">12月30日</td>
+          <td style="padding:4.8px 6px;">全対象部門へ周知完了</td>
+          <td class="muted" style="padding:4.8px 6px;">未着手</td>
         </tr>
         <tr>
-          <td class="num">3</td>
-          <td>試行開始（3か月）および週次モニタリング</td>
-          <td>各部門長</td>
-          <td class="num">1月第1週〜</td>
-          <td class="muted">未着手</td>
+          <td class="num" style="padding:4.8px 6px;">3</td>
+          <td style="padding:4.8px 6px;">試行開始（3か月）および週次モニタリング</td>
+          <td style="padding:4.8px 6px;">各部門長</td>
+          <td class="num" style="padding:4.8px 6px;">1月第1週〜</td>
+          <td style="padding:4.8px 6px;">差し戻し率 6.0%未満維持</td>
+          <td class="muted" style="padding:4.8px 6px;">未着手</td>
         </tr>
         <tr>
-          <td class="num">4</td>
-          <td>試行結果の評価と本採用（または復帰）の最終判断</td>
-          <td>経営会議</td>
-          <td class="num">3月末</td>
-          <td class="muted">未着手</td>
+          <td class="num" style="padding:4.8px 6px;">4</td>
+          <td style="padding:4.8px 6px;">試行結果の評価と本採用（または復帰）判断</td>
+          <td style="padding:4.8px 6px;">経営会議</td>
+          <td class="num" style="padding:4.8px 6px;">3月末</td>
+          <td style="padding:4.8px 6px;">所要日数4.0日以下を達成</td>
+          <td class="muted" style="padding:4.8px 6px;">未着手</td>
         </tr>
       </tbody>
     </table>
+
+    <!-- 下部：試行運用の管理基準と撤退ゲート（3カラムストリップ） -->
+    <div class="cols-3" style="margin-top:8px;">
+      <div class="col-box accent">
+        <div class="col-no">01｜週次モニタリング指標</div>
+        <h3 class="col-h">所要日数・差し戻し率を週次追跡</h3>
+        <p class="col-p">所要日数（目標4.0日以下／見込み3.6日）と差し戻し率（現行4.1%）を毎週集計し、各部門長へ共有します。</p>
+      </div>
+      <div class="col-box">
+        <div class="col-no">02｜即時撤退ライン（可逆条件）</div>
+        <h3 class="col-h">差し戻し率6.0%超過で現行復帰</h3>
+        <p class="col-p">差し戻し率6.0%超過、または誤出荷・高額案件の統制不備が生じた場合は、期間途中でも直ちに現行4段階へ戻します。</p>
+      </div>
+      <div class="col-box">
+        <div class="col-no">03｜最終判断ゲート（3月末）</div>
+        <h3 class="col-h">3か月実測値で本採用を再判断</h3>
+        <p class="col-p">2月末の中間確認を経て、3月末の経営会議で所要日数4.0日以下の達成と統制維持を確認のうえ最終決裁します。</p>
+      </div>
+    </div>
   </section>
 
   <footer class="footer">

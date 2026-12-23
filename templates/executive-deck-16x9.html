@@ -246,6 +246,56 @@
   .mini-num{width:42px; text-align:right; font-weight:500; color:var(--navy); font-size:12.5px;}
   .mini-num.rec{color:var(--cobalt); font-weight:700;}
 
+  /* スライド3 下部2カラム（左：ポジショニング図表 / 右：推奨理由・撤退基準） */
+  .s3-lower{
+    display:grid; grid-template-columns:minmax(0,1.12fr) minmax(0,1fr); gap:30px;
+    border-top:1px solid var(--rule); padding-top:14px; margin-top:14px;
+    flex:1 1 auto; min-height:0; align-items:stretch;
+  }
+  .s3-rationale{
+    display:flex; flex-direction:column; justify-content:space-between;
+    border-top:1.5px solid var(--navy); padding-top:10px;
+  }
+  .s3-r-head{
+    font-size:10.5px; font-weight:700; letter-spacing:.14em; color:var(--navy);
+    text-transform:uppercase; margin:0 0 6px;
+  }
+  .s3-r-list{
+    flex:1 1 auto; display:flex; flex-direction:column; justify-content:space-between;
+  }
+  .s3-r-item{
+    padding:8px 0 9px; border-bottom:0.5px solid var(--rule);
+  }
+  .s3-r-item:last-child{border-bottom:none; padding-bottom:0;}
+  .s3-r-top{display:flex; align-items:baseline; justify-content:space-between; gap:10px; margin-bottom:3px;}
+  .s3-r-title{font-size:13px; font-weight:700; color:var(--navy); margin:0;}
+  .s3-r-tag{font-size:10.5px; font-weight:700; color:var(--cobalt); white-space:nowrap;}
+  .s3-r-tag.muted{color:var(--muted); font-weight:500;}
+  .s3-r-tag.warn{color:var(--crimson);}
+  .s3-r-desc{font-size:12px; font-weight:400; color:var(--ink); margin:0; line-height:1.54;}
+
+  /* スライド4 コンパクト工程別内訳テーブル */
+  table.bt-sm{width:100%; border-collapse:collapse; table-layout:fixed;}
+  table.bt-sm thead th{
+    font-size:10.5px; font-weight:700; color:var(--navy); text-align:left;
+    padding:4px 7px; border-top:1.2px solid var(--navy); border-bottom:0.9px solid var(--navy);
+    background:#FFFFFF;
+  }
+  table.bt-sm tbody td{
+    font-size:11px; font-weight:400; color:var(--ink);
+    padding:4.2px 7px; border-bottom:0.5px solid var(--row); vertical-align:middle; line-height:1.35;
+  }
+  table.bt-sm tbody tr.rec td{background:var(--rec);}
+  table.bt-sm tbody tr.rec td:first-child{border-left:3px solid var(--cobalt); padding-left:6px;}
+  table.bt-sm tbody tr.total td{
+    border-top:1px solid var(--navy); border-bottom:1.5px solid var(--navy);
+    font-weight:700; color:var(--navy); background:#FFFFFF;
+  }
+  table.bt-sm .r{text-align:right;}
+  table.bt-sm .c{text-align:center;}
+  table.bt-sm .opt-rec{color:var(--cobalt); font-weight:700;}
+  table.bt-sm .muted{color:var(--muted);}
+
   /* ナビヒント */
   .nav-hint{
     position:fixed; right:16px; bottom:12px; font-size:11px; color:rgba(255,255,255,.55);
@@ -510,7 +560,7 @@
 </section>
 
 <!-- ============================================================
-     SLIDE 3: 選択肢比較（Booktabs表＋インライン視覚バー + 3カラム根拠）
+     SLIDE 3: 選択肢比較（拡大Booktabs表 ＋ 下段2カラム：ポジショニング図表 & 推奨理由）
      ============================================================ -->
 <section class="slide">
   <div class="s-head">
@@ -520,8 +570,9 @@
   </div>
 
   <div class="s-body">
+    <!-- 上段：定量・定性比較表（拡大版） -->
     <div class="exhibit" style="flex:0 0 auto;">
-      <div class="ex-title">図表 2：選択肢の定量・定性比較（目標所要日数：4.0日）</div>
+      <div class="ex-title">図表 2A：選択肢の定量・定性比較（目標所要日数：4.0日）</div>
       <div class="ex-sub">見込み所要日数バーの縦破線は目標4.0日を示す。C案の効果は導入後の想定（推測）。</div>
       <table class="bt">
         <colgroup>
@@ -544,67 +595,160 @@
         </thead>
         <tbody>
           <tr>
-            <td class="opt-name">A案：現状維持</td>
-            <td>現行の4段階承認を継続し、入力ルール徹底のみで対応</td>
-            <td>
+            <td class="opt-name" style="padding-top:12px;padding-bottom:12px;">A案：現状維持</td>
+            <td style="padding-top:12px;padding-bottom:12px;">現行の4段階承認を継続し、入力ルール徹底のみで対応</td>
+            <td style="padding-top:12px;padding-bottom:12px;">
               <div class="mini-bar-wrap">
-                <div class="mini-track"><div class="mini-fill" style="width:86.7%"></div><div class="mini-target"></div></div>
-                <span class="mini-num">5.2日</span>
+                <div class="mini-track" style="height:11px;"><div class="mini-fill" style="width:86.7%"></div><div class="mini-target"></div></div>
+                <span class="mini-num" style="white-space:nowrap;">5.2日</span>
               </div>
             </td>
-            <td class="c">なし</td>
-            <td>目標未達（+1.2日）</td>
-            <td class="c muted">—</td>
+            <td class="c" style="padding-top:12px;padding-bottom:12px;">なし</td>
+            <td style="padding-top:12px;padding-bottom:12px;">目標未達（+1.2日）</td>
+            <td class="c muted" style="padding-top:12px;padding-bottom:12px;">—</td>
           </tr>
           <tr class="rec">
-            <td class="opt-rec">B案：承認統合（推奨）</td>
-            <td>上長・部長承認を統合。一定額以下は担当承認で完結</td>
-            <td>
+            <td class="opt-rec" style="padding-top:12px;padding-bottom:12px;">B案：承認統合（推奨）</td>
+            <td style="padding-top:12px;padding-bottom:12px;">上長・部長承認を統合。一定額以下は担当承認で完結</td>
+            <td style="padding-top:12px;padding-bottom:12px;">
               <div class="mini-bar-wrap">
-                <div class="mini-track"><div class="mini-fill rec" style="width:60.0%"></div><div class="mini-target"></div></div>
-                <span class="mini-num rec">3.6日</span>
+                <div class="mini-track" style="height:11px;"><div class="mini-fill rec" style="width:60.0%"></div><div class="mini-target"></div></div>
+                <span class="mini-num rec" style="white-space:nowrap;">3.6日</span>
               </div>
             </td>
-            <td class="c">小</td>
-            <td>確認漏れ（監視可）</td>
-            <td class="c">可逆</td>
+            <td class="c" style="padding-top:12px;padding-bottom:12px;">小</td>
+            <td style="padding-top:12px;padding-bottom:12px;">確認漏れ（監視可）</td>
+            <td class="c" style="padding-top:12px;padding-bottom:12px;">可逆</td>
           </tr>
           <tr>
-            <td class="opt-name">C案：システム刷新</td>
-            <td>承認ワークフローを新規導入し、チェック工程を自動化</td>
-            <td>
+            <td class="opt-name" style="padding-top:12px;padding-bottom:12px;">C案：システム刷新</td>
+            <td style="padding-top:12px;padding-bottom:12px;">承認ワークフローを新規導入し、チェック工程を自動化</td>
+            <td style="padding-top:12px;padding-bottom:12px;">
               <div class="mini-bar-wrap">
-                <div class="mini-track"><div class="mini-fill" style="width:50.0%"></div><div class="mini-target"></div></div>
-                <span class="mini-num">3.0日*</span>
+                <div class="mini-track" style="height:11px;"><div class="mini-fill" style="width:50.0%"></div><div class="mini-target"></div></div>
+                <span class="mini-num" style="white-space:nowrap;">3.0日*</span>
               </div>
             </td>
-            <td class="c">大</td>
-            <td>導入負荷・定着遅延</td>
-            <td class="c warn">不可逆</td>
+            <td class="c" style="padding-top:12px;padding-bottom:12px;">大</td>
+            <td style="padding-top:12px;padding-bottom:12px;">導入負荷・定着遅延</td>
+            <td class="c warn" style="padding-top:12px;padding-bottom:12px;">不可逆</td>
           </tr>
         </tbody>
       </table>
-      <div class="ex-src">注：*C案の3.0日（現行比−2.2日）は導入後の想定（推測）。見積取得前のため導入コストは相対評価「大」と表記。</div>
+      <div class="ex-src" style="margin-top:5px;">注：*C案の3.0日（現行比−2.2日）は導入後の想定（推測）。見積取得前のため導入コストは相対評価「大」と表記。</div>
     </div>
 
-    <div class="cols-3">
-      <div class="col-box accent" style="display:flex;flex-direction:column;justify-content:space-between;">
-        <div><div class="col-no">01｜RECOMMENDATION</div>
-        <h3 class="col-h">B案を推奨する理由</h3>
-        <p class="col-p">追加投資をほぼ伴わずに目標4.0日を0.4日下回る3.6日を達成できます。既存ワークフローの設定変更のみで開始でき、3か月試行で実測値を確認したうえで本採用を判断できます。</p></div>
-        <div style="border-top:0.5px solid var(--rule);padding-top:8px;margin-top:12px;font-size:11.5px;color:var(--cobalt);font-weight:700;">見込み効果：−1.6日（−31%）／追加投資ほぼゼロ</div>
+    <!-- 下段：2カラム（左：ポジショニング図表 / 右：推奨理由・C案見送り・撤退基準） -->
+    <div class="s3-lower">
+      <!-- 左：図表 2B ポジショニング -->
+      <div class="exhibit">
+        <div class="ex-title">図表 2B：選択肢のポジショニング（短縮効果 vs. コスト・可逆性）</div>
+        <div class="ex-sub">縦軸は現行5.2日からの短縮幅（0起点・上ほど短縮）。横軸は上表のコスト・可逆性区分。</div>
+        <div class="ex-canvas" style="justify-content:flex-start;">
+          <svg viewBox="0 0 600 242" width="100%" style="display:block;">
+            <!-- 座標系：プロット領域 x=62..518 (幅456px, 3区分各152px), 右余白 x=518..600 (差0.6日*寸法用)
+                 y=22..198 (高さ176px => 0.0日〜-2.5日, 70.4px/日)
+                 0.0日: y=198, -0.5: 162.8, -1.0: 127.6, -1.2(目標4.0): 113.5, -1.5: 92.4, -1.6(B案): 85.4, -2.0: 57.2, -2.2(C案): 43.1, -2.5: 22 -->
+            <!-- 推奨ゾーン（目標達成 × コスト小・可逆）：x=214..366, y=22..113.5 -->
+            <rect x="214" y="22" width="152" height="91.5" fill="#F2F6FA"/>
+            <text x="290" y="36" text-anchor="middle" font-size="9.8" font-weight="700" fill="#003A70">推奨ゾーン（目標達成 × 可逆）</text>
+
+            <!-- 横軸区分の縦仕切り -->
+            <line x1="214" y1="22" x2="214" y2="198" stroke="#E8EDF1" stroke-width="1"/>
+            <line x1="366" y1="22" x2="366" y2="198" stroke="#E8EDF1" stroke-width="1"/>
+
+            <!-- 水平グリッド -->
+            <g stroke="#EEF2F5" stroke-width="1">
+              <line x1="62" y1="162.8" x2="518" y2="162.8"/>
+              <line x1="62" y1="127.6" x2="518" y2="127.6"/>
+              <line x1="62" y1="92.4" x2="518" y2="92.4"/>
+              <line x1="62" y1="57.2" x2="518" y2="57.2"/>
+              <line x1="62" y1="22" x2="518" y2="22"/>
+            </g>
+
+            <!-- 軸線 -->
+            <line x1="62" y1="22" x2="62" y2="198" stroke="#9AA7B4" stroke-width="1"/>
+            <line x1="62" y1="198" x2="518" y2="198" stroke="#9AA7B4" stroke-width="1"/>
+
+            <!-- Y軸目盛り（0起点） -->
+            <g font-size="9.8" fill="#5F6C7B" text-anchor="end">
+              <text x="55" y="201">0.0日</text>
+              <text x="55" y="166">−0.5</text>
+              <text x="55" y="131">−1.0</text>
+              <text x="55" y="96">−1.5</text>
+              <text x="55" y="61">−2.0</text>
+              <text x="55" y="26">−2.5日</text>
+            </g>
+            <text x="62" y="12" font-size="9.8" font-weight="700" fill="#5F6C7B">短縮効果（現行5.2日比）</text>
+
+            <!-- 目標4.0日ライン（短縮 -1.2日 => y = 113.5） -->
+            <line x1="62" y1="113.5" x2="518" y2="113.5" stroke="#051C2C" stroke-width="1.1" stroke-dasharray="4 3"/>
+            <text x="524" y="117" text-anchor="start" font-size="9.8" font-weight="700" fill="#051C2C">目標 4.0日</text>
+            <text x="524" y="129" text-anchor="start" font-size="9" fill="#5F6C7B">（−1.2日）</text>
+
+            <!-- B案 vs C案 の差 0.6日 寸法線（右余白 x=528 に退避して衝突ゼロ） -->
+            <line x1="296" y1="85.4" x2="528" y2="85.4" stroke="#D5DCE2" stroke-width="0.9" stroke-dasharray="2 2"/>
+            <line x1="448" y1="43.1" x2="528" y2="43.1" stroke="#D5DCE2" stroke-width="0.9" stroke-dasharray="2 2"/>
+            <line x1="528" y1="43.1" x2="528" y2="85.4" stroke="#5F6C7B" stroke-width="1"/>
+            <line x1="524" y1="43.1" x2="532" y2="43.1" stroke="#5F6C7B" stroke-width="1"/>
+            <line x1="524" y1="85.4" x2="532" y2="85.4" stroke="#5F6C7B" stroke-width="1"/>
+            <text x="535" y="61" font-size="9.8" font-weight="700" fill="#5F6C7B">差 0.6日*</text>
+            <text x="535" y="73" font-size="8.8" fill="#5F6C7B">（推測）</text>
+
+            <!-- プロット1：A案 現状維持（x=138, y=198） -->
+            <rect x="132" y="192" width="12" height="12" fill="#9AA7B4" stroke="#5F6C7B" stroke-width="1"/>
+            <text x="138" y="176" text-anchor="middle" font-size="11" font-weight="700" fill="#2C353D">A案：現状維持</text>
+            <text x="138" y="188" text-anchor="middle" font-size="9.8" fill="#8C1D18">5.2日（目標比 +1.2日）</text>
+
+            <!-- プロット2：B案 承認統合（推奨）（x=290, y=85.4） -->
+            <circle cx="290" cy="85.4" r="10.5" fill="#003A70" fill-opacity="0.12"/>
+            <circle cx="290" cy="85.4" r="6" fill="#003A70"/>
+            <text x="290" y="60" text-anchor="middle" font-size="11.5" font-weight="700" fill="#003A70">B案：承認統合（推奨）</text>
+            <text x="290" y="73" text-anchor="middle" font-size="10" font-weight="700" fill="#003A70">3.6日（−1.6日／−31%）</text>
+
+            <!-- プロット3：C案 システム刷新（推測）（x=442, y=43.1） -->
+            <circle cx="442" cy="43.1" r="6" fill="#FFFFFF" stroke="#5F6C7B" stroke-width="1.6" stroke-dasharray="3 2"/>
+            <text x="442" y="64" text-anchor="middle" font-size="11" font-weight="700" fill="#2C353D">C案：システム刷新</text>
+            <text x="442" y="77" text-anchor="middle" font-size="9.8" fill="#5F6C7B">3.0日*（−2.2日・推測）</text>
+            <text x="442" y="90" text-anchor="middle" font-size="9.5" font-weight="700" fill="#8C1D18">コスト大・不可逆</text>
+
+            <!-- X軸ラベル -->
+            <g font-size="10.2" fill="#2C353D" text-anchor="middle">
+              <text x="138" y="216" font-weight="500">コストなし（現状）</text>
+              <text x="290" y="216" font-weight="700" fill="#003A70">コスト小・可逆</text>
+              <text x="442" y="216" font-weight="500">コスト大・不可逆</text>
+            </g>
+            <text x="290" y="233" text-anchor="middle" font-size="9.5" fill="#5F6C7B">導入コスト・移行負荷（可逆性）</text>
+          </svg>
+        </div>
       </div>
-      <div class="col-box" style="display:flex;flex-direction:column;justify-content:space-between;">
-        <div><div class="col-no">02｜WHY NOT OPTION C</div>
-        <h3 class="col-h">C案を見送る理由</h3>
-        <p class="col-p">B案との短縮差は0.6日（推測）にとどまる一方、システム導入に伴う初期費用と現場の移行負荷が大きく、導入後の差し戻しが困難です。まずB案で運用面の改善幅を検証すべきです。</p></div>
-        <div style="border-top:0.5px solid var(--rule);padding-top:8px;margin-top:12px;font-size:11.5px;color:var(--muted);font-weight:500;">B案との差：0.6日（推測）／不可逆な初期投資を回避</div>
-      </div>
-      <div class="col-box" style="display:flex;flex-direction:column;justify-content:space-between;">
-        <div><div class="col-no">03｜GUARDRAILS &amp; EXIT</div>
-        <h3 class="col-h">前提が崩れる条件と撤退基準</h3>
-        <p class="col-p">承認統合により差し戻し率が現行4.1%から6.0%を超過した場合、または誤出荷・高額案件の統制不備が生じた場合は、試行途中であっても直ちに現行の4段階承認へ戻します。</p></div>
-        <div style="border-top:0.5px solid var(--rule);padding-top:8px;margin-top:12px;font-size:11.5px;color:var(--crimson);font-weight:700;">撤退ライン：差し戻し率 6.0%超過で即座に現行復帰</div>
+
+      <!-- 右：推奨理由・C案見送り・撤退基準 -->
+      <div class="s3-rationale">
+        <div class="s3-r-head">DECISION RATIONALE &amp; GUARDRAILS</div>
+        <div class="s3-r-list">
+          <div class="s3-r-item">
+            <div class="s3-r-top">
+              <p class="s3-r-title">01｜B案を推奨する理由</p>
+              <span class="s3-r-tag">−1.6日（−31%）／追加投資ほぼゼロ</span>
+            </div>
+            <p class="s3-r-desc">追加投資をほぼ伴わずに目標4.0日を0.4日下回る3.6日を達成できます。既存ワークフローの設定変更のみで開始でき、3か月試行で実測値を確認したうえで本採用を判断できます。</p>
+          </div>
+          <div class="s3-r-item">
+            <div class="s3-r-top">
+              <p class="s3-r-title">02｜C案を見送る理由</p>
+              <span class="s3-r-tag muted">B案との差 0.6日（推測）</span>
+            </div>
+            <p class="s3-r-desc">B案との短縮差は0.6日（推測）にとどまる一方、システム導入に伴う初期費用と現場の移行負荷が大きく、導入後の差し戻しが困難です。まずB案で運用面の改善幅を検証すべきです。</p>
+          </div>
+          <div class="s3-r-item">
+            <div class="s3-r-top">
+              <p class="s3-r-title">03｜前提が崩れる条件と撤退基準</p>
+              <span class="s3-r-tag warn">差し戻し率 6.0%超過で即復帰</span>
+            </div>
+            <p class="s3-r-desc">承認統合により差し戻し率が現行4.1%から6.0%を超過した場合、または誤出荷・高額案件の統制不備が生じた場合は、試行途中であっても直ちに現行の4段階承認へ戻します。</p>
+          </div>
+        </div>
       </div>
     </div>
   </div>
@@ -616,7 +760,7 @@
 </section>
 
 <!-- ============================================================
-     SLIDE 4: プロセス比較（スリム設計のシェブロン・重なりゼロ + 3 Takeaways）
+     SLIDE 4: プロセス比較（スリムシェブロン ＋ 工程別短縮内訳表 + 3 Takeaways）
      ============================================================ -->
 <section class="slide">
   <div class="s-head">
@@ -627,97 +771,154 @@
 
   <div class="s-body">
     <div class="split-65-35">
-      <!-- 左 64%：Exhibit 3（洗練されたスリムシェブロン Before / After） -->
-      <div class="exhibit">
-        <div class="ex-title">図表 3：現行とB案の承認プロセス比較（Before / After）</div>
-        <div class="ex-sub">各工程の下に平均所要日数を記載（単位：日）。変更範囲を承認工程に限定。</div>
-        <div class="ex-canvas">
-          <svg viewBox="0 0 740 410" width="100%" height="100%" style="max-height:420px;">
+      <!-- 左 64%：図表3A（Before/Afterプロセス）＋ 図表3B（工程別短縮内訳表） -->
+      <div class="exhibit" style="justify-content:space-between; padding-bottom:6px;">
+        <div>
+          <div class="ex-title">図表 3A：現行とB案の承認プロセス比較（Before / After）</div>
+          <div class="ex-sub" style="margin-bottom:6px;">各工程の下に平均所要日数を記載（単位：日）。変更範囲を承認工程に限定。</div>
+          <svg viewBox="0 0 740 286" width="100%" style="display:block;">
             <!-- ====== BEFORE: 現行（承認4段階） ====== -->
-            <text x="0" y="24" font-size="13" font-weight="700" fill="#051C2C">現行</text>
-            <text x="36" y="24" font-size="11.5" fill="#5F6C7B">承認4段階・直列処理</text>
-            <text x="736" y="24" text-anchor="end" font-size="13" font-weight="700" fill="#051C2C">合計 5.2日</text>
-            <line x1="0" y1="33" x2="736" y2="33" stroke="#E8EDF1" stroke-width="1"/>
+            <text x="0" y="15" font-size="12" font-weight="700" fill="#051C2C">現行</text>
+            <text x="34" y="15" font-size="10.8" fill="#5F6C7B">承認4段階・直列処理</text>
+            <text x="736" y="15" text-anchor="end" font-size="12" font-weight="700" fill="#051C2C">合計 5.2日</text>
+            <line x1="0" y1="21" x2="736" y2="21" stroke="#E8EDF1" stroke-width="1"/>
 
-            <!-- スリムシェブロン高さ46px (y=46..92), ベベル10px, 均一ギャップ6px -->
-            <!-- Step 1: 受注登録 (x=0..136) -->
-            <polygon points="0,46 126,46 136,69 126,92 0,92" fill="#F4F6F9" stroke="#9AA7B4" stroke-width="1"/>
-            <text x="64" y="74" text-anchor="middle" font-size="12.5" font-weight="500" fill="#2C353D">受注登録</text>
-            <text x="64" y="110" text-anchor="middle" font-size="11" fill="#5F6C7B">0.5日</text>
+            <!-- スリムシェブロン高さ38px (y=28..66), ベベル10px, 均一ギャップ6px -->
+            <polygon points="0,28 126,28 136,47 126,66 0,66" fill="#F4F6F9" stroke="#9AA7B4" stroke-width="1"/>
+            <text x="64" y="51" text-anchor="middle" font-size="11.8" font-weight="500" fill="#2C353D">受注登録</text>
+            <text x="64" y="81" text-anchor="middle" font-size="10.5" fill="#5F6C7B">0.5日</text>
 
-            <!-- Step 2: 上長承認 (x=142..286) ボトルネック濃紺 -->
-            <polygon points="142,46 276,46 286,69 276,92 142,92 152,69" fill="#051C2C"/>
-            <text x="214" y="74" text-anchor="middle" font-size="12.5" font-weight="700" fill="#FFFFFF">上長承認</text>
-            <text x="214" y="110" text-anchor="middle" font-size="11" font-weight="700" fill="#051C2C">1.7日</text>
+            <polygon points="142,28 276,28 286,47 276,66 142,66 152,47" fill="#051C2C"/>
+            <text x="214" y="51" text-anchor="middle" font-size="11.8" font-weight="700" fill="#FFFFFF">上長承認</text>
+            <text x="214" y="81" text-anchor="middle" font-size="10.5" font-weight="700" fill="#051C2C">1.7日</text>
 
-            <!-- Step 3: 部長承認 (x=292..436) ボトルネック濃紺 -->
-            <polygon points="292,46 426,46 436,69 426,92 292,92 302,69" fill="#051C2C"/>
-            <text x="364" y="74" text-anchor="middle" font-size="12.5" font-weight="700" fill="#FFFFFF">部長承認</text>
-            <text x="364" y="110" text-anchor="middle" font-size="11" font-weight="700" fill="#051C2C">1.3日</text>
+            <polygon points="292,28 426,28 436,47 426,66 292,66 302,47" fill="#051C2C"/>
+            <text x="364" y="51" text-anchor="middle" font-size="11.8" font-weight="700" fill="#FFFFFF">部長承認</text>
+            <text x="364" y="81" text-anchor="middle" font-size="10.5" font-weight="700" fill="#051C2C">1.3日</text>
 
-            <!-- Step 4: 経理確認 (x=442..584) -->
-            <polygon points="442,46 574,46 584,69 574,92 442,92 452,69" fill="#F4F6F9" stroke="#9AA7B4" stroke-width="1"/>
-            <text x="513" y="74" text-anchor="middle" font-size="12.5" font-weight="500" fill="#2C353D">経理確認</text>
-            <text x="513" y="110" text-anchor="middle" font-size="11" fill="#5F6C7B">1.0日</text>
+            <polygon points="442,28 574,28 584,47 574,66 442,66 452,47" fill="#F4F6F9" stroke="#9AA7B4" stroke-width="1"/>
+            <text x="513" y="51" text-anchor="middle" font-size="11.8" font-weight="500" fill="#2C353D">経理確認</text>
+            <text x="513" y="81" text-anchor="middle" font-size="10.5" fill="#5F6C7B">1.0日</text>
 
-            <!-- Step 5: 出荷指示 (x=590..736) -->
-            <polygon points="590,46 726,46 736,69 726,92 590,92 600,69" fill="#F4F6F9" stroke="#9AA7B4" stroke-width="1"/>
-            <text x="663" y="74" text-anchor="middle" font-size="12.5" font-weight="500" fill="#2C353D">出荷指示</text>
-            <text x="663" y="110" text-anchor="middle" font-size="11" fill="#5F6C7B">0.7日</text>
+            <polygon points="590,28 726,28 736,47 726,66 590,66 600,47" fill="#F4F6F9" stroke="#9AA7B4" stroke-width="1"/>
+            <text x="663" y="51" text-anchor="middle" font-size="11.8" font-weight="500" fill="#2C353D">出荷指示</text>
+            <text x="663" y="81" text-anchor="middle" font-size="10.5" fill="#5F6C7B">0.7日</text>
 
-            <!-- ボトルネック寸法線（#8C1D18 細線） -->
-            <path d="M 142 124 L 142 132 L 436 132 L 436 124" fill="none" stroke="#8C1D18" stroke-width="1"/>
-            <text x="289" y="150" text-anchor="middle" font-size="12" font-weight="700" fill="#8C1D18">承認待ち合計 3.0日（全体の58%）</text>
+            <!-- ボトルネック寸法線 -->
+            <path d="M 142 90 L 142 96 L 436 96 L 436 90" fill="none" stroke="#8C1D18" stroke-width="1"/>
+            <text x="289" y="111" text-anchor="middle" font-size="11.2" font-weight="700" fill="#8C1D18">承認待ち合計 3.0日（全体の58%）</text>
 
             <!-- 変換コネクタ矢印 -->
-            <line x1="289" y1="162" x2="289" y2="202" stroke="#003A70" stroke-width="1.2"/>
-            <polygon points="284,198 294,198 289,207" fill="#003A70"/>
-            <text x="304" y="189" font-size="12" font-weight="700" fill="#003A70">B案：承認を2段階へ統合（▼ 1.4日短縮）＋ 登録自動化・経理並行化（▼ 0.2日）</text>
+            <line x1="289" y1="119" x2="289" y2="144" stroke="#003A70" stroke-width="1.2"/>
+            <polygon points="284,140 294,140 289,149" fill="#003A70"/>
+            <text x="304" y="138" font-size="11.2" font-weight="700" fill="#003A70">B案：承認を2段階へ統合（▼ 1.4日短縮）＋ 登録自動化・経理並行化（▼ 0.2日）</text>
 
             <!-- ====== AFTER: B案（試行後見込み） ====== -->
-            <text x="0" y="232" font-size="13" font-weight="700" fill="#003A70">B案（試行後見込み）</text>
-            <text x="142" y="232" font-size="11.5" fill="#5F6C7B">承認2段階・一定額以下は担当承認で完結</text>
-            <text x="736" y="232" text-anchor="end" font-size="13" font-weight="700" fill="#003A70">見込み 3.6日（−1.6日）</text>
-            <line x1="0" y1="241" x2="736" y2="241" stroke="#E8EDF1" stroke-width="1"/>
+            <text x="0" y="168" font-size="12" font-weight="700" fill="#003A70">B案（試行後見込み）</text>
+            <text x="136" y="168" font-size="10.8" fill="#5F6C7B">承認2段階・一定額以下は担当承認で完結</text>
+            <text x="736" y="168" text-anchor="end" font-size="12" font-weight="700" fill="#003A70">見込み 3.6日（−1.6日）</text>
+            <line x1="0" y1="174" x2="736" y2="174" stroke="#E8EDF1" stroke-width="1"/>
 
-            <!-- Step 1: 受注登録 (x=0..136) -->
-            <polygon points="0,254 126,254 136,277 126,300 0,300" fill="#F4F6F9" stroke="#9AA7B4" stroke-width="1"/>
-            <text x="64" y="282" text-anchor="middle" font-size="12.5" font-weight="500" fill="#2C353D">受注登録</text>
-            <text x="64" y="318" text-anchor="middle" font-size="11" fill="#5F6C7B">0.4日（−0.1）</text>
+            <polygon points="0,182 126,182 136,201 126,220 0,220" fill="#F4F6F9" stroke="#9AA7B4" stroke-width="1"/>
+            <text x="64" y="205" text-anchor="middle" font-size="11.8" font-weight="500" fill="#2C353D">受注登録</text>
+            <text x="64" y="235" text-anchor="middle" font-size="10.5" fill="#5F6C7B">0.4日（−0.1）</text>
 
-            <!-- Step 2: 統合承認 (x=142..330) コバルト強調1色 -->
-            <polygon points="142,254 320,254 330,277 320,300 142,300 152,277" fill="#003A70"/>
-            <text x="236" y="282" text-anchor="middle" font-size="12.5" font-weight="700" fill="#FFFFFF">統合承認（2段階）</text>
-            <text x="236" y="318" text-anchor="middle" font-size="11" font-weight="700" fill="#003A70">1.6日（−1.4）</text>
+            <polygon points="142,182 320,182 330,201 320,220 142,220 152,201" fill="#003A70"/>
+            <text x="236" y="205" text-anchor="middle" font-size="11.8" font-weight="700" fill="#FFFFFF">統合承認（2段階）</text>
+            <text x="236" y="235" text-anchor="middle" font-size="10.5" font-weight="700" fill="#003A70">1.6日（−1.4）</text>
 
-            <!-- Step 3: 経理確認 (x=336..478) -->
-            <polygon points="336,254 468,254 478,277 468,300 336,300 346,277" fill="#F4F6F9" stroke="#9AA7B4" stroke-width="1"/>
-            <text x="407" y="282" text-anchor="middle" font-size="12.5" font-weight="500" fill="#2C353D">経理確認</text>
-            <text x="407" y="318" text-anchor="middle" font-size="11" fill="#5F6C7B">0.9日（−0.1）</text>
+            <polygon points="336,182 468,182 478,201 468,220 336,220 346,201" fill="#F4F6F9" stroke="#9AA7B4" stroke-width="1"/>
+            <text x="407" y="205" text-anchor="middle" font-size="11.8" font-weight="500" fill="#2C353D">経理確認</text>
+            <text x="407" y="235" text-anchor="middle" font-size="10.5" fill="#5F6C7B">0.9日（−0.1）</text>
 
-            <!-- Step 4: 出荷指示 (x=484..626) -->
-            <polygon points="484,254 616,254 626,277 616,300 484,300 494,277" fill="#F4F6F9" stroke="#9AA7B4" stroke-width="1"/>
-            <text x="555" y="282" text-anchor="middle" font-size="12.5" font-weight="500" fill="#2C353D">出荷指示</text>
-            <text x="555" y="318" text-anchor="middle" font-size="11" fill="#5F6C7B">0.7日（変更なし）</text>
+            <polygon points="484,182 616,182 626,201 616,220 484,220 494,201" fill="#F4F6F9" stroke="#9AA7B4" stroke-width="1"/>
+            <text x="555" y="205" text-anchor="middle" font-size="11.8" font-weight="500" fill="#2C353D">出荷指示</text>
+            <text x="555" y="235" text-anchor="middle" font-size="10.5" fill="#5F6C7B">0.7日（変更なし）</text>
 
-            <!-- 短縮幅の視覚ブロック（右側 632..736） -->
-            <rect x="634" y="254" width="102" height="46" fill="#FFFFFF" stroke="#003A70" stroke-width="1" stroke-dasharray="3 2"/>
-            <text x="685" y="274" text-anchor="middle" font-size="11" fill="#5F6C7B">短縮幅</text>
-            <text x="685" y="291" text-anchor="middle" font-size="13" font-weight="700" fill="#003A70">−1.6日</text>
+            <rect x="634" y="182" width="102" height="38" fill="#FFFFFF" stroke="#003A70" stroke-width="1" stroke-dasharray="3 2"/>
+            <text x="685" y="198" text-anchor="middle" font-size="10" fill="#5F6C7B">短縮幅</text>
+            <text x="685" y="213" text-anchor="middle" font-size="12" font-weight="700" fill="#003A70">−1.6日</text>
 
             <!-- 控えめな凡例 -->
-            <line x1="0" y1="354" x2="736" y2="354" stroke="#E8EDF1" stroke-width="1"/>
-            <g transform="translate(0,378)" font-size="11" fill="#5F6C7B">
-              <rect x="0" y="-9" width="11" height="11" fill="#051C2C"/>
-              <text x="16" y="0">ボトルネック（現行の承認待ち）</text>
-              <rect x="208" y="-9" width="11" height="11" fill="#003A70"/>
-              <text x="224" y="0">変更工程（B案 統合承認）</text>
-              <rect x="386" y="-9" width="11" height="11" fill="#F4F6F9" stroke="#9AA7B4" stroke-width="1"/>
-              <text x="402" y="0">既存工程（大きな変更なし）</text>
+            <line x1="0" y1="252" x2="736" y2="252" stroke="#E8EDF1" stroke-width="1"/>
+            <g transform="translate(0,271)" font-size="10.2" fill="#5F6C7B">
+              <rect x="0" y="-8.5" width="9.5" height="9.5" fill="#051C2C"/>
+              <text x="14" y="0">ボトルネック（現行の承認待ち）</text>
+              <rect x="196" y="-8.5" width="9.5" height="9.5" fill="#003A70"/>
+              <text x="210" y="0">変更工程（B案 統合承認）</text>
+              <rect x="366" y="-8.5" width="9.5" height="9.5" fill="#F4F6F9" stroke="#9AA7B4" stroke-width="1"/>
+              <text x="380" y="0">既存工程（大きな変更なし）</text>
             </g>
           </svg>
         </div>
-        <div class="ex-src">出所：基幹システム集計、業務改革チームによる工程タイムスタンプ分析</div>
+
+        <!-- 下段：図表 3B 工程別の所要日数・短縮寄与内訳 -->
+        <div style="margin-top:8px;">
+          <div class="ex-title" style="font-size:12.5px; margin-bottom:4px;">図表 3B：工程別の所要日数内訳と短縮寄与（単位：日）</div>
+          <table class="bt-sm">
+            <colgroup>
+              <col style="width:27%">
+              <col style="width:10%">
+              <col style="width:10%">
+              <col style="width:11%">
+              <col style="width:11%">
+              <col style="width:31%">
+            </colgroup>
+            <thead>
+              <tr>
+                <th>工程</th>
+                <th class="r">現行</th>
+                <th class="r">B案</th>
+                <th class="r">差分</th>
+                <th class="r">短縮寄与</th>
+                <th>主な変更内容</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>受注登録</td>
+                <td class="r num">0.5</td>
+                <td class="r num">0.4</td>
+                <td class="r num">−0.1</td>
+                <td class="r num muted">6%</td>
+                <td>入力・登録の自動化</td>
+              </tr>
+              <tr class="rec">
+                <td class="opt-rec">承認（上長1.7＋部長1.3→統合）</td>
+                <td class="r num opt-rec">3.0</td>
+                <td class="r num opt-rec">1.6</td>
+                <td class="r num opt-rec">−1.4</td>
+                <td class="r num opt-rec">88%</td>
+                <td>2段階へ統合（一定額以下は担当完結）</td>
+              </tr>
+              <tr>
+                <td>経理確認</td>
+                <td class="r num">1.0</td>
+                <td class="r num">0.9</td>
+                <td class="r num">−0.1</td>
+                <td class="r num muted">6%</td>
+                <td>確認工程の並行化</td>
+              </tr>
+              <tr>
+                <td>出荷指示</td>
+                <td class="r num">0.7</td>
+                <td class="r num">0.7</td>
+                <td class="r num muted">0.0</td>
+                <td class="r num muted">0%</td>
+                <td class="muted">変更なし（既存手順を維持）</td>
+              </tr>
+              <tr class="total">
+                <td>合計（受注〜出荷指示）</td>
+                <td class="r num">5.2</td>
+                <td class="r num">3.6</td>
+                <td class="r num">−1.6</td>
+                <td class="r num">100%</td>
+                <td>現行比 −31%／目標4.0日を達成</td>
+              </tr>
+            </tbody>
+          </table>
+          <div class="ex-src" style="margin-top:5px;">出所：基幹システム集計、業務改革チームによる工程タイムスタンプ分析</div>
+        </div>
       </div>
 
       <!-- 右 36%：3 Takeaways + 定量サマリー -->
@@ -749,9 +950,9 @@
           </div>
         </div>
 
-        <div class="decision-strip">
+        <div class="decision-strip" style="padding:9px 13px; margin-bottom:6px;">
           <div class="ds-lbl">PROCESS IMPACT｜所要日数の変化</div>
-          <p class="ds-body">現行 <b>5.2日</b> → B案見込み <b>3.6日</b>（<b>−1.6日／−31%</b>）</p>
+          <p class="ds-body">現行 <b>5.2日</b> → B案見込み <b>3.6日</b>（<b>−1.6日／−31%</b>）<br>うち承認工程の短縮が <b>−1.4日（寄与88%）</b> を占め、変更範囲を最小化</p>
         </div>
       </div>
     </div>
@@ -832,69 +1033,117 @@
           </svg>
         </div>
 
-        <!-- 下段：ウォーターフォール（-0.1 ステップの視認性を完全解消） -->
-        <div style="border-top:1px solid var(--rule); padding-top:12px;">
+        <!-- 下段：ウォーターフォール（左：0起点実寸 ＋ 右：微小−0.1日ステップ拡大インセット） -->
+        <div style="border-top:1px solid var(--rule); padding-top:10px;">
           <div class="ex-title">図表 4B：B案による所要日数短縮の内訳（ウォーターフォール）</div>
-          <div class="ex-sub">単位：日（0起点）。括弧内は総短縮幅1.6日に対する寄与率。微小施策（−0.1日）は実寸＋明示ラベルで可視化。</div>
-          <svg viewBox="0 0 740 205" width="100%" style="display:block;">
-            <!-- y0=166 (0日), yTop=28 (5.5日) => scale = 138 / 5.5 = 25.09px/日 -->
-            <!-- 5.2日 -> y=35.5 (h=130.5)
-                 3.8日 -> y=70.7 (-1.4日: y=35.5..70.7, h=35.2)
-                 3.7日 -> y=73.2 (-0.1日: 実寸2.5px -> 視認性のため4px枠＋明示リーダー線)
-                 3.6日 -> y=75.7 (-0.1日: 4px枠＋明示リーダー線)
-                 B案後 3.6日 -> y=75.7..166 (h=90.3) -->
-            <!-- 静かなベースライン -->
-            <line x1="12" y1="166" x2="672" y2="166" stroke="#9AA7B4" stroke-width="1"/>
-            <!-- 目標4.0日 参考線 y = 166 - 4*25.09 = 65.6 -->
-            <line x1="12" y1="65.6" x2="672" y2="65.6" stroke="#D5DCE2" stroke-width="1" stroke-dasharray="3 3"/>
-            <text x="680" y="69" text-anchor="start" font-size="10.5" font-weight="500" fill="#5F6C7B">目標 4.0日</text>
+          <div class="ex-sub">単位：日。左図は0起点の実寸表示、右枠は微小施策2件（各−0.1日）を判読可能にした拡大表示。</div>
+          <svg viewBox="0 0 740 218" width="100%" style="display:block;">
+            <!-- ====== 左側：0起点 実寸ウォーターフォール（x=0..476） ====== -->
+            <!-- y0=176 (0日), scale=25.5px/日 =>
+                 5.2日: y=43.4, h=132.6
+                 3.8日: y=79.1 (-1.4日: y=43.4..79.1, h=35.7)
+                 3.7日: y=81.65 (-0.1日: 実寸h=2.55)
+                 3.6日: y=84.2 (-0.1日: 実寸h=2.55)
+                 B案見込み 3.6日: y=84.2..176, h=91.8
+                 目標 4.0日: y=74.0 -->
+            <line x1="8" y1="176" x2="438" y2="176" stroke="#9AA7B4" stroke-width="1"/>
+            <!-- 目標 4.0日 破線 -->
+            <line x1="8" y1="74.0" x2="438" y2="74.0" stroke="#D5DCE2" stroke-width="1" stroke-dasharray="3 3"/>
+            <text x="441" y="77" text-anchor="start" font-size="9.5" font-weight="500" fill="#5F6C7B">目標4.0</text>
 
             <!-- 1. 現行 5.2 -->
-            <rect x="28" y="35.5" width="80" height="130.5" fill="#051C2C"/>
-            <text x="68" y="27" text-anchor="middle" font-size="13" font-weight="700" fill="#051C2C">5.2</text>
-            <text x="68" y="183" text-anchor="middle" font-size="11.5" font-weight="500" fill="#2C353D">現行（A案）</text>
+            <rect x="16" y="43.4" width="58" height="132.6" fill="#051C2C"/>
+            <text x="45" y="35" text-anchor="middle" font-size="12.5" font-weight="700" fill="#051C2C">5.2</text>
+            <text x="45" y="193" text-anchor="middle" font-size="10.5" font-weight="500" fill="#2C353D">現行（A案）</text>
 
             <!-- コネクタ 1->2 -->
-            <line x1="108" y1="35.5" x2="160" y2="35.5" stroke="#9AA7B4" stroke-width="0.9" stroke-dasharray="3 2"/>
+            <line x1="74" y1="43.4" x2="104" y2="43.4" stroke="#9AA7B4" stroke-width="0.9" stroke-dasharray="3 2"/>
 
-            <!-- 2. 承認待ち解消 -1.4 (主役：コバルト) -->
-            <rect x="160" y="35.5" width="80" height="35.2" fill="#003A70"/>
-            <text x="200" y="26" text-anchor="middle" font-size="13" font-weight="700" fill="#003A70">−1.4</text>
-            <text x="200" y="57" text-anchor="middle" font-size="10.5" font-weight="700" fill="#FFFFFF">88%</text>
-            <text x="200" y="183" text-anchor="middle" font-size="11.5" font-weight="700" fill="#003A70">承認待ち解消</text>
+            <!-- 2. 承認待ち解消 -1.4 -->
+            <rect x="104" y="43.4" width="58" height="35.7" fill="#003A70"/>
+            <text x="133" y="35" text-anchor="middle" font-size="12.5" font-weight="700" fill="#003A70">−1.4</text>
+            <text x="133" y="65" text-anchor="middle" font-size="10.5" font-weight="700" fill="#FFFFFF">88%</text>
+            <text x="133" y="193" text-anchor="middle" font-size="10.5" font-weight="700" fill="#003A70">承認待ち解消</text>
 
             <!-- コネクタ 2->3 -->
-            <line x1="240" y1="70.7" x2="292" y2="70.7" stroke="#9AA7B4" stroke-width="0.9" stroke-dasharray="3 2"/>
+            <line x1="162" y1="79.1" x2="192" y2="79.1" stroke="#9AA7B4" stroke-width="0.9" stroke-dasharray="3 2"/>
 
-            <!-- 3. 登録自動化 -0.1 -->
-            <rect x="292" y="70.0" width="80" height="4.5" fill="#5C7D9E" stroke="#003A70" stroke-width="0.8"/>
-            <line x1="332" y1="70.0" x2="332" y2="52" stroke="#5C7D9E" stroke-width="1"/>
-            <text x="332" y="45" text-anchor="middle" font-size="12" font-weight="700" fill="#2C353D">−0.1</text>
-            <text x="332" y="32" text-anchor="middle" font-size="10" fill="#5F6C7B">（寄与6%）</text>
-            <text x="332" y="183" text-anchor="middle" font-size="11.5" fill="#2C353D">登録の自動化</text>
+            <!-- 微小ステップ帯のハイライト枠（実寸領域を示す） -->
+            <rect x="186" y="72.5" width="158" height="18" fill="#003A70" fill-opacity="0.06" stroke="#003A70" stroke-width="0.9" stroke-dasharray="2.5 2"/>
+
+            <!-- 3. 登録自動化 -0.1（実寸2.55px） -->
+            <rect x="192" y="79.1" width="58" height="2.6" fill="#5C7D9E" stroke="#003A70" stroke-width="0.7"/>
+            <text x="221" y="54" text-anchor="middle" font-size="11" font-weight="700" fill="#2C353D">−0.1</text>
+            <line x1="221" y1="58" x2="221" y2="78" stroke="#5C7D9E" stroke-width="0.9"/>
+            <text x="221" y="193" text-anchor="middle" font-size="10.5" fill="#2C353D">登録自動化</text>
 
             <!-- コネクタ 3->4 -->
-            <line x1="372" y1="73.2" x2="424" y2="73.2" stroke="#9AA7B4" stroke-width="0.9" stroke-dasharray="3 2"/>
+            <line x1="250" y1="81.65" x2="280" y2="81.65" stroke="#9AA7B4" stroke-width="0.8" stroke-dasharray="2 2"/>
 
-            <!-- 4. 経理並行化 -0.1 -->
-            <rect x="424" y="72.5" width="80" height="4.5" fill="#5C7D9E" stroke="#003A70" stroke-width="0.8"/>
-            <line x1="464" y1="72.5" x2="464" y2="52" stroke="#5C7D9E" stroke-width="1"/>
-            <text x="464" y="45" text-anchor="middle" font-size="12" font-weight="700" fill="#2C353D">−0.1</text>
-            <text x="464" y="32" text-anchor="middle" font-size="10" fill="#5F6C7B">（寄与6%）</text>
-            <text x="464" y="183" text-anchor="middle" font-size="11.5" fill="#2C353D">経理確認の並行化</text>
+            <!-- 4. 経理並行化 -0.1（実寸2.55px） -->
+            <rect x="280" y="81.65" width="58" height="2.6" fill="#5C7D9E" stroke="#003A70" stroke-width="0.7"/>
+            <text x="309" y="54" text-anchor="middle" font-size="11" font-weight="700" fill="#2C353D">−0.1</text>
+            <line x1="309" y1="58" x2="309" y2="80.5" stroke="#5C7D9E" stroke-width="0.9"/>
+            <text x="309" y="193" text-anchor="middle" font-size="10.5" fill="#2C353D">経理並行化</text>
 
             <!-- コネクタ 4->5 -->
-            <line x1="504" y1="75.7" x2="556" y2="75.7" stroke="#9AA7B4" stroke-width="0.9" stroke-dasharray="3 2"/>
+            <line x1="338" y1="84.2" x2="368" y2="84.2" stroke="#9AA7B4" stroke-width="0.9" stroke-dasharray="3 2"/>
 
-            <!-- 5. B案後 3.6 -->
-            <rect x="556" y="75.7" width="80" height="90.3" fill="#051C2C"/>
-            <rect x="578" y="54" width="36" height="17" fill="#FFFFFF"/><text x="596" y="68" text-anchor="middle" font-size="13" font-weight="700" fill="#051C2C">3.6</text>
-            <text x="596" y="183" text-anchor="middle" font-size="11.5" font-weight="700" fill="#051C2C">B案見込み</text>
+            <!-- 5. B案見込み 3.6 -->
+            <rect x="368" y="84.2" width="58" height="91.8" fill="#051C2C"/>
+            <rect x="381" y="61" width="32" height="15" fill="#FFFFFF"/>
+            <text x="397" y="73" text-anchor="middle" font-size="12.5" font-weight="700" fill="#051C2C">3.6</text>
+            <text x="397" y="193" text-anchor="middle" font-size="10.5" font-weight="700" fill="#051C2C">B案見込み</text>
 
-            <!-- 下部コールアウト -->
-            <line x1="200" y1="80" x2="200" y2="112" stroke="#003A70" stroke-width="1"/>
-            <text x="208" y="101" font-size="11.5" font-weight="700" fill="#003A70">短縮1.6日のうち1.4日（88%）が承認待ちの解消</text>
-            <text x="208" y="117" font-size="10.5" fill="#5F6C7B">登録自動化・経理並行化の寄与は各0.1日（計12%）にとどまる</text>
+            <!-- 下部コールアウト（左図内） -->
+            <line x1="133" y1="85" x2="133" y2="118" stroke="#003A70" stroke-width="1"/>
+            <text x="141" y="106" font-size="10.8" font-weight="700" fill="#003A70">短縮1.6日のうち1.4日（88%）が承認待ち解消</text>
+            <text x="141" y="120" font-size="9.8" fill="#5F6C7B">微小施策2件（各−0.1日）の詳細は右枠に拡大表示</text>
+
+            <!-- 拡大枠への接続リーダー（上経由でB案棒を避ける） -->
+            <path d="M 336 72.5 L 336 30 L 494 30" fill="none" stroke="#003A70" stroke-width="1" stroke-dasharray="3 2"/>
+            <polygon points="490,27 497,30 490,33" fill="#003A70"/>
+
+            <!-- ====== 右側：拡大表示インセット（x=498..738, y=10..208） ====== -->
+            <rect x="498" y="10" width="240" height="198" fill="#F8FAFC" stroke="#003A70" stroke-width="1"/>
+            <!-- インセットヘッダー -->
+            <rect x="498" y="10" width="240" height="34" fill="#EDF2F7"/>
+            <rect x="498" y="10" width="3" height="34" fill="#003A70"/>
+            <line x1="498" y1="44" x2="738" y2="44" stroke="#D5DCE2" stroke-width="0.8"/>
+            <text x="508" y="25" font-size="10.5" font-weight="700" fill="#051C2C">微小ステップ拡大（縮尺拡大）</text>
+            <text x="508" y="38" font-size="9.2" fill="#5F6C7B">3.8日→3.6日帯を抽出（実寸比 約14倍）</text>
+
+            <!-- インセット内グリッド：3.8日(y=72), 3.7日(y=108), 3.6日(y=144) => 36px per 0.1日 -->
+            <g stroke="#E2E8EE" stroke-width="0.9">
+              <line x1="544" y1="72" x2="726" y2="72"/>
+              <line x1="544" y1="108" x2="726" y2="108"/>
+              <line x1="544" y1="144" x2="726" y2="144"/>
+            </g>
+            <line x1="544" y1="58" x2="544" y2="156" stroke="#9AA7B4" stroke-width="0.9"/>
+            <g font-size="9.5" fill="#5F6C7B" text-anchor="end">
+              <text x="539" y="75">3.8日</text>
+              <text x="539" y="111">3.7日</text>
+              <text x="539" y="147">3.6日</text>
+            </g>
+
+            <!-- 拡大バー1：登録の自動化 -0.1日 (y=72..108, h=36) -->
+            <rect x="558" y="72" width="66" height="36" fill="#5C7D9E" stroke="#003A70" stroke-width="1"/>
+            <text x="591" y="88" text-anchor="middle" font-size="11" font-weight="700" fill="#FFFFFF">−0.1日</text>
+            <text x="591" y="101" text-anchor="middle" font-size="9.2" fill="#EAF0F6">寄与 6%</text>
+            <text x="591" y="168" text-anchor="middle" font-size="10" font-weight="500" fill="#2C353D">登録自動化</text>
+
+            <!-- ステップ接続破線 -->
+            <line x1="624" y1="108" x2="646" y2="108" stroke="#003A70" stroke-width="0.9" stroke-dasharray="2.5 2"/>
+
+            <!-- 拡大バー2：経理並行化 -0.1日 (y=108..144, h=36) -->
+            <rect x="646" y="108" width="66" height="36" fill="#5C7D9E" stroke="#003A70" stroke-width="1"/>
+            <text x="679" y="124" text-anchor="middle" font-size="11" font-weight="700" fill="#FFFFFF">−0.1日</text>
+            <text x="679" y="137" text-anchor="middle" font-size="9.2" fill="#EAF0F6">寄与 6%</text>
+            <text x="679" y="168" text-anchor="middle" font-size="10" font-weight="500" fill="#2C353D">経理並行化</text>
+
+            <!-- インセット下部注記 -->
+            <line x1="508" y1="180" x2="728" y2="180" stroke="#E2E8EE" stroke-width="0.8"/>
+            <text x="508" y="196" font-size="9" fill="#5F6C7B">※縦軸0起点ではない拡大図（計−0.2日／12%）</text>
           </svg>
         </div>
       </div>
